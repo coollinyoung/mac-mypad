@@ -39,7 +39,12 @@ adapt("interfaces.mjs", [
   [/export async function discover\(broker\) \{[\s\S]*?\n\}/,
   'export async function discover(broker) {\n  const {rows, active} = await interfacesOnMac();\n  return authorizedInterfaces(rows, active, broker);\n}']
 ]);
-adapt("service.mjs", [boardPaths, ['accessMode: settings?.accessMode || "original"', 'accessMode: settings?.accessMode || (!h || isLocalHost(h.id) ? "dynv6" : "original")']]);
+adapt("service.mjs", [
+  boardPaths,
+  ['accessMode: settings?.accessMode || "original"', 'accessMode: settings?.accessMode || (!h || isLocalHost(h.id) ? "dynv6" : "original")'],
+  // Keep the IP server certificate in the main process, separate from the renderer result.
+  ["      info.ip = ip;", "      info.ip = ip;\n      if (!lan) info.serverCert = material.cert;"]
+]);
 adapt("registration.mjs", [["原 Windows 帳戶","原 Mac 帳戶"]]);
 adapt("profile.mjs", [["停止 Windows 程式","停止 Mac 程式"]]);
 adapt("drive.mjs", [boardPaths,["換機時請先用同一擁有者登入，再匯入整機 ZIP。","換機時須核對相同擁有者識別碼。Google 登入會依主機區分，請從原機匯出單一看板再匯入副本。"]]);
@@ -70,12 +75,16 @@ adapt("main.mjs", [
       throw Error("重啟後網址、版本或權限不一致。");
     await reopened.stop();
     report({
-      restart:true,zipRoundTrip:true,macUpdatePanel:true,
+      restart:true,zipRoundTrip:true,macUpdatePanel:true,safariRecovery:true,
       ok: true,`],
   [/  const updatesDirectory = .+\n/,""], ["    updatesDirectory,\n",""],
   [/  const updates = desktopUpdates[\s\S]*?(?=  win.on\("close")/,
     '  const macCommand = launcherUpdates({app,win,host,dialog,shell,directory,smoke});\n'],
   ['  const opened = smokeURL;', `  const opened = smokeURL;
+  const recovery = await win.webContents.executeJavaScript(
+    'document.getElementById("safariHelp").hidden && document.getElementById("prepareDedicated").textContent.includes("改用專屬網址") && typeof document.getElementById("prepareDedicated").onclick === "function"'
+  );
+  if (!recovery) throw Error("Safari 專屬網址切換入口核對失敗。");
   const panel = await win.webContents.executeJavaScript(
     '(async () => {document.getElementById("navUpdates").click();return !document.getElementById("Updates").hidden && !document.getElementById("macCheck").hidden && (await window.pilot.call("macVersion")).current;})()'
   );
@@ -112,7 +121,13 @@ adapt("index.html",[
    '</div>\n              <details id="browserOptions"><summary>選擇瀏覽器</summary>\n' +
    '                <div class="actions"><button id="openSafari" class="secondary small">用 Safari 開啟</button>\n' +
    '                <button id="openChrome" class="secondary small">用 Google Chrome 開啟</button></div>\n' +
-   '              </details>'],
+   '              </details>\n' +
+   '              <div id="safariHelp" class="note" hidden>\n' +
+   '                <strong>Safari 無法開啟看板？</strong>\n' +
+   '                <p>Mac 尚未確認信任這個 IP 的網站憑證。若出現私人連線警告，請停止登入。</p>\n' +
+   '                <p id="safariAdvice"></p>\n' +
+   '                <button id="prepareDedicated" class="secondary small" hidden>改用專屬網址…</button>\n' +
+   '              </div>'],
   ["Google Drive 備份 →","資料與備份 →"],
   ["整機備份包含全部看板與教材，可用於異機還原。同步存入本機及 Google Drive 的 MyPad/Server，依臺灣日期從 MyPad-YYYYMMDD-1.zip 逐次編號。","此 Mac 安裝檔不含 Drive 桌面授權設定。請用下方本機整機 ZIP，檔案存於 MyPad/Server，依臺灣日期從 MyPad-YYYYMMDD-1.zip 逐次編號。"],
   ["下方的本機 ZIP 與 Google Drive 整機備份共用這項設定。","本機整機 ZIP 可加上班級名稱或代號。"],
@@ -127,12 +142,16 @@ adapt("index.html",[
 ]);
 adapt("style.css", [["#notice {", "#notice:not(.warning) {"]]);
 adapt("ui.js",[
+  ['    $("trustState").textContent = "";', '    $("trustState").textContent = "";\n    $("safariHelp").hidden = true;'],
+  ['        if (action === "checkTrust") return;', '        showSafariHelp(result.trusted);\n        if (action === "checkTrust") return;'],
+  ['    if (cmd === "stop" && value === "switch") {', '    if (cmd === "stop" && value === "dedicated") prepareDedicatedMode();\n    if (cmd === "stop" && value === "switch") {'],
   [/button:not\(#drivePanel button, \.backupGrid button\)/g,"button:not(#drivePanel button, .backupGrid button, #Updates button)"],
   ['$("padSave").onclick', '$("openSafari").onclick = () => execute("openBoard", "safari");\n' +
    '$("openChrome").onclick = () => execute("openBoard", "chrome");\n$("padSave").onclick'],
   ['function notice(message = "") {','function notice(message = "", warning = false) {\n  $("notice").classList.toggle("warning", warning);'],
   ['notice("已取消信任。看板仍在運作，稍後可到「HTTPS 連線」設定。");',
    'notice("未能確認 Mac 已信任原 IP 憑證。若瀏覽器顯示憑證警告，請停止登入，改用專屬網址或依校方規定核對憑證。", true);'],
+  ['目前的 Windows 使用者已信任本次憑證。','macOS 已核對這個 IP 的網站憑證，瀏覽器會另行驗證。'],
   ['目前的 Windows 使用者尚未信任本次憑證。','未能確認 Mac 已信任原 IP 憑證。主機已完成自我檢查，瀏覽器會另行驗證。'],
   [/HTTPS 已驗證/g,'主機 HTTPS 自我檢查通過'],
   ['請按 Ctrl+C 複製', '請按 ⌘C 複製'],
@@ -142,7 +161,7 @@ adapt("ui.js",[
   [/  if \(typeof m.updateProgress[\s\S]*?(?=  if \(m.offline\))/,
     '  if (Number.isInteger(m.macPercent)) showMacProgress(m.macPercent);\n']
 ]);
-writeFileSync(app+"/desktop/ui.js",read(app+"/desktop/ui.js")+"\n"+read("src/update-ui.mjs"));
+writeFileSync(app+"/desktop/ui.js",read(app+"/desktop/ui.js")+"\n"+read("src/update-ui.mjs")+"\n"+read("src/safari-help.mjs"));
 adapt("drive-ui.js",[
   ["缺少設定","本機模式"],
   ["缺少 Drive 授權設定，請使用完整的 MyPad 安裝程式。","Mac 版未載入 Drive 桌面授權設定。請使用下方本機 ZIP 備份與還原。"]

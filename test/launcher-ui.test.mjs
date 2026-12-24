@@ -64,6 +64,7 @@ test("staged Mac UI opens from both buttons, retries, and preserves backup links
   assert.equal(await page.isHidden("#error"), true);
   await page.click("#browserOptions summary");
   await click("openSafari");
+  assert.equal(await page.isHidden("#safariHelp"),true);
   await click("openChrome");
   await page.click("#navData");
   await click("padSave");
@@ -140,4 +141,78 @@ test("first teacher can open the IP class invitation while student sharing stays
   assert.equal(host.running(),false);
   assert.equal(host.dataDirectory(),before);
   assert.equal(host.inventory().boardCount,1);
+});
+
+test("Safari IP recovery keeps the class live until confirmation, then only prepares the dedicated address", async t => {
+  const browser = await webkit.launch();
+  t.after(() => browser.close());
+  const page = await browser.newPage({viewport:{width:760,height:610}});
+  page.setDefaultTimeout(3500);
+  let row = {ip:"192.168.20.8", name:"en0", bits:24};
+  const calls = [];
+  let dedicated = false;
+  await page.exposeFunction("pilotCall", async (cmd, param, _ipad, _managed, mode, consent) => {
+    calls.push([cmd,param]);
+    if(cmd==="scan") return {rows:[row],local:true,accessMode:"invite",lanAccepted:false};
+    if(cmd==="start") {
+      dedicated = mode==="dynv6" && consent===true;
+      return {origin:dedicated ? "https://test.invalid:8943" : "https://"+row.ip+":8943",
+        publicTLS:dedicated,local:true,classroom:true,firstTeacher:true,
+        board:"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="};
+    }
+    if(cmd==="openBoard") return {opened:true,trusted:dedicated};
+    return {};
+  });
+  await page.addInitScript(() => {
+    window.pilot={call:(...args)=>window.pilotCall(...args),change:f=>{window.pushNotification=f}};
+  });
+  await page.goto(pathToFileURL(".work/mac/desktop/index.html").href);
+  const click = async id => {
+    await page.click("#"+id);
+    await page.waitForSelector("#openBoard:enabled",{state:"attached"});
+  };
+  await click("launch");
+  await page.waitForSelector("#safariHelp:visible");
+  assert.match(await page.innerText("#safariHelp"),/Safari/);
+  assert.equal(await page.isHidden("#shareQr"),true);
+  await page.click("#prepareDedicated");
+  await page.click("#confirm button[value=cancel]");
+  await page.click("#browserOptions summary");
+  await click("openChrome");
+  assert.equal(calls.some(([cmd])=>cmd==="stop"),false);
+  assert.deepEqual(calls.at(-1),["openBoard","chrome"]);
+  await page.click("#prepareDedicated");
+  await page.click("#confirmYes");
+  await page.waitForSelector("#enrollment:visible");
+  assert.equal(await page.inputValue("#accessMode"),"dynv6");
+  assert.equal(await page.isChecked("#lanConsent"), false);
+  assert.ok(await page.isDisabled("#launch"));
+  assert.equal(await page.isHidden("#safariHelp"),true);
+  assert.deepEqual(calls.filter(([cmd])=>["stop","start"].includes(cmd)).map(([cmd])=>cmd), ["start","stop"]);
+  // Synthetic IPC only. No external service or public DNS is used.
+  await page.check("#lanConsent");
+  await click("start");
+  await click("openSafari");
+  assert.equal(dedicated,true);
+  assert.deepEqual(calls.at(-1),["openBoard","safari"]);
+  assert.equal(await page.isHidden("#safariHelp"),true);
+  assert.equal(await page.isHidden("#shareQr"),true);
+  await click("stop");
+  await page.selectOption("#accessMode","invite");
+  await click("launch");
+  await page.click("#prepareDedicated");
+  row={...row, ip:"192.168.20.9"};
+  await page.click("#confirmYes");
+  await page.waitForSelector("#setup:visible");
+  assert.equal(await page.inputValue("#accessMode"),"invite");
+  assert.ok(await page.isDisabled("#launch"));
+  await page.check("#ip input");
+  await click("launch");
+  await page.evaluate(()=>window.pushNotification({offline:true}));
+  assert.equal(await page.isHidden("#safariHelp"),true);
+  row = {...row,hotspot:true};
+  await click("scan");
+  await click("launch");
+  assert.equal(await page.isVisible("#safariHelp"),true);
+  assert.equal(await page.isHidden("#prepareDedicated"),true);
 });

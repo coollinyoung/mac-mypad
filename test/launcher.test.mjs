@@ -6,6 +6,46 @@ import { join, resolve } from "node:path";
 import { controller } from "../.work/mac/desktop/service.mjs";
 import { launchBoard } from "../.work/mac/desktop/launcher.mjs";
 import { issue, inspect } from "../.work/mac/desktop/tls.mjs";
+import { macTrust } from "../.work/mac/desktop/trust.mjs";
+import { X509Certificate } from "node:crypto";
+import { readFile, writeFile } from "node:fs/promises";
+import { execFileSync } from "node:child_process";
+
+test("macOS evaluates the actual HTTPS leaf for this IP without adding a trusted root", async () => {
+  const ip = "192.168.20.8";
+  const material = await issue(ip);
+  const info = {...inspect(material, ip), ip, serverCert: material.cert};
+  let file, calls = 0;
+  const verify = async (cmd, args) => {
+    calls++;
+    assert.equal(cmd, "/usr/bin/security");
+    file = args.at(-1);
+    assert.deepEqual(args, ["verify-cert", "-L", "-p", "ssl", "-n", ip, "-c", file]);
+    assert.deepEqual(await readFile(file), new X509Certificate(material.cert).raw);
+  };
+  assert.equal(await macTrust(info, verify), true);
+  assert.equal(calls, 1);
+  await assert.rejects(readFile(file), {code:"ENOENT"});
+  assert.equal(await macTrust(info, async () => {throw Error("untrusted")}), false);
+  for (const change of [{ip:"192.168.20.9"}, {serverCert:material.ca}, {serverCert:(await issue(ip)).cert}])
+    await assert.rejects(macTrust({...info,...change}, verify), /HTTPS/);
+  assert.equal(calls, 1);
+  if (process.platform === "darwin") {
+    // Only this isolated command sees the temporary CA. Never import into Keychain.
+    assert.equal(await macTrust(info), false);
+    const dir = await mkdtemp(join(tmpdir(), "mypad-ssl-check-"));
+    try {
+      const root = join(dir, "test-ca.cer");
+      await writeFile(root, new X509Certificate(material.ca).raw, {flag:"wx",mode:0o600});
+      const isolated = (cmd, args) => execFileSync(cmd, [...args,"-r",root], {timeout:8000,stdio:"pipe"});
+      assert.equal(await macTrust(info, isolated), true);
+      assert.equal(await macTrust(info), false);
+      console.log("macOS SSL policy verified with isolated anchor, system trust unchanged");
+    } finally {
+      await rm(dir,{recursive:true,force:true});
+    }
+  }
+});
 
 const name = "mp-" + "c".repeat(24) + ".mypad.dns.army";
 const origin = "https://" + name + ":8943";
@@ -33,6 +73,8 @@ test("fresh IP classroom opens after a real local HTTPS check without claiming s
   assert.deepEqual(await launchBoard(host, options), {trusted:false, opened:true});
   assert.deepEqual(opened, [room.url]);
   const info = host.activeCertificate();
+  assert.ok(new X509Certificate(info.serverCert).checkIP(info.ip));
+  assert.equal(room.serverCert, undefined);
   const wrong = {...info, fingerprint:"mismatch"};
   await assert.rejects(launchBoard({...host, activeCertificate:()=>wrong}, options), /憑證/);
   const other = {...inspect(await issue(info.ip), info.ip), ip:info.ip};
