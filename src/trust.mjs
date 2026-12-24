@@ -8,7 +8,7 @@ const run = promisify(execFile);
 
 // Public TLS is verified by the engine and never needs a local anchor.
 // In IP mode check only the current host's self-signed certificate. Never alter system trust.
-export async function macTrust(info, show = false) {
+export async function macTrust(info) {
   const cert = new X509Certificate(Buffer.from(info.der,"base64"));
   if (!cert.ca || !/^MyPad (School|Pilot) CA [A-F0-9]{12}$/.test(info.name)
       || cert.subject !== "CN=" + info.name || cert.fingerprint256 !== info.fingerprint
@@ -23,7 +23,6 @@ export async function macTrust(info, show = false) {
       await run("/usr/bin/security", ["verify-cert","-L","-p","basic","-c", file],{ timeout:8000 });
       return true;
     } catch {
-      if (show) throw Error("原 IP 尚未受信任。請改用專屬網址，或依校方規定核對並在「鑰匙圈存取」管理公開憑證。");
       return false;
     }
   } finally {

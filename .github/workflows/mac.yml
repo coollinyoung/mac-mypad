@@ -1,4 +1,4 @@
-name: MyPad macOS pilot
+name: MyPad macOS Universal
 on:
   push:
     branches: [main]
@@ -43,7 +43,9 @@ jobs:
           node-version: '24'
       - run: npm run bootstrap
       - run: npm run stage
+      - run: node .work/upstream/node_modules/playwright/cli.js install webkit
       - run: npm test
+      - run: node tools/mac-browsers.mjs
       - uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53
         with:
           name: fixture-windows
@@ -56,13 +58,12 @@ jobs:
           path: exchange/mac/*
           if-no-files-found: error
           retention-days: 1
-      - run: node .work/upstream/node_modules/playwright/cli.js install webkit
       - run: node tools/reference-tests.mjs
       - run: node tools/iphone.mjs
       - run: npm run build:mac
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
-          name: MyPad-macOS-Universal-Pilot
+          name: MyPad-macOS-Universal
           path: |
             out/*.dmg
             out/*.dmg.sha256
@@ -99,6 +100,7 @@ jobs:
           node-version: '24'
       - uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53
         with:
-          name: MyPad-macOS-Universal-Pilot
+          name: MyPad-macOS-Universal
           path: out
       - run: node tools/build.mjs --verify-only
+      - run: node tools/mac-browsers.mjs

@@ -10,6 +10,7 @@ const files=["lan","network","local","drive"].map(name=>{
     .replaceAll('"../desktop/','"../../mac/desktop/')
     .replaceAll('"../.local/board/src/','"../../mac/base/board/src/')
     .replaceAll('"desktop/index.html"','"../mac/desktop/index.html"')
+    .replace('#notice:has-text("Ctrl+C")','#notice:has-text("⌘C")')
     .replaceAll("base: process.cwd()", 'base: path.resolve("../mac")');
   const file="mac-tests/"+name+".test.mjs";
   writeFileSync(cwd+"/"+file,src);

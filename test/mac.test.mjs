@@ -13,6 +13,17 @@ import { createServer, connect } from "node:tls";
 import { once } from "node:events";
 const forge=createRequire(new URL("../.work/mac/package.json",import.meta.url))("node-forge");
 
+test("Mac release, board and TLS health check agree while retaining the classroom identifier", async()=>{
+  const read=name=>JSON.parse(readFileSync(name,"utf8"));
+  const app=read(".work/mac/package.json");
+  assert.equal(app.version, "1.0.50");
+  assert.equal(app.version, read("package.json").version);
+  assert.equal(app.version, read(".work/mac/base/board/package.json").version);
+  assert.equal(app.version, (await import("../.work/mac/pilot/product.mjs")).version);
+  assert.equal(app.build.appId, "tw.mypad.mac.pilot");
+  assert.equal(read(".work/upstream/package.json").version,"1.0.49");
+});
+
 test("hardware ports only, active en devices, no bridges/VPN, no unauthorized public IP", async()=>{
   const snapshot = Object.fromEntries(["en0","en2","en4","en7","utun5","bridge0"].map((name,i)=>[
     name,[{address:i===3?"8.8.8.8":"10.0.0."+(i+1),family:"IPv4",internal:false,cidr:(i===3?"8.8.8.8":"10.0.0."+(i+1))+"/24"}]

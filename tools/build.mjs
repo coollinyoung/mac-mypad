@@ -9,7 +9,8 @@ if (process.platform !== "darwin") throw Error("Run this target on a Mac.");
 const run = (exe, ...args) => execFileSync(exe,args,{encoding:"utf8",stdio:["ignore","pipe","inherit"]}).trim();
 const dir = resolve("out");
 mkdirSync(dir,{recursive:true});
-const image = join(dir,"MyPad-macOS-1.0.49-pilot-universal.dmg");
+const release = JSON.parse(readFileSync("package.json","utf8")).version;
+const image = join(dir,"MyPad-macOS-"+release+"-universal.dmg");
 const verifyOnly = process.argv.includes("--verify-only");
 console.log("Mac runner", process.arch);
 if(verifyOnly){
@@ -30,8 +31,8 @@ const layout = join(dir,"image");
 mkdirSync(layout);
 run("ditto",app,join(layout,"MyPad.app"));
 symlinkSync("/Applications",join(layout,"Applications"));
-copyFileSync("src/help.html",join(layout,"Mac 試辦說明.html"));
-run("hdiutil","create","-volname","MyPad Pilot","-srcfolder",layout,"-format","UDZO","-fs","HFS+",image);
+copyFileSync("src/help.html",join(layout,"Mac 安裝與操作說明.html"));
+run("hdiutil","create","-volname","MyPad "+release,"-srcfolder",layout,"-format","UDZO","-fs","HFS+",image);
 }
 run("hdiutil","verify",image);
 const mount = mkdtempSync(join(tmpdir(),"mac-mypad-mount-"));
@@ -50,7 +51,8 @@ try {
     console.log(basename(item),arch.join(" "));
   }
   const version=run("plutil","-extract","CFBundleShortVersionString","raw",join(bundled,"Contents/Info.plist"));
-  assert.equal(version,"1.0.49");
+  assert.equal(version,release);
+  assert.deepEqual(readFileSync(join(mount,"Mac 安裝與操作說明.html")),readFileSync("src/help.html"));
   const scratch=mkdtempSync(join(tmpdir(),"mac-mypad-test-"));
   const r=spawnSync(exe,["--pilot-smoke"],{timeout:90000,encoding:"utf8",stdio:"inherit",env:{...process.env,TMPDIR:scratch}});
   const report = join(scratch,"mac-pilot-check-"+r.pid+".json");
@@ -58,10 +60,10 @@ try {
   const check=JSON.parse(readFileSync(report,"utf8"));
   console.log(check);
   assert.equal(r.status,0);
-  assert(check.ok && check.restart && check.zipRoundTrip && check.https==="verified" && check.qr && check.loginRoles && check.board===version && check.ui);
+  assert(check.ok && check.restart && check.zipRoundTrip && check.https==="verified" && check.qr && check.loginRoles && check.board===version && check.ui && check.launcher && check.freshCertificateUntrusted);
 } finally {
   run("hdiutil","detach",mount);
 }
 const sha=createHash("sha256").update(readFileSync(image)).digest("hex");
 if(!verifyOnly) writeFileSync(image+".sha256",sha+"  "+basename(image)+"\n");
-console.log("Verified pilot DMG SHA-256",sha);
+console.log("Verified DMG SHA-256",sha);
