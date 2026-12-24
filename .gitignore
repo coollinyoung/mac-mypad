@@ -1,0 +1,17 @@
+*
+!/.github/
+!/.github/workflows/
+!/.github/workflows/*.yml
+!/docs/
+!/docs/*.md
+!/src/
+!/src/*.mjs
+!/src/*.html
+!/tools/
+!/tools/*.mjs
+!/test/
+!/test/*.mjs
+!/.gitignore
+!/README.md
+!/package.json
+!/package-lock.json
