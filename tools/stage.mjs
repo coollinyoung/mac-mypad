@@ -1,0 +1,107 @@
+// Assemble only the components the Windows reference packages, without its installer/updater.
+import path from "node:path";
+import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+const source = path.resolve(".work/upstream"), app = path.resolve(".work/mac");
+const read = name => readFileSync(name,"utf8").replaceAll("\r\n","\n");
+const json = (name, value) => writeFileSync(path.join(app,name),JSON.stringify(value,null,2)+"\n");
+const copy = (name, target=name) => cpSync(path.join(source,name),path.join(app,target),{recursive:true});
+const version = "1.0.49";
+if (JSON.parse(read(source+"/package.json")).version !== version) throw Error("Wrong engine");
+mkdirSync(app,{recursive:true});
+for (const name of ["src/server","src/web","src/desktop/backup-worker.mjs","src/hosted-entry","dist/index.html","licenses"])
+  copy(".local/board/"+name,"base/board/"+name);
+json("base/board/package.json",{name:"cloudlogin-mypad",productName:"MyPad",version,type:"module",releaseLabel:"MyPad v"+version});
+for (const name of ["local-backup","broker","product","integration","roles","address","classroom"])
+  copy("pilot/"+name+".mjs");
+for (const name of ["preload.cjs","host.png","roles.js","style.css","tls.mjs","lan-https.mjs","local-certificate.mjs"])
+  copy("desktop/"+name);
+for (const name of ["network.mjs","trust.mjs"]) cpSync("src/"+name,app+"/desktop/"+name);
+
+function adapt(name, changes) {
+  let data = read(source+"/desktop/"+name);
+  for (const [key, replacement] of changes) {
+    const changed = data.replace(key,replacement);
+    if (data===changed) throw Error("Review upstream "+name+" for "+String(key));
+    data=changed;
+  }
+  writeFileSync(app+"/desktop/"+name,data.replaceAll("Windows","macOS"));
+}
+const boardPaths = [/\.local\/board/g,"base/board"];
+adapt("interfaces.mjs", [
+  [/import \{ execFile \}.*\nimport \{ promisify \}.*\n/,'import { interfacesOnMac } from "./network.mjs";\n'],
+  [/import path .+\nconst run = .+\n/,""],
+  [/export async function discover\(broker\) \{[\s\S]*?\n\}/,
+  'export async function discover(broker) {\n  const {rows, active} = await interfacesOnMac();\n  return authorizedInterfaces(rows, active, broker);\n}']
+]);
+adapt("launcher.mjs", [
+  [/^[\s\S]*?(?=export async function launchBoard)/,
+   'import { isIPv4 } from "node:net";\nimport { boardURL, trialName, PORT } from "../pilot/address.mjs";\nimport { macTrust } from "./trust.mjs";\n'],
+  ["trust = windowsTrust","trust = macTrust"]
+]);
+adapt("service.mjs", [boardPaths, ['accessMode: settings?.accessMode || "original"', 'accessMode: settings?.accessMode || (!h || isLocalHost(h.id) ? "dynv6" : "original")']]);
+adapt("registration.mjs", [["原 Windows 帳戶","原 Mac 帳戶"]]);
+adapt("profile.mjs", [["停止 Windows 程式","停止 Mac 程式"]]);
+adapt("drive.mjs", [boardPaths]);
+adapt("main.mjs", [
+  ['import { launchBoard, windowsTrust } from "./launcher.mjs";','import { launchBoard } from "./launcher.mjs";\nimport { macTrust } from "./trust.mjs";'],
+  [/windowsTrust/g,"macTrust"],
+  ['import { desktopUpdates } from "./updates.mjs";','process.umask(0o077);'],
+  ['path.join(process.env.LOCALAPPDATA, "MyPadLoginPilot")','path.join(app.getPath("appData"), "tw.mypad.mac.pilot")'],
+  [/app\.setAppUserModelId[\s\S]*?(?=const report =)/,
+    'const selfTestFile = path.join(smoke ? os.tmpdir() : directory, networkCheck ? "network-test.json" : "mac-pilot-check-"+process.pid+".json");\n'],
+  ['win.removeMenu();','// macOS uses the native application and Edit menus.'],
+  [/  const updatesDirectory = .+\n/,""], ["    updatesDirectory,\n",""],
+  [/  const updates = desktopUpdates[\s\S]*?(?=  win.on\("close")/,""],
+  [/    \/\/ Checking and downloading[\s\S]*?(?=    if \(typeof cmd === "string" && cmd.startsWith\("drive"\))/,
+     '    if (typeof cmd === "string" && cmd.startsWith("update")) return {error:"試辦版不提供線上更新。"};\n'],
+  [/    \/\/ 檢查和下載更新[\s\S]*?(?=    busy = true;)/,""],
+  [/      if \(cmd === "updateInstall".*\n.*updateFolder.*\n/,""],
+  [/confirm: async \(\{ name, fingerprint, ip, expiry \}\) => \{[\s\S]*?return response === 1;\n +\},/,
+   'confirm: async () => { throw Error("目前 Mac 尚未信任原 IP 憑證。請使用專屬網址，或依校方規定在「鑰匙圈存取」核對信任。"); },'],
+  ['(input.control &&','((input.control || input.meta) &&'],
+  ['"MyPad-Workshop.html"','"MyPad-Mac.html"'],
+  ['"../tools/workshop/lesson.html"','"../MyPad-Mac.html"'],
+  ['無法開啟研習簡報。請用瀏覽器開啟部署包內的 MyPad-Workshop.html。','無法開啟 Mac 試辦說明。']
+]);
+adapt("index.html",[
+  ["教師主機 · 安裝即用","教師主機 · Mac 試辦"],
+  [/ *<button id="navUpdates".+\n/,""],
+  [/Windows x64/g,"macOS 通用版"],
+  [/若校方允許，也可使用 Windows\s+行動熱點，讓 iPad 加入該熱點。/,"請確認 Mac 的區域網路和防火牆權限。"],
+  ["設定 Windows 信任","核對 Mac 信任"],
+  [/請先核對名稱與指紋。只有您確認後才會加入目前的 Windows\s+使用者憑證存放區。/,"原 IP 模式請依校方政策管理信任。建議選用專屬網址，無須安裝根憑證。"],
+  [/<div><dt>最新正式版本.*\n/,""],
+  [/<button id="dataCheck"[\s\S]*?(?=      <div id="Help")/,
+   '<button id="openUpdateBackup" class="secondary">在 Finder 開啟整機備份</button>\n        </section>\n      </div>\n'],
+  ["第一次帶領教師研習","第一次使用 Mac 教師主機"],["開啟教師研習簡報","開啟 Mac 試辦說明"],
+  ["用瀏覽器離線閱讀。可按方向鍵翻頁，也可以從目錄直接查看各項功能的操作示範。","使用隔離的測試教室。此版本未經 Apple 公證，不提供正式更新。"]
+]);
+adapt("ui.js",[
+  [/^ *Updates: .*\n|^ *if \(data\.updatesDirectory\).*\n|^ *updateButtons\(\);\n|^ *const fromUpdates = .*\n|^ *if \(fromUpdates\).*\n|^ *"updateFolder",\n/gm,""],
+  [/let updating = ""[\s\S]*?(?=window.pilot.change\()/,""],
+  [/  if \(typeof m.updateProgress[\s\S]*?(?=  if \(m.offline\))/,""]
+]);
+adapt("drive-ui.js",[
+  ["缺少設定","本機模式"],
+  ["缺少 Drive 授權設定，請使用完整的 MyPad 安裝程式。","試辦版未載入 Drive 桌面授權設定。請使用下方本機 ZIP 備份與還原。"]
+]);
+cpSync("src/help.html", app+"/MyPad-Mac.html");
+copy("desktop/runtime-lock.json","package-lock.json");
+const lock = JSON.parse(read(app+"/package-lock.json"));
+json("package.json",{
+  name:lock.name,productName:"MyPad",version,main:"desktop/main.mjs",type:"module",private:true,
+  author:"MyPad",description:"MyPad 免啟用碼版 macOS 教師主機試辦",dependencies:lock.packages[""].dependencies,
+  build:{
+    appId:"tw.mypad.mac.pilot",electronVersion:"45.6.1",asar:true,npmRebuild:false,publish:null,
+    directories:{output:"../../out"},
+    files:["desktop/**/*","pilot/**/*","base/**/*","!base/board/src/server/software-updates.mjs","package.json"],
+    extraResources:[{from:"MyPad-Mac.html",to:"MyPad-Mac.html"}],
+    mac:{target:"dir",identity:null,minimumSystemVersion:"13.0",category:"public.app-category.education",
+      extendInfo:{NSLocalNetworkUsageDescription:"讓同一校園內的師生透過安全連線開啟這台 Mac 上的 MyPad 教室。"}}
+  }
+});
+if(!process.argv.includes("--reuse") || !existsSync(app+"/node_modules/express"))
+  execFileSync(process.execPath,[process.env.npm_execpath,"ci","--ignore-scripts","--omit=optional","--no-audit","--no-fund"],{cwd:app,stdio:"inherit"});
+for(const file of ["main.mjs","ui.js","drive-ui.js"]) execFileSync(process.execPath,["--check",app+"/desktop/"+file]);
+await import("../.work/mac/desktop/service.mjs");

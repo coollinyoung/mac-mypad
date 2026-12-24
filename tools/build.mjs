@@ -1,0 +1,57 @@
+// Never publish. Verify binaries after mounting exactly the DMG we will upload.
+import { execFileSync, spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync, existsSync, symlinkSync, copyFileSync, readdirSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { tmpdir } from "node:os";
+import { resolve, join, basename } from "node:path";
+import assert from "node:assert/strict";
+if (process.platform !== "darwin") throw Error("Run this target on a Mac.");
+const run = (exe, ...args) => execFileSync(exe,args,{encoding:"utf8",stdio:["ignore","pipe","inherit"]}).trim();
+const dir = resolve("out");
+mkdirSync(dir,{recursive:true});
+const cli = resolve(".work/upstream/.local/board/node_modules/electron-builder/cli.js");
+execFileSync(process.execPath,[cli,"--mac","--universal","--dir","--publish","never"],{
+  cwd:resolve(".work/mac"),stdio:"inherit",env:{...process.env, CSC_IDENTITY_AUTO_DISCOVERY:"false"}
+});
+const app = join(dir,"mac-universal","MyPad.app");
+assert(existsSync(app),"Missing universal bundle");
+// Test identity only. No Developer ID, notarization, entitlements or global security exceptions.
+run("codesign","--force","--deep","--sign","-","--timestamp=none",app);
+const layout = join(dir,"image");
+mkdirSync(layout);
+run("ditto",app,join(layout,"MyPad.app"));
+symlinkSync("/Applications",join(layout,"Applications"));
+copyFileSync("src/help.html",join(layout,"Mac 試辦說明.html"));
+const image = join(dir,"MyPad-macOS-1.0.49-pilot-universal.dmg");
+run("hdiutil","create","-volname","MyPad Pilot","-srcfolder",layout,"-format","UDZO","-fs","HFS+",image);
+run("hdiutil","verify",image);
+const mount = mkdtempSync(join(tmpdir(),"mac-mypad-mount-"));
+run("hdiutil","attach","-readonly","-nobrowse","-mountpoint",mount,image);
+try {
+  const bundled = join(mount,"MyPad.app");
+  run("codesign","--verify","--strict","--deep",bundled);
+  const exe = join(bundled,"Contents/MacOS/MyPad");
+  const fw = join(bundled,"Contents/Frameworks");
+  const paths = [exe,join(fw,"Electron Framework.framework/Electron Framework")];
+  for (const d of readdirSync(fw).filter(x=>x.endsWith(".app"))) paths.push(join(fw,d,"Contents/MacOS",basename(d,".app")));
+  assert(paths.length>=3);
+  for (const item of paths){
+    const arch = run("lipo","-archs",item).split(/\s+/).sort();
+    assert.deepEqual(arch,["arm64","x86_64"]);
+    console.log(basename(item),arch.join(" "));
+  }
+  const version=run("plutil","-extract","CFBundleShortVersionString","raw",join(bundled,"Contents/Info.plist"));
+  assert.equal(version,"1.0.49");
+  const r=spawnSync(exe,["--pilot-smoke"],{timeout:90000,encoding:"utf8",stdio:"inherit"});
+  const report = join(tmpdir(),"mac-pilot-check-"+r.pid+".json");
+  if(!existsSync(report)) throw Error("No app smoke report: "+(r.error?.message || r.status || r.signal));
+  const check=JSON.parse(readFileSync(report,"utf8"));
+  console.log(check);
+  assert.equal(r.status,0);
+  assert(check.ok && check.https==="verified" && check.qr && check.loginRoles && check.board===version && check.ui);
+} finally {
+  run("hdiutil","detach",mount);
+}
+const sha=createHash("sha256").update(readFileSync(image)).digest("hex");
+writeFileSync(image+".sha256",sha+"  "+basename(image)+"\n");
+console.log("Verified pilot DMG SHA-256",sha);
