@@ -17,6 +17,21 @@
 
 已將這次 Actions 檔案下載到本機，逐一核對外層 ZIP、內附校驗檔、DMG 和兩端執行紀錄。
 
+## 公開下載驗收
+
+2026-12-24 18:03:38（臺灣時間）以 [v1.0.49](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.49) 發布，Release ID 495923973。發布時為 Latest，非草稿、非預發行。標籤指向 [53ecdaf](https://github.com/coollinyoung/mac-mypad/tree/53ecdaf766b903ca052ea77b3f61655cb722239c)，與建置提交的差異限於文件。保留原始檔名與內容，安裝程式仍顯示 Pilot／試辦。
+
+以下檢查均使用未登入的公開連線，於 2026-12-24 18:10:32（臺灣時間）完成。
+
+| 項目 | 結果 |
+|---|---|
+| 專案首頁、固定版號發布頁與 [Latest](https://github.com/coollinyoung/mac-mypad/releases/latest) | HTTP 200，確認顯示未經 Apple 公證、Gatekeeper 及 MDM 安裝限制、兩個附件連結與 DMG 校驗值。 |
+| [固定版號 DMG](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.49/MyPad-macOS-1.0.49-pilot-universal.dmg) | HTTP 200，完整讀取 270,432,078 位元組。實算 SHA-256 與本機原檔、公開校驗檔及兩種架構的建置紀錄一致。 |
+| [同名校驗檔](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.49/MyPad-macOS-1.0.49-pilot-universal.dmg.sha256) | HTTP 200，105 位元組。檔名與上表 DMG 一致。校驗檔本身的 SHA-256 為 `47aafa6e5d074144ac18461f62464dcb1ece1fb3da76d5f393f737fd47e1f83a`。 |
+| Latest 下載連結 | 本次從 Latest 另取同名校驗檔和 DMG。分 17 段讀取完整映像，逐段比對本機原檔並依序計算全檔 SHA-256，結果與上表一致。 |
+
+這次核對的是公開檔案。實機開啟、校內登入、公開憑證和還原仍依 MAC-08 分項驗收。
+
 ## 已完成
 
 | SDD | 驗收內容 | 證據與範圍 |
