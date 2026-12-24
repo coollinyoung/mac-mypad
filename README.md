@@ -1,17 +1,21 @@
-# MyPad macOS 免啟用碼版 v1.0.52
+# MyPad macOS 免啟用碼版 v1.0.53
 
 > [!WARNING]
 > **安裝限制｜未經 Apple 公證。** 本版只有 ad hoc 測試簽章，未使用 Developer ID。macOS 門禁（Gatekeeper）或學校 MDM 可能阻擋首次開啟。若遭阻擋，請停止安裝並保留提示，勿停用系統防護。校內實機驗收仍待完成。[Apple 安裝安全說明](https://support.apple.com/zh-tw/102445)
 
-[正式版下載頁](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.52) · [通用安裝檔 DMG](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.52/MyPad-macOS-1.0.52-universal.dmg) · [SHA-256 校驗檔](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.52/MyPad-macOS-1.0.52-universal.dmg.sha256)
+[正式版下載頁](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.53) · [通用安裝檔 DMG](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.53/MyPad-macOS-1.0.53-universal.dmg) · [SHA-256 校驗檔](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.53/MyPad-macOS-1.0.53-universal.dmg.sha256)
 
 [需求與驗收條件](docs/SDD.md) · [測試紀錄與待驗清單](docs/ACCEPTANCE.md) · [GitHub Actions](https://github.com/coollinyoung/mac-mypad/actions/workflows/mac.yml)
 
 這是獨立的 macOS 教師主機。教師在 Mac 開啟教室，師生從瀏覽器登入，教材保存在教師的 Mac。使用 [Windows 免啟用碼版 v1.0.49](https://github.com/coollinyoung/cloudlogin-mypad/tree/5d3704f7c862cd5fb40ef415528fca5d57dac45b) 的看板與備份格式。其他版本與共用登入服務維持原狀。
 
-## v1.0.52 更新內容
+## v1.0.53 的連線方式
 
-原 IP 模式會核對這次看板的網站憑證與所選 IP。若無法確認 Mac 信任，啟動器會提示 Safari 連線中斷的處理方式，符合條件時可按「改用專屬網址」。既有 IP、專屬網址和教材都保留。
+**Mac 版固定使用專屬網址與 Let’s Encrypt 公開憑證。** 已移除兩種原 IP 連線模式與手動安裝根憑證的入口。Mac 和 iPad 無須安裝教室根憑證。這項變更只涉及教室 HTTPS，應用程式仍未經 Apple 公證。
+
+- 原有專屬網址、主機識別、教室與教材保留。請停用舊 IP 書籤，重啟看板後改掃新碼。
+- 啟動需要網際網路。校園 DNS 須能將 `mypad.dns.army` 下的專屬名稱解析到所選內網 IP，學生須能連到該 IP 的 TCP 8943。同網段與可互通的跨網段使用同一入口。
+- 簽發失敗時只可沿用尚有效、通過核對的原公開憑證。無有效憑證時停止啟動。憑證過期時停止看板。
 
 ## 下載與安裝
 
@@ -19,14 +23,14 @@
 2. 在該資料夾開啟「終端機」執行以下指令。應顯示 `OK`。若檔名或雜湊不符，請停止安裝。
 
 ```sh
-shasum -a 256 -c MyPad-macOS-1.0.52-universal.dmg.sha256
+shasum -a 256 -c MyPad-macOS-1.0.53-universal.dmg.sha256
 ```
 
-DMG 共 270,450,498 位元組，SHA-256 為 `914c0510c5c5b865a082850f420b8ab23a12c21c717886adf4d21fb1ad5015a5`。
+DMG 共 270,464,044 位元組，SHA-256 為 `7984563db5a05759b1a772a6f2b112402d722406f8958c2735b9cb0184d65bb7`。
 
-3. **已安裝 v1.0.51** 的教師可以依下方「軟體更新」步驟下載並安裝。
+3. **已安裝 v1.0.51 或 v1.0.52** 的教師可以依下方「軟體更新」步驟下載並安裝。
 4. **從 Mac v1.0.50 或更早版本首次更新**時，先在「資料與備份」匯出完整 ZIP，停止看板並退出舊版。保留原應用程式副本。開啟新 DMG，將 MyPad 拖到「應用程式」，使用原 Mac 使用者帳戶開啟。請保留原資料目錄及鑰匙圈，無須重設教室或匯入備份。舊版沒有檢查更新按鈕，這次請手動安裝。
-5. 確認側欄顯示 v1.0.52，再檢查看板、附件及原教室網址。即使網址相同，重啟後仍須使用當次邀請。舊版保留在 [v1.0.51 下載頁](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.51)、[v1.0.50 下載頁](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.50) 與 [v1.0.49 下載頁](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.49)。
+5. 確認側欄顯示 v1.0.53，再檢查看板、附件及原教室專屬網址。即使網址相同，重啟後仍須使用當次邀請。舊版保留在 [v1.0.52 下載頁](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.52)、[v1.0.51 下載頁](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.51)、[v1.0.50 下載頁](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.50) 與 [v1.0.49 下載頁](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.49)。
 
 ## 軟體更新
 
@@ -40,35 +44,20 @@ DMG 共 270,450,498 位元組，SHA-256 為 `914c0510c5c5b865a082850f420b8ab23a1
 
 更新只在 Mac 啟動器操作。系統只在教師主動使用時取得正式版本及安裝檔，不會上傳教室、教材或登入資料。檔案雜湊供核對下載內容，本版仍未取得 Apple 公證。
 
-## 開啟我的看板
-
-原 IP 模式下，Mac 尚未確認信任時，啟動器先用本次教室 CA 核對 HTTPS 服務，通過後才開啟瀏覽器。
-
-- 選「啟動並開啟我的看板」。看板運作中可按「開啟我的看板」，由預設瀏覽器開啟當次完整網址。
-- 若瀏覽器沒出現，展開「選擇瀏覽器」，按「用 Safari 開啟」或「用 Google Chrome 開啟」。請選已安裝且校方允許的瀏覽器。首次使用時，請先自行開啟瀏覽器完成首次設定後再試。
-- 「啟動並產生 QR Code」只啟動主機。「核對 Mac 信任」只讀取信任狀態，不會安裝憑證或開啟瀏覽器。
-- 原 IP 模式下，若未能確認系統信任，MyPad 會用本次教室的 CA 再核對 HTTPS 服務。瀏覽器仍會自行驗證憑證。**若看到安全警告，請停止登入**，依下方步驟使用專屬網址，或依校方規定核對憑證。
-
-### Safari 已開啟，卻顯示「伺服器突然中斷連線」
-
-先保留正在運作的教室。在教師 Mac 的 Safari 私密視窗輸入啟動器顯示的 HTTPS 主機網址，保留連接埠 `8943`，路徑改為 `/health`。這項檢查不需要班級邀請或登入。請勿分享含有 `/class#` 的完整網址。
-
-- 若能看到 `ok` 與版本號，請從啟動器重新開啟當次邀請。若仍無法載入，記錄瀏覽器版本及錯誤文字。
-- 若出現憑證或私人連線警告，請停止登入。主機通過自我檢查不代表 Safari 已信任這個 IP 的網站憑證。上課中可先使用沒有警告的瀏覽器。
-
-### 改用專屬網址
-
-1. 在「HTTPS 連線」按「核對 Mac 信任」，回到「教學空間」。若原 IP 模式無法確認信任，且使用可支援的區域網路，按「改用專屬網址」。公網、熱點或不支援的網路沒有此捷徑。請依校方規定核對憑證，或下課後改選支援的實體網卡。
-2. **請等到下課再切換。** 選取消，看板會繼續運作。按「停止看板並前往設定」會中斷連線並使舊邀請失效。程式會重新確認網卡，能沿用時預選專屬網址。若網路有變動，請重新選擇。到這一步還不會寫入公開 DNS 或申請憑證。
-3. 核對「專屬網址 · iPad 免裝憑證」。首次使用請閱讀同意事項，確認可公開隨機名稱與所選內網 IP 後，再按「啟動並產生 QR Code」。等 HTTPS 驗證成功，從「選擇瀏覽器」按「用 Safari 開啟」。請學生重掃新碼。若仍出現憑證警告，請停止登入。
-
 ## 教師啟動與 iPad 連線
 
-1. 初次驗收請使用測試網路和隔離教室。依學校政策允許區域網路和傳入連線。在「教學空間」選擇可用的 Wi-Fi 或有線網卡。iPad 需要能連到教師主機的 TCP 8943。
-2. 選「專屬網址 · iPad 免裝憑證」。閱讀並同意畫面上的條款後再啟動。系統會透過既有登入服務分配 `mypad.dns.army` 下的專屬子網域。隨機名稱與選定的內網 IP 會寫入公開 DNS。教師無須在本機輸入 dynv6 Token。
-3. MyPad 以 DNS-01 驗證網域，向 Let's Encrypt 申請公開憑證。首次使用請等候 DNS 及 HTTPS 核對完成。若校網攔截指向私人 IP 的 DNS 回應、禁止設備互通或阻擋連接埠，請停止並記錄原因。專屬網址仍需要可達的內網路徑。
-4. **教師先在主機登入**。全新教室的第一個成功登入者會取得授課教師身分。確認「我的看板」及角色，再請測試者掃本次 QR，以 Safari 一般分頁登入。跨網段使用當次邀請。請勿公開 QR 或連結。若出現憑證警告，請停止。
-5. 下課按「停止看板」。同一台 Mac 使用同一個使用者帳戶重新開啟時，保留原主機與教材。當次邀請會失效，重開後請重新掃碼。啟動時檢查憑證，運作期間通常每 12 小時再檢查，接近到期時自動續期。關閉程式期間不會在背景簽發。
+1. 在「教學空間」選擇學生裝置可連到的實體 Wi-Fi 或有線內網網卡。初次驗收請使用隔離教室。若只讓一台 iPad 加入，可在「進階設定」輸入該裝置的校內 IPv4。
+2. 首次請閱讀 Let’s Encrypt 訂戶協議，確認同意自動申請、續期，以及將隨機名稱和所選內網 IP 寫入公開 DNS。教材留在 Mac，請勿分享當次邀請網址。
+3. 按「啟動並開啟我的看板」。主機會核對網路、專屬名稱、憑證及教室連線，首次簽發需要一些時間。只想啟動主機可按「啟動並產生 QR Code」，稍後按「開啟我的看板」。
+4. 教師先在這台 Mac 用 Google 或新北市教育帳號登入。全新教室的第一位成功登入者會成為授課教師。請先核對「我的看板」和身分，再投影 QR Code。學生用 iPad 相機掃當次 QR，在 Safari 一般分頁登入。
+5. 在「HTTPS 連線」查看專屬名稱、指紋及效期。啟動時會核對已保存的憑證，運作期間通常每 12 小時檢查一次，接近到期時自動續期。續期失敗會提示並重試，關閉程式期間不會在背景續期。
+6. 下課後按「停止看板」。換網卡前請先結束授課，重新啟動後請學生重掃新碼。請沿用同一個 Mac 使用者與鑰匙圈，保留主機識別及原教室資料。
+
+### 無法開啟或連線時
+
+- 若瀏覽器沒有開啟，展開「選擇瀏覽器」，指定 Safari 或 Google Chrome。首次使用該瀏覽器前請先自行完成初始設定。
+- 若無法啟動，請確認已連上網際網路、系統時間正確、網卡可用、校園 DNS 可解析到教師內網 IP。若學生無法連線，請依校方規定核對區域網路及 TCP 8943 的連線權限。
+- 若看見憑證警告，請停止登入，核對日期及專屬名稱，確認已使用新碼。請勿忽略安全警告、安裝舊根憑證或重設教室。
 
 ## Windows 與 Mac 雙向移轉
 
@@ -88,7 +77,7 @@ DMG 共 270,450,498 位元組，SHA-256 為 `914c0510c5c5b865a082850f420b8ab23a1
 
 ## 維護與重建
 
-工作流程只讀取原始碼，在每台執行器的獨立目錄重建。採用固定提交與上游鎖檔，僅在暫存副本修正兩個失效的套件下載位置，仍由 npm 驗證原 SHA-512。桌面啟動器適配放在 [tools/stage.mjs](tools/stage.mjs)，瀏覽器交付邏輯放在 [src/launcher.mjs](src/launcher.mjs)，網路與信任檢查放在 [src](src)。未包含正式資料或任何私人設定。
+工作流程只讀取原始碼，在每台執行器的獨立目錄重建。採用固定提交與上游鎖檔，僅在暫存副本修正兩個失效的套件下載位置，仍由 npm 驗證原 SHA-512。桌面啟動器適配放在 [tools/stage.mjs](tools/stage.mjs)，瀏覽器交付邏輯放在 [src/launcher.mjs](src/launcher.mjs)，專屬網址與憑證檢查放在 [src/public-https.mjs](src/public-https.mjs)。未包含正式資料或任何私人設定。
 
 重建請使用 Actions 的 **Run workflow**。若需本機重現，請使用全新工作目錄及 Node.js 24，依序執行 `npm run bootstrap`、`npm run stage`、`node .work/upstream/node_modules/playwright/cli.js install webkit` 和 `npm test`。通用 DMG 在 Apple Silicon Mac 執行 `npm run build:mac`，Intel 執行器下載相同檔案後執行 `node tools/build.mjs --verify-only`。Mac 更新流程使用 [更新模組](src/mac-updates.mjs)，兩種架構都執行 [公開更新檔驗證](tools/mac-download.mjs)。完整雙向交換與 WebKit 流程見 [建置設定](.github/workflows/mac.yml)。
 
