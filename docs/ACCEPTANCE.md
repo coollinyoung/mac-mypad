@@ -40,6 +40,12 @@
 
 兩種架構均完成 hdiutil 驗證、唯讀掛載、codesign 深度完整性檢查、版號及內附說明核對。主程式、Electron Framework 和四個 Helper 均含 arm64 及 x86_64。從映像內的 App 啟動隔離教室，經 preload 及 IPC 核對應交付的網址，外部呼叫由自測接收。另驗證 HTTPS、QR、教師認領前狀態、ZIP 還原、SQLite 完整性及主機重啟後原網址與資料目錄。未進行整台電腦重開機。
 
+## 公開下載驗收
+
+2026-12-25 00:29:52（臺灣時間）正式發布 [v1.0.50](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.50)，Release ID 496354719，標籤提交 [`92b81f819303071fe2dbc8721bde095d1251390e`](https://github.com/coollinyoung/mac-mypad/tree/92b81f819303071fe2dbc8721bde095d1251390e)。與建置提交相比只更新 README 與驗收紀錄。發布時為 Latest，非草稿、非預發行。
+
+2026-12-25 00:30:29（臺灣時間）完成未登入公開回讀。專案首頁、固定版號與 [Latest](https://github.com/coollinyoung/mac-mypad/releases/latest) 均回應 HTTP 200，確認安裝限制、附件及雜湊。固定版號 DMG 以 HTTP 200 完整讀取，Latest DMG 以 HTTP 200 完整讀取。每條路徑各取回 270,432,231 位元組並實算 SHA-256，均與同一路徑的公開校驗檔、Actions 及本機原檔相符。兩份校驗檔均回應 HTTP 200 且內容與檔名一致。另核對 v1.0.49 固定發布頁可開啟，標籤、兩個附件的識別碼、網址、大小與雜湊均維持原值。
+
 ## 八份合成備份校驗
 
 | 來源 → 目的 | 教師識別 | 類型 | SHA-256 |
