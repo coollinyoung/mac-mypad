@@ -60,7 +60,7 @@ try {
   const check=JSON.parse(readFileSync(report,"utf8"));
   console.log(check);
   assert.equal(check.macUpdatePanel,true);
-  assert.equal(check.safariRecovery,true);
+  assert.equal(check.publicOnly,true);
   assert.equal(r.status,0);
   assert(check.ok && check.restart && check.zipRoundTrip && check.https==="verified" && check.qr && check.loginRoles && check.board===version && check.ui && check.launcher && check.freshCertificateUntrusted);
 } finally {

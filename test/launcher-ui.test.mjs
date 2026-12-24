@@ -8,9 +8,13 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { launchBoard } from "../.work/mac/desktop/launcher.mjs";
-import { controller } from "../.work/mac/desktop/service.mjs";
+import { controller, qr, copyConnectionURL } from "../.work/mac/desktop/service.mjs";
+import { createClassroom } from "../.work/mac/pilot/classroom.mjs";
 
-const { webkit } = createRequire(new URL("../.work/upstream/package.json", import.meta.url))("playwright");
+const reference = createRequire(new URL("../.work/upstream/package.json", import.meta.url));
+const { webkit } = reference("playwright");
+const jsQR = reference("jsqr");
+const { PNG } = reference("pngjs");
 
 test("staged Mac UI opens from both buttons, retries, and preserves backup links", async t => {
   const browser = await webkit.launch();
@@ -64,7 +68,7 @@ test("staged Mac UI opens from both buttons, retries, and preserves backup links
   assert.equal(await page.isHidden("#error"), true);
   await page.click("#browserOptions summary");
   await click("openSafari");
-  assert.equal(await page.isHidden("#safariHelp"),true);
+  assert.equal(await page.locator("#safariHelp,#accessMode,#managed,#trust").count(),0);
   await click("openChrome");
   await page.click("#navData");
   await click("padSave");
@@ -74,7 +78,7 @@ test("staged Mac UI opens from both buttons, retries, and preserves backup links
   assert.deepEqual(errors, []);
 });
 
-test("first teacher can open the IP class invitation while student sharing stays hidden", async t => {
+test("isolated loopback packaging fixture accepts the first teacher invitation and preserves data on stop", async t => {
   const directory = await mkdtemp(join(tmpdir(), "mypad-class-"));
   const host = controller({directory, simulate:"classroom", base:resolve(".work/mac"), notify:()=>{},
     crypto:{isEncryptionAvailable:()=>true, encryptString:s=>Buffer.from(s), decryptString:b=>b.toString()}});
@@ -82,37 +86,14 @@ test("first teacher can open the IP class invitation while student sharing stays
     await host.stop();
     await rm(directory, {recursive:true, force:true});
   });
-  const browser = await webkit.launch();
-  t.after(() => browser.close());
-  const page = await browser.newPage({viewport:{width:1160,height:840}});
-  page.setDefaultTimeout(10000);
-  const targets = [];
-  await page.exposeFunction("pilotCall", async (cmd, value) => {
-    if (cmd === "scan") return host.scan();
-    if (cmd === "start") return host.start(value, "");
-    return launchBoard(host, {action:value, open:async url=>targets.push(url)}, cmd !== "openBoard");
-  });
-  await page.addInitScript(() => {
-    window.pilot = {call:(...args)=>window.pilotCall(...args), change:()=>{}};
-  });
-  await page.goto(pathToFileURL(".work/mac/desktop/index.html").href);
-  await page.check("#ip input");
-  await page.click("#start");
-  await page.waitForSelector("#firstTeacher:visible");
-  await page.click("#navHttps");
-  await page.click("#trust");
-  await page.waitForSelector("#trust:enabled");
-  assert.match(await page.innerText("#trustState"), /未能確認/);
-  assert.equal(targets.length, 0);
-  await page.click("#navHome");
-  await page.click("#openBoard");
-  await page.waitForSelector("#openBoard:enabled");
-  assert.equal(await page.isHidden("#error"), true);
-  assert.match(await page.innerText("#notice"), /憑證警告/);
-  assert.equal(await page.isHidden("#shareQr"), true);
-  assert.equal(await page.isHidden("#shareLink"), true);
-  assert.equal(targets.length, 1);
-  assert.ok(targets[0] === host.connectionURL());
+  // Hidden loopback packaging fixture only. No IP option is exposed by the Mac UI.
+  const row=(await host.scan()).rows[0];
+  const room=await host.start(row,"");
+  assert.ok(room.firstTeacher);
+  const targets=[];
+  await launchBoard(host,{open:async url=>targets.push(url)});
+  assert.equal(targets.length,1);
+  assert.ok(targets[0]===host.connectionURL());
   const link = new URL(targets[0]);
   assert.equal(link.pathname, "/class");
   assert.equal(link.hash.length, 44);
@@ -143,76 +124,122 @@ test("first teacher can open the IP class invitation while student sharing stays
   assert.equal(host.inventory().boardCount,1);
 });
 
-test("Safari IP recovery keeps the class live until confirmation, then only prepares the dedicated address", async t => {
-  const browser = await webkit.launch();
-  t.after(() => browser.close());
-  const page = await browser.newPage({viewport:{width:760,height:610}});
-  page.setDefaultTimeout(3500);
-  let row = {ip:"192.168.20.8", name:"en0", bits:24};
-  const calls = [];
-  let dedicated = false;
-  await page.exposeFunction("pilotCall", async (cmd, param, _ipad, _managed, mode, consent) => {
-    calls.push([cmd,param]);
-    if(cmd==="scan") return {rows:[row],local:true,accessMode:"invite",lanAccepted:false};
-    if(cmd==="start") {
-      dedicated = mode==="dynv6" && consent===true;
-      return {origin:dedicated ? "https://test.invalid:8943" : "https://"+row.ip+":8943",
-        publicTLS:dedicated,local:true,classroom:true,firstTeacher:true,
-        board:"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="};
+test("only the dedicated hostname is available, including after migration and failed issuance",async t=>{
+  const browser=await webkit.launch();
+  t.after(()=>browser.close());
+  const page=await browser.newPage({viewport:{width:760,height:610}});
+  page.setDefaultTimeout(4500);
+  const errors=[],calls=[];
+  page.on("pageerror",e=>errors.push(e.message));
+  let row={name:"en0",ip:"192.168.10.8",bits:24},local=true;
+  const name="mp-"+"b".repeat(24)+".mypad.dns.army";
+  const origin="https://"+name+":8943";
+  let fail=true;
+  await page.exposeFunction("pilotCall",async(cmd,...args)=>{
+    if(cmd==="scan")return {rows:[row],local,accessMode:"original",managed:true,lanAccepted:false};
+    if(cmd==="start"){
+      calls.push(args);
+      if(fail)return {error:"專屬網址無法驗證"};
+      return {local:true,publicTLS:true,origin,name,firstTeacher:true,classroom:true,
+        url:origin+"/class#"+"x".repeat(43),board:"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="};
     }
-    if(cmd==="openBoard") return {opened:true,trusted:dedicated};
     return {};
   });
-  await page.addInitScript(() => {
-    window.pilot={call:(...args)=>window.pilotCall(...args),change:f=>{window.pushNotification=f}};
-  });
+  await page.addInitScript(()=>{window.pilot={call:window.pilotCall,change:cb=>window.notify=cb}});
   await page.goto(pathToFileURL(".work/mac/desktop/index.html").href);
-  const click = async id => {
-    await page.click("#"+id);
-    await page.waitForSelector("#openBoard:enabled",{state:"attached"});
-  };
-  await click("launch");
-  await page.waitForSelector("#safariHelp:visible");
-  assert.match(await page.innerText("#safariHelp"),/Safari/);
-  assert.equal(await page.isHidden("#shareQr"),true);
-  await page.click("#prepareDedicated");
-  await page.click("#confirm button[value=cancel]");
-  await page.click("#browserOptions summary");
-  await click("openChrome");
-  assert.equal(calls.some(([cmd])=>cmd==="stop"),false);
-  assert.deepEqual(calls.at(-1),["openBoard","chrome"]);
-  await page.click("#prepareDedicated");
-  await page.click("#confirmYes");
-  await page.waitForSelector("#enrollment:visible");
-  assert.equal(await page.inputValue("#accessMode"),"dynv6");
-  assert.equal(await page.isChecked("#lanConsent"), false);
-  assert.ok(await page.isDisabled("#launch"));
-  assert.equal(await page.isHidden("#safariHelp"),true);
-  assert.deepEqual(calls.filter(([cmd])=>["stop","start"].includes(cmd)).map(([cmd])=>cmd), ["start","stop"]);
-  // Synthetic IPC only. No external service or public DNS is used.
+  await page.check("#ip input");
+  assert.equal(await page.locator("#accessMode,#managed,#profile,#trust,#file,#refresh").count(),0);
+  assert.match(await page.innerText("#setup"),/Let.s Encrypt/);
+  assert.ok(await page.isDisabled("#launch") && await page.isDisabled("#start"));
   await page.check("#lanConsent");
-  await click("start");
-  await click("openSafari");
-  assert.equal(dedicated,true);
-  assert.deepEqual(calls.at(-1),["openBoard","safari"]);
-  assert.equal(await page.isHidden("#safariHelp"),true);
-  assert.equal(await page.isHidden("#shareQr"),true);
-  await click("stop");
-  await page.selectOption("#accessMode","invite");
-  await click("launch");
-  await page.click("#prepareDedicated");
-  row={...row, ip:"192.168.20.9"};
+  await page.click("#start");
+  await page.waitForSelector("#error:visible");
+  assert.match(await page.innerText("#error"),/專屬網址/);
+  assert.equal(await page.inputValue("#connectionUrl"),"");
+  assert.ok(await page.isHidden("#live"));
+  fail=false;
+  await page.check("#lanConsent");
+  await page.click("#start");
+  await page.waitForSelector("#live:visible");
+  assert.ok(await page.isHidden("#shareQr") && await page.isHidden("#shareLink"));
+  assert.equal(await page.innerText("#origin"),origin);
+  assert.equal(calls.length,2);
+  for(const args of calls)assert.deepEqual(args.slice(1),["",false,"dynv6",true]);
+  await page.click("#navHttps");
+  assert.match(await page.innerText("#Https"),/Let.s Encrypt/);
+  await page.evaluate(()=>window.notify({offline:true}));
+  assert.equal(await page.inputValue("#connectionUrl"),"");
+  assert.equal(await page.getAttribute("#board","src"),null);
+  for(const props of [{hotspot:true},{restricted:true},{}]){
+    row={...row,hotspot:false,restricted:false,...props};
+    local=!!(row.hotspot||row.restricted);
+    await page.reload();
+    await page.waitForSelector("#ip input",{state:"attached"});
+    assert.ok(await page.isDisabled("#start") && await page.isDisabled("#launch"));
+    assert.ok(await page.isHidden("#lanConsent"));
+  }
+  assert.deepEqual(errors,[]);
+});
+
+test("Mac network switching retains the dedicated hostname, rotates the invitation and copies the actual QR",async t=>{
+  const browser=await webkit.launch();
+  t.after(()=>browser.close());
+  const page=await browser.newPage();
+  page.setDefaultTimeout(5000);
+  const wifi={name:"en0",ip:"192.168.10.8",bits:24},wire={name:"en1",ip:"10.0.0.5",bits:24};
+  const name="mp-"+"e".repeat(24)+".mypad.dns.army";
+  const origin="https://"+name+":8943";
+  let rows=[wifi,wire],url,clipboard,locked=false;
+  await page.exposeFunction("pilotCall",async(cmd,selected,ipad,managed,mode)=>{
+    if(cmd==="scan") return {rows,registered:true,local:true,lanAccepted:true};
+    if(cmd==="start"){
+      assert.equal(managed,false);
+      assert.equal(mode,"dynv6");
+      url=createClassroom(origin).url;
+      return {name,origin,url,board:await qr(url),adapter:selected.name,classroom:true,publicTLS:true,
+        expiry:Date.now()+86400000,firstTeacher:false,code:"000000"};
+    }
+    if(cmd==="copyUrl")return copyConnectionURL({connectionURL:()=>url},{writeText(value){
+      if (locked) throw Error("busy");
+      clipboard=value;
+    }});
+    if(cmd==="stop") url=undefined;
+    return {};
+  });
+  await page.addInitScript(()=>{window.pilot={call:window.pilotCall,change:()=>{}}});
+  await page.goto(pathToFileURL(".work/mac/desktop/index.html").href);
+  await page.waitForSelector("#ip input");
+  assert.ok(await page.isDisabled("#start"));
+  for(const width of [760,940,1100]){
+    await page.setViewportSize({width,height:840});
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  }
+  await page.check('#ip input[value="'+wifi.ip+'"]');
+  await page.click("#start");
+  await page.waitForSelector("#shareQr:visible");
+  await page.click("#copyUrl");
+  await page.waitForSelector('#copyUrl:has-text("已複製")');
+  const image=await page.getAttribute("#board","src");
+  const png=PNG.sync.read(Buffer.from(image.split(",")[1],"base64"));
+  const invitation=jsQR(new Uint8ClampedArray(png.data),png.width,png.height)?.data;
+  assert.ok(invitation===url && clipboard===url && url.startsWith(origin+"/class#"));
+  locked=true;
+  await page.click("#copyUrl");
+  await page.waitForSelector('#notice:has-text("⌘C")');
+  assert.equal(await page.evaluate(()=>document.getElementById("connectionUrl").selectionEnd),url.length);
+  await page.click("#switchAdapter");
+  await page.click("#confirm button[value=cancel]");
+  assert.ok(url===invitation);
+  rows=[wire];
+  await page.click("#switchAdapter");
   await page.click("#confirmYes");
   await page.waitForSelector("#setup:visible");
-  assert.equal(await page.inputValue("#accessMode"),"invite");
-  assert.ok(await page.isDisabled("#launch"));
+  await page.waitForSelector('#selectionHint:has-text("重新選擇")');
+  assert.equal(await page.inputValue("#connectionUrl"),"");
+  assert.ok(await page.isDisabled("#start"));
   await page.check("#ip input");
-  await click("launch");
-  await page.evaluate(()=>window.pushNotification({offline:true}));
-  assert.equal(await page.isHidden("#safariHelp"),true);
-  row = {...row,hotspot:true};
-  await click("scan");
-  await click("launch");
-  assert.equal(await page.isVisible("#safariHelp"),true);
-  assert.equal(await page.isHidden("#prepareDedicated"),true);
+  await page.click("#start");
+  await page.waitForSelector("#shareQr:visible");
+  assert.ok(url!==invitation && url.startsWith(origin+"/class#"));
+  assert.match(await page.innerText("#network"),/en1/);
 });

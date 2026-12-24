@@ -57,7 +57,7 @@ function fixture(publicTLS = true, url = origin + invitation) {
   return { activeCertificate: () => info, connectionURL: () => url };
 }
 
-test("fresh IP classroom opens after a real local HTTPS check without claiming system trust", async t => {
+test("isolated loopback smoke test checks local HTTPS without claiming system trust", async t => {
   const directory = await mkdtemp(join(tmpdir(), "mypad-launch-"));
   const host = controller({directory, simulate:"fresh", base:resolve(".work/mac"), notify:()=>{},
     crypto:{isEncryptionAvailable:()=>true, encryptString:s=>Buffer.from(s), decryptString:b=>b.toString()}});
@@ -77,24 +77,25 @@ test("fresh IP classroom opens after a real local HTTPS check without claiming s
   assert.equal(room.serverCert, undefined);
   const wrong = {...info, fingerprint:"mismatch"};
   await assert.rejects(launchBoard({...host, activeCertificate:()=>wrong}, options), /憑證/);
-  const other = {...inspect(await issue(info.ip), info.ip), ip:info.ip};
+  const other = {...info,...inspect(await issue(info.ip), info.ip)};
   await assert.rejects(launchBoard({...host, activeCertificate:()=>other}, options), /HTTPS/);
   await host.stop();
   await assert.rejects(launchBoard(host, options), /尚未啟動/);
   assert.equal(opened.length, 1);
 });
 
-test("default browser receives exact home, class and vault links once", async () => {
-  for (const [isPublic, url] of [[false, home], [false, "https://"+ip+":8943"+invitation], [true, origin+invitation]]) {
+test("default browser receives only the dedicated invitation and vault links", async () => {
+  for (const url of [home,"https://"+ip+":8943"+invitation])
+    await assert.rejects(launchBoard(fixture(false,url),{open:assert.fail}),/專屬網址/);
+  const url = origin+invitation;
     for (const action of [undefined, "save", "load"]) {
       const opened = [];
-      await launchBoard(fixture(isPublic, url), {
-        action, trust: async () => { assert.equal(isPublic, false); return true; },
+      await launchBoard(fixture(true, url), {
+        action,
         open: async target => opened.push(target), run: async () => assert.fail("duplicate dispatch")
       });
       assert.deepEqual(opened, [url + (action ? "&vault=" + action : "")]);
     }
-  }
 });
 
 test("native fallback and explicit Safari or Chrome use only fixed macOS handlers", async () => {
@@ -128,6 +129,8 @@ test("invalid, expired, stopped or changed classroom never reaches the browser",
   expired.activeCertificate().expiry = Date.now()-1;
   await assert.rejects(launchBoard(expired, options));
   const host = fixture(false, home);
+  Object.assign(host.activeCertificate(), {ip:"127.0.0.1",simulated:true});
+  host.connectionURL = () => "https://127.0.0.1:8943/?view=home";
   await assert.rejects(launchBoard(host, {...options, trust:async()=>{
     host.connectionURL = () => home + "&changed";
     return true;

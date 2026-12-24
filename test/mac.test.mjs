@@ -4,10 +4,15 @@ import { readFileSync } from "node:fs";
 import { interfacesOnMac } from "../src/network.mjs";
 import { authorizedInterfaces, selectedInterface } from "../.work/mac/desktop/interfaces.mjs";
 import { controller } from "../.work/mac/desktop/service.mjs";
-import { prepareLan, verifyMaterial, dualTLS } from "../.work/mac/desktop/lan-https.mjs";
+import { prepareLan, verifyMaterial, publicTLS } from "../.work/mac/desktop/lan-https.mjs";
 import { createRequire } from "node:module";
-import { mkdtempSync } from "node:fs";
-import { join } from "node:path";
+import { mkdtempSync, rmSync } from "node:fs";
+import { Agent, request } from "node:https";
+import { startServer } from "../.work/mac/base/board/src/server/server.mjs";
+import { Broker } from "../.work/mac/pilot/broker.mjs";
+import { createClassroom } from "../.work/mac/pilot/classroom.mjs";
+import { publicClassroom } from "../.work/mac/desktop/public-https.mjs";
+import { join, resolve } from "node:path";
 import { tmpdir } from "node:os";
 import { createServer, connect } from "node:tls";
 import { once } from "node:events";
@@ -16,7 +21,7 @@ const forge=createRequire(new URL("../.work/mac/package.json",import.meta.url))(
 test("Mac release, board and TLS health check agree while retaining the classroom identifier", async()=>{
   const read=name=>JSON.parse(readFileSync(name,"utf8"));
   const app=read(".work/mac/package.json");
-  assert.equal(app.version, "1.0.52");
+  assert.equal(app.version, "1.0.53");
   assert.equal(app.version, read("package.json").version);
   assert.equal(app.version, read(".work/mac/base/board/package.json").version);
   assert.equal(app.version, (await import("../.work/mac/pilot/product.mjs")).version);
@@ -103,10 +108,11 @@ test("private DNS-01 fixture: validate certificate, reuse, automatic renewal, ho
   const first=await prepareLan(options);
   assert.equal(first.info.origin,"https://"+name+":8943");
   assert.deepEqual(calls,["plan","address","present","cleanup"]);
+  await verifyDedicatedBoard(first,options.ca);
   const saved=await prepareLan(options);
   assert.equal(saved.info.fingerprint,first.info.fingerprint);
   assert.equal(count,1);
-  const context=dualTLS(first.material,first);
+  const context=publicTLS(first);
   const server=createServer(context.options,socket=>socket.end());
   server.listen(0,"127.0.0.1");
   await once(server,"listening");
@@ -122,6 +128,14 @@ test("private DNS-01 fixture: validate certificate, reuse, automatic renewal, ho
   try {
   assert.equal(await handshake(name),first.info.fingerprint);
   await assert.rejects(handshake("wrong.invalid"));
+  // No IP certificate or default TLS identity, even for an insecure test peer.
+  assert.equal(context.options.cert,undefined);
+  assert.equal(context.options.key,undefined);
+  const unnamed=connect({port:server.address().port,host:"127.0.0.1",ca:options.ca,rejectUnauthorized:true});
+  try { await assert.rejects(once(unnamed,"secureConnect"),e=>e.code!=="ERR_TLS_CERT_ALTNAME_INVALID"); }
+  finally { unnamed.destroy(); }
+  assert.throws(()=>publicTLS({...first,info:{...first.info,publicTLS:false}}));
+  assert.throws(()=>context.replace({...first,info:{...first.info,expiry:0}}));
   clock=first.info.renewAt+1;
   const next=await prepareLan(options);
   assert.notEqual(next.info.fingerprint,first.info.fingerprint);
@@ -138,5 +152,60 @@ test("private DNS-01 fixture: validate certificate, reuse, automatic renewal, ho
   assert.equal(fallback.info.fingerprint,next.info.fingerprint);
   await assert.rejects(prepareLan({...options,resolve:async()=>[{address:"10.0.0.1"}]}));
   await assert.rejects(prepareLan({...options,ip:"127.0.0.1"}));
+  // A privately issued cached chain cannot start a production classroom.
+  await assert.rejects(prepareLan({...options,ca:undefined}),/憑證/);
   }finally{server.close();}
 });
+
+// Run the packaged classroom on loopback with a disposable CA, without changing OS trust or DNS.
+async function verifyDedicatedBoard(first,ca) {
+  const {origin,name} = first.info;
+  const room = publicClassroom(createClassroom(origin),first.info);
+  const broker = new Broker({id:"smoke-lab",school:"fixture",desktop:true,key:"k".repeat(43),origin},
+    async()=>{ throw Error("external login disabled in fixture"); });
+  const dir=mkdtempSync(join(tmpdir(),"mac-public-board-"));
+  let app;
+  try {
+    app=await startServer({directory:dir,dist:resolve(".work/mac/base/board/dist"),port:0,
+      host:"127.0.0.1",tls:publicTLS(first).options,
+      authOptions:{workshop:true,pilot:broker,classroom:room,dedicated:true}});
+    const visit=(path,headers={},servername=name,method="GET",agent=false)=>new Promise((resolve,reject)=>{
+      const req=request({hostname:"127.0.0.1",port:app.port,servername,agent,ca,
+        rejectUnauthorized:true,timeout:5000,headers:{Host:new URL(origin).host,...headers},path,method},res=>{
+        let body="";
+        res.setEncoding("utf8");
+        res.on("data",chunk=>{body+=chunk;});
+        res.on("end",()=>resolve({status:res.statusCode,headers:res.headers,body}));
+      });
+      req.on("timeout",()=>req.destroy(Error("classroom timeout")));
+      req.on("error",reject);
+      req.end();
+    });
+    const ip={Host:"127.0.0.1:8943"};
+    await assert.rejects(visit("/class",ip,""),e=>e.code!=="ERR_TLS_CERT_ALTNAME_INVALID");
+    await assert.rejects(visit("/class",{},"wrong.invalid"));
+    assert.equal((await visit("/class",ip)).status,403);
+    assert.equal((await visit("/class")).status,200);
+    assert.equal((await visit("/?view=home")).status,403);
+    const entry=await visit("/class",{Origin:origin,"X-MyPad-Class":room.url.split("#")[1]},name,"POST");
+    assert.equal(entry.status,204);
+    const cookie=entry.headers["set-cookie"][0].split(";")[0];
+    const home=await visit("/?view=home",{cookie});
+    assert.equal(home.status,200);
+    assert.ok(home.body.includes('id="loginPanel"'));
+    assert.equal((await visit("/?view=home",{...ip,cookie})).status,403);
+    // A browser may open a second connection for assets using a cached TLS session.
+    for (const version of ["TLSv1.2","TLSv1.3"]) {
+      const agent=new Agent({keepAlive:false,minVersion:version,maxVersion:version});
+      try {
+        for (let n=0;n<2;n++) {
+          const page=await visit("/?view=home",{cookie},name,"GET",agent);
+          assert.equal(page.status,200,version+" attempt "+(n+1));
+        }
+      } finally { agent.destroy(); }
+    }
+  } finally {
+    await app?.close();
+    rmSync(dir,{recursive:true,force:true});
+  }
+}

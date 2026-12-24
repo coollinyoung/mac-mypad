@@ -18,6 +18,8 @@ export async function launchBoard(host, { action, open, run = runFile, trust = m
   const info = host.activeCertificate();
   const url = host.connectionURL();
   if (!isIPv4(info.ip)) throw Error("無法核對教師主機 IP。");
+  if (!info.publicTLS && !(info.simulated === true && info.ip === "127.0.0.1"))
+    throw Error("僅能使用本次驗證通過的專屬網址。");
   const home = boardURL(info.ip);
   const origin = info.publicTLS ? info.origin : new URL(home).origin;
   if (info.publicTLS && (!trialName(info.name) || origin !== "https://" + info.name + ":" + PORT))
