@@ -49,6 +49,14 @@ WebKit 另測兩個開啟按鈕、專屬名稱、過期拒絕、完整邀請及�
 
 兩種架構均完成 hdiutil 驗證、唯讀掛載、codesign 深度完整性檢查、版號及內附說明核對。主程式、Electron Framework 和四個 Helper 均含 arm64 及 x86_64。從映像內的 App 啟動隔離教室，經 preload 及 IPC 核對應交付的網址，外部呼叫由自測接收。另驗證 HTTPS、QR、教師認領前狀態、ZIP 還原、SQLite 完整性及主機重啟後原網址與資料目錄。未進行整台電腦重開機。
 
+## 公開下載及線上更新驗收
+
+2026-12-25 02:23:09（臺灣時間）正式發布 [v1.0.53](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.53)，Release ID 496469389，標籤提交 [`4fa0f3c34f24201fe001b7dbdfa57968477aaf54`](https://github.com/coollinyoung/mac-mypad/tree/4fa0f3c34f24201fe001b7dbdfa57968477aaf54)。標籤與原始建置提交只差 README 及驗收紀錄。保留原 DMG，未重新封裝。
+
+- 2026-12-25 02:23:49（臺灣時間）匿名回讀專案頁、指定版本、[Latest](https://github.com/coollinyoung/mac-mypad/releases/latest) 及公開 API，確認正式版、安裝限制與校驗值。兩條下載路徑的磁碟映像和校驗檔均完整讀取。固定版號與 Latest 的 DMG 各 270,464,044 位元組，均與 Actions 原檔的 SHA-256 相符。兩份校驗檔各 99 位元組，內容、檔名與 SHA-256 均相同。v1.0.49 至 v1.0.52 的 Release 與附件識別碼、網址、大小及雜湊未變。
+- 2026-12-25 02:23:49（臺灣時間）在隔離 WebKit 操作 v1.0.52 啟動器的「軟體更新」→「檢查更新」→「下載更新」。舊版更新模組偵測到 v1.0.53，完整下載至 100%，核對 SHA-256 通過，顯示「安裝更新」。用 v1.0.53 的「資料與備份」→「版本資訊」檢查，同版顯示「目前已是最新正式版」，沒有重複下載或安裝入口。
+- 此次使用 Windows 工作站上的 WebKit、實際版本的介面與更新模組，以及公開網路。測試替代 Electron 通訊與系統隔離標記，未按安裝、停止正式教室或改動使用者電腦。macOS 的隔離標記及磁碟映像驗證另由兩種 Actions 執行器測試。實體 Mac 的 Finder 替換與校內登入仍待驗收。
+
 ## 八份合成備份校驗
 
 | 來源 → 目的 | 教師識別 | 類型 | SHA-256 |
