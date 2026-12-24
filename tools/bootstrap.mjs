@@ -1,6 +1,6 @@
 // Fresh checkout of the published classroom engine. No developer data or sibling checkout.
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 const source = resolve(".work/upstream");
@@ -21,6 +21,23 @@ npm("ci","--ignore-scripts","--no-audit","--no-fund");
 run("git",["init","--bare","-q",process.cwd()+"/.work/board-source"]);
 run("git",["-C",resolve(".work/board-source"),"fetch","--depth=1","https://github.com/coollinyoung/mypad-standalone.git","refs/tags/v1.0.44"]);
 if (run("git", ["-C",resolve(".work/board-source"),"rev-parse","FETCH_HEAD"],true).trim() !== "b5221d0f25d1870ea582b7836764e3da7f9fa992") throw Error("Incorrect engine");
+// The archived board lock names two nonexistent tarballs, with the SHA-512 of 1.0.4.
+// Fix the copy after extraction, leaving both integrity values and the source repo intact.
+const prep = resolve(source,"tools/prepare-board.mjs");
+const insertion = 'const manifest = JSON.parse';
+const prepare = readFileSync(prep, "utf8");
+if (!prepare.includes(insertion)) throw Error("Unexpected board bootstrap");
+writeFileSync(prep, prepare.replace(insertion, `
+const lockFile = path.join(dir,"package-lock.json");
+const lockData = JSON.parse(readFileSync(lockFile));
+for (const name of ["call-bound","globalthis"]) {
+  const item = lockData.packages["node_modules/"+name];
+  if (item.version !== "1.0.5" || !item.integrity.startsWith("sha512-")) throw Error(name);
+  item.resolved = "https://registry.npmjs.org/"+name+"/-/"+name+"-1.0.4.tgz";
+  item.version = "1.0.4";
+}
+writeFileSync(lockFile, JSON.stringify(lockData));
+`+insertion));
 npm("run","prepare:board");
 if (JSON.parse(readFileSync(resolve(source, ".local/board/package.json"))).version !== "1.0.49") throw Error("Unexpected board");
 
