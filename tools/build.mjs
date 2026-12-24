@@ -9,6 +9,14 @@ if (process.platform !== "darwin") throw Error("Run this target on a Mac.");
 const run = (exe, ...args) => execFileSync(exe,args,{encoding:"utf8",stdio:["ignore","pipe","inherit"]}).trim();
 const dir = resolve("out");
 mkdirSync(dir,{recursive:true});
+const image = join(dir,"MyPad-macOS-1.0.49-pilot-universal.dmg");
+const verifyOnly = process.argv.includes("--verify-only");
+console.log("Mac runner", process.arch);
+if(verifyOnly){
+  assert.equal(process.arch,"x64");
+  const expected=readFileSync(image+".sha256","utf8").split(" ")[0];
+  assert.equal(createHash("sha256").update(readFileSync(image)).digest("hex"),expected);
+} else {
 const cli = resolve(".work/upstream/.local/board/node_modules/electron-builder/cli.js");
 execFileSync(process.execPath,[cli,"--mac","--universal","--dir","--publish","never"],{
   cwd:resolve(".work/mac"),stdio:"inherit",env:{...process.env, CSC_IDENTITY_AUTO_DISCOVERY:"false"}
@@ -22,8 +30,8 @@ mkdirSync(layout);
 run("ditto",app,join(layout,"MyPad.app"));
 symlinkSync("/Applications",join(layout,"Applications"));
 copyFileSync("src/help.html",join(layout,"Mac 試辦說明.html"));
-const image = join(dir,"MyPad-macOS-1.0.49-pilot-universal.dmg");
 run("hdiutil","create","-volname","MyPad Pilot","-srcfolder",layout,"-format","UDZO","-fs","HFS+",image);
+}
 run("hdiutil","verify",image);
 const mount = mkdtempSync(join(tmpdir(),"mac-mypad-mount-"));
 run("hdiutil","attach","-readonly","-nobrowse","-mountpoint",mount,image);
@@ -53,5 +61,5 @@ try {
   run("hdiutil","detach",mount);
 }
 const sha=createHash("sha256").update(readFileSync(image)).digest("hex");
-writeFileSync(image+".sha256",sha+"  "+basename(image)+"\n");
+if(!verifyOnly) writeFileSync(image+".sha256",sha+"  "+basename(image)+"\n");
 console.log("Verified pilot DMG SHA-256",sha);
