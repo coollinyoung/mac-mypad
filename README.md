@@ -1,13 +1,17 @@
-# MyPad macOS 免啟用碼版 v1.0.51
+# MyPad macOS 免啟用碼版 v1.0.52
 
 > [!WARNING]
 > **安裝限制｜未經 Apple 公證。** 本版只有 ad hoc 測試簽章，未使用 Developer ID。macOS 門禁（Gatekeeper）或學校 MDM 可能阻擋首次開啟。若遭阻擋，請停止安裝並保留提示，勿停用系統防護。校內實機驗收仍待完成。[Apple 安裝安全說明](https://support.apple.com/zh-tw/102445)
 
-[正式版下載頁](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.51) · [通用安裝檔 DMG](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.51/MyPad-macOS-1.0.51-universal.dmg) · [SHA-256 校驗檔](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.51/MyPad-macOS-1.0.51-universal.dmg.sha256)
+[正式版下載頁](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.52) · [通用安裝檔 DMG](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.52/MyPad-macOS-1.0.52-universal.dmg) · [SHA-256 校驗檔](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.52/MyPad-macOS-1.0.52-universal.dmg.sha256)
 
 [需求與驗收條件](docs/SDD.md) · [測試紀錄與待驗清單](docs/ACCEPTANCE.md) · [GitHub Actions](https://github.com/coollinyoung/mac-mypad/actions/workflows/mac.yml)
 
 這是獨立的 macOS 教師主機。教師在 Mac 開啟教室，師生從瀏覽器登入，教材保存在教師的 Mac。使用 [Windows 免啟用碼版 v1.0.49](https://github.com/coollinyoung/cloudlogin-mypad/tree/5d3704f7c862cd5fb40ef415528fca5d57dac45b) 的看板與備份格式。其他版本與共用登入服務維持原狀。
+
+## v1.0.52 更新內容
+
+原 IP 模式會核對這次看板的網站憑證與所選 IP。若無法確認 Mac 信任，啟動器會提示 Safari 連線中斷的處理方式，符合條件時可按「改用專屬網址」。既有 IP、專屬網址和教材都保留。
 
 ## 下載與安裝
 
@@ -15,13 +19,14 @@
 2. 在該資料夾開啟「終端機」執行以下指令。應顯示 `OK`。若檔名或雜湊不符，請停止安裝。
 
 ```sh
-shasum -a 256 -c MyPad-macOS-1.0.51-universal.dmg.sha256
+shasum -a 256 -c MyPad-macOS-1.0.52-universal.dmg.sha256
 ```
 
-DMG 共 270,467,259 位元組，SHA-256 為 `f19d072c7b8e4f6468a3ebdc018ebede7c6d3253a70b5455cb38871164c3b3ea`。
+DMG 共 270,450,498 位元組，SHA-256 為 `914c0510c5c5b865a082850f420b8ab23a12c21c717886adf4d21fb1ad5015a5`。
 
-3. **從 Mac v1.0.50 或更早版本首次更新**時，先在「資料與備份」匯出完整 ZIP，停止看板並退出舊版。保留原應用程式副本。開啟新 DMG，將 MyPad 拖到「應用程式」，使用原 Mac 使用者帳戶開啟。請保留原資料目錄及鑰匙圈，無須重設教室或匯入備份。舊版沒有檢查更新按鈕，這次請手動安裝。
-4. 確認側欄顯示 v1.0.51，再檢查看板、附件及原教室網址。即使網址相同，重啟後仍須使用當次邀請。舊版保留在 [v1.0.50 下載頁](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.50) 與 [v1.0.49 下載頁](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.49)。
+3. **已安裝 v1.0.51** 的教師可以依下方「軟體更新」步驟下載並安裝。
+4. **從 Mac v1.0.50 或更早版本首次更新**時，先在「資料與備份」匯出完整 ZIP，停止看板並退出舊版。保留原應用程式副本。開啟新 DMG，將 MyPad 拖到「應用程式」，使用原 Mac 使用者帳戶開啟。請保留原資料目錄及鑰匙圈，無須重設教室或匯入備份。舊版沒有檢查更新按鈕，這次請手動安裝。
+5. 確認側欄顯示 v1.0.52，再檢查看板、附件及原教室網址。即使網址相同，重啟後仍須使用當次邀請。舊版保留在 [v1.0.51 下載頁](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.51)、[v1.0.50 下載頁](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.50) 與 [v1.0.49 下載頁](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.49)。
 
 ## 軟體更新
 
@@ -37,12 +42,25 @@ DMG 共 270,467,259 位元組，SHA-256 為 `f19d072c7b8e4f6468a3ebdc018ebede7c6
 
 ## 開啟我的看板
 
-保留 v1.0.50 的修正。原 IP 模式下，Mac 尚未確認信任時，啟動器先用本次教室 CA 核對 HTTPS 服務，通過後才開啟瀏覽器。
+原 IP 模式下，Mac 尚未確認信任時，啟動器先用本次教室 CA 核對 HTTPS 服務，通過後才開啟瀏覽器。
 
 - 選「啟動並開啟我的看板」。看板運作中可按「開啟我的看板」，由預設瀏覽器開啟當次完整網址。
 - 若瀏覽器沒出現，展開「選擇瀏覽器」，按「用 Safari 開啟」或「用 Google Chrome 開啟」。請選已安裝且校方允許的瀏覽器。首次使用時，請先自行開啟瀏覽器完成首次設定後再試。
 - 「啟動並產生 QR Code」只啟動主機。「核對 Mac 信任」只讀取信任狀態，不會安裝憑證或開啟瀏覽器。
 - 原 IP 模式下，若未能確認系統信任，MyPad 會用本次教室的 CA 再核對 HTTPS 服務。瀏覽器仍會自行驗證憑證。**若看到安全警告，請停止登入**，依下方步驟使用專屬網址，或依校方規定核對憑證。
+
+### Safari 已開啟，卻顯示「伺服器突然中斷連線」
+
+先保留正在運作的教室。在教師 Mac 的 Safari 私密視窗輸入啟動器顯示的 HTTPS 主機網址，保留連接埠 `8943`，路徑改為 `/health`。這項檢查不需要班級邀請或登入。請勿分享含有 `/class#` 的完整網址。
+
+- 若能看到 `ok` 與版本號，請從啟動器重新開啟當次邀請。若仍無法載入，記錄瀏覽器版本及錯誤文字。
+- 若出現憑證或私人連線警告，請停止登入。主機通過自我檢查不代表 Safari 已信任這個 IP 的網站憑證。上課中可先使用沒有警告的瀏覽器。
+
+### 改用專屬網址
+
+1. 在「HTTPS 連線」按「核對 Mac 信任」，回到「教學空間」。若原 IP 模式無法確認信任，且使用可支援的區域網路，按「改用專屬網址」。公網、熱點或不支援的網路沒有此捷徑。請依校方規定核對憑證，或下課後改選支援的實體網卡。
+2. **請等到下課再切換。** 選取消，看板會繼續運作。按「停止看板並前往設定」會中斷連線並使舊邀請失效。程式會重新確認網卡，能沿用時預選專屬網址。若網路有變動，請重新選擇。到這一步還不會寫入公開 DNS 或申請憑證。
+3. 核對「專屬網址 · iPad 免裝憑證」。首次使用請閱讀同意事項，確認可公開隨機名稱與所選內網 IP 後，再按「啟動並產生 QR Code」。等 HTTPS 驗證成功，從「選擇瀏覽器」按「用 Safari 開啟」。請學生重掃新碼。若仍出現憑證警告，請停止登入。
 
 ## 教師啟動與 iPad 連線
 
