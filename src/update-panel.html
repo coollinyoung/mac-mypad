@@ -1,0 +1,31 @@
+      <div id="Updates" class="panel" hidden>
+        <section>
+          <h2>MyPad · macOS 通用版</h2>
+          <dl class="updateVersions">
+            <div><dt>目前版本</dt><dd id="macCurrent">讀取中</dd></div>
+            <div><dt>最新正式版本</dt><dd id="macLatest">尚未檢查</dd></div>
+          </dl>
+          <p id="updateStatus" role="status">檢查及下載更新不會中斷授課。</p>
+          <progress id="updateBar" hidden max="100" aria-label="下載更新進度"></progress>
+          <div class="actions">
+            <button id="macCheck">檢查更新</button>
+            <button id="macDownload" hidden>下載更新</button>
+            <button id="macInstall" hidden>安裝更新</button>
+            <button id="macCancel" class="secondary" hidden>取消下載</button>
+            <button id="macFolder" class="secondary">開啟下載資料夾</button>
+          </div>
+          <p class="hint">適用 Apple Silicon 與 Intel。下載後自動核對 SHA-256，已核對的檔案可留到下課再安裝。</p>
+        </section>
+        <section>
+          <h2>安裝前請先備份</h2>
+          <p>請先到「資料與備份」匯出完整 ZIP。確認安裝後會自動停止看板，開啟 DMG 並退出 MyPad。請在 Finder 將 MyPad 拖入「應用程式」，再重新開啟。</p>
+          <button data-go="Data" class="secondary">前往資料與備份</button>
+          <p class="note"><strong>未經 Apple 公證。</strong> 若 Gatekeeper 或學校 MDM 阻擋，請停止安裝，勿停用安全防護。</p>
+        </section>
+        <section>
+          <h2>版本更新說明</h2>
+          <p><strong>v1.0.51</strong>　新增軟體更新、下載進度、檔案校驗與安裝前自動停板。</p>
+          <p><strong>v1.0.50</strong>　修正「開啟我的看板」，可直接選擇 Safari 或 Google Chrome。</p>
+          <p><strong>v1.0.49</strong>　推出 Mac 通用版教師主機，支援專屬網址及備份移轉。</p>
+        </section>
+      </div>

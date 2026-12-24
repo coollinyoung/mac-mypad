@@ -16,7 +16,7 @@ const forge=createRequire(new URL("../.work/mac/package.json",import.meta.url))(
 test("Mac release, board and TLS health check agree while retaining the classroom identifier", async()=>{
   const read=name=>JSON.parse(readFileSync(name,"utf8"));
   const app=read(".work/mac/package.json");
-  assert.equal(app.version, "1.0.50");
+  assert.equal(app.version, "1.0.51");
   assert.equal(app.version, read("package.json").version);
   assert.equal(app.version, read(".work/mac/base/board/package.json").version);
   assert.equal(app.version, (await import("../.work/mac/pilot/product.mjs")).version);

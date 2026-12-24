@@ -135,4 +135,9 @@ test("first teacher can open the IP class invitation while student sharing stays
   const home = await visit("/?view=home", "GET", {cookie});
   assert.equal(home.status, 200);
   assert.ok(home.body.includes('id="loginPanel"'));
+  const before = host.dataDirectory();
+  await host.stopForUpdate();
+  assert.equal(host.running(),false);
+  assert.equal(host.dataDirectory(),before);
+  assert.equal(host.inventory().boardCount,1);
 });

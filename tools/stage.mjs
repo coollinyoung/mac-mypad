@@ -21,7 +21,7 @@ if (!product.includes(previous)) throw Error("Unexpected product version");
 writeFileSync(app+"/pilot/product.mjs", product.replace(previous,'export const version = "' + version + '";'));
 for (const name of ["preload.cjs","host.png","roles.js","tls.mjs","lan-https.mjs","local-certificate.mjs"])
   copy("desktop/"+name);
-for (const name of ["network.mjs","trust.mjs","launcher.mjs","portable-check.mjs"]) cpSync("src/"+name,app+"/desktop/"+name);
+for (const name of ["network.mjs","trust.mjs","launcher.mjs","portable-check.mjs","mac-updates.mjs","update-host.mjs"]) cpSync("src/"+name,app+"/desktop/"+name);
 
 function adapt(name, changes) {
   let data = read(source+"/desktop/"+name);
@@ -51,11 +51,12 @@ adapt("main.mjs", [
    '  const result = await win.webContents.executeJavaScript(\'window.pilot.call("openBoard")\');\n' +
    '  if (!result.opened || result.trusted !== checked) throw Error("開啟看板自測失敗。");\n' +
    '  const opened = smokeURL;\n'],
-  ['import { desktopUpdates } from "./updates.mjs";','process.umask(0o077);'],
+  ['import { desktopUpdates } from "./updates.mjs";','import { launcherUpdates } from "./update-host.mjs";\nprocess.umask(0o077);'],
   ['path.join(process.env.LOCALAPPDATA, "MyPadLoginPilot")','path.join(app.getPath("appData"), "tw.mypad.mac.pilot")'],
   [/app\.setAppUserModelId[\s\S]*?(?=const report =)/,
     'const selfTestFile = path.join(smoke ? os.tmpdir() : directory, networkCheck ? "network-test.json" : "mac-pilot-check-"+process.pid+".json");\n'],
   ['win.removeMenu();','// macOS uses the native application and Edit menus.'],
+  ['    await host.stop();\n    const list =', '    await host.stopForUpdate();\n    const list ='],
   ['writeFileSync(selfTestFile, JSON.stringify(result));','writeFileSync(selfTestFile, JSON.stringify(result), smoke ? {flag:"wx"} : {});'],
   ['    report({\n      ok: true,',`
     const {portableCheck}=await import("./portable-check.mjs");
@@ -69,12 +70,24 @@ adapt("main.mjs", [
       throw Error("重啟後網址、版本或權限不一致。");
     await reopened.stop();
     report({
-      restart:true,zipRoundTrip:true,
+      restart:true,zipRoundTrip:true,macUpdatePanel:true,
       ok: true,`],
   [/  const updatesDirectory = .+\n/,""], ["    updatesDirectory,\n",""],
-  [/  const updates = desktopUpdates[\s\S]*?(?=  win.on\("close")/,""],
+  [/  const updates = desktopUpdates[\s\S]*?(?=  win.on\("close")/,
+    '  const macCommand = launcherUpdates({app,win,host,dialog,shell,directory,smoke});\n'],
+  ['  const opened = smokeURL;', `  const opened = smokeURL;
+  const panel = await win.webContents.executeJavaScript(
+    '(async () => {document.getElementById("navUpdates").click();return !document.getElementById("Updates").hidden && !document.getElementById("macCheck").hidden && (await window.pilot.call("macVersion")).current;})()'
+  );
+  if (panel !== app.getVersion()) throw Error("軟體更新入口核對失敗。");`],
   [/    \/\/ Checking and downloading[\s\S]*?(?=    if \(typeof cmd === "string" && cmd.startsWith\("drive"\))/,
-     '    if (typeof cmd === "string" && cmd.startsWith("update")) return {error:"Mac 版不提供線上更新。"};\n'],
+    `    if (["macVersion","macCheck","macDownload","macCancel","macFolder","macInstall"].includes(cmd)) {
+      if (quitting || (busy && cmd === "macInstall")) return {error:"正在處理其他操作，請稍候。"};
+      if (cmd === "macInstall") busy = true;
+      try { return await macCommand(cmd); }
+      finally { if (cmd === "macInstall") busy = false; }
+    }
+`],
   [/    \/\/ 檢查和下載更新[\s\S]*?(?=    busy = true;)/,""],
   [/      if \(cmd === "updateInstall".*\n.*updateFolder.*\n/,""],
   [/      if \(cmd === "openBoard" \|\| cmd === "trust"\) \{[\s\S]*?(?=      if \(cmd === "inventory"\))/,
@@ -92,7 +105,6 @@ adapt("main.mjs", [
 ]);
 adapt("index.html",[
   ["教師主機 · 安裝即用","教師主機 · macOS"],
-  [/ *<button id="navUpdates".+\n/,""],
   [/Windows x64/g,"macOS 通用版"],
   [/若校方允許，也可使用 Windows\s+行動熱點，讓 iPad 加入該熱點。/,"請確認 Mac 的區域網路和防火牆權限。"],
   ["設定 Windows 信任","核對 Mac 信任"],
@@ -108,14 +120,14 @@ adapt("index.html",[
   ["同一教室擁有者可選擇本機 ZIP，核對後再確認還原。若換機後帳號識別碼不同，請在「我的看板」匯入教師課程 ZIP。","整機還原必須符合原擁有者識別碼。若原擁有者是新北市教育帳號，請用同一帳號建立目的教室。Google 帳號會依主機區分，換新機請改用「匯入看板」建立副本。"],
   [/需要雙份備份時，由教室擁有者.*?(?=<\/p>)/,"整機還原保留目的主機自己的網址。跨主機移轉 Google 教師的課程時，請用「備份看板」及「匯入看板」。"],
   [/請先核對名稱與指紋。只有您確認後才會加入目前的 Windows\s+使用者憑證存放區。/,"原 IP 模式請依校方政策管理信任。建議選用專屬網址，無須安裝根憑證。"],
-  [/<div><dt>最新正式版本.*\n/,""],
   [/<button id="dataCheck"[\s\S]*?(?=      <div id="Help")/,
-   '<button id="openUpdateBackup" class="secondary">在 Finder 開啟整機備份</button>\n        </section>\n      </div>\n'],
+   '<button id="dataCheck">檢查更新</button> <button id="openUpdateBackup" class="secondary">在 Finder 開啟整機備份</button>\n        </section>\n      </div>\n'+read("src/update-panel.html")],
   ["第一次帶領教師研習","第一次使用 Mac 教師主機"],["開啟教師研習簡報","開啟 Mac 操作說明"],
-  ["用瀏覽器離線閱讀。可按方向鍵翻頁，也可以從目錄直接查看各項功能的操作示範。","此版本未經 Apple 公證。更新需手動下載安裝，請先備份。"]
+  ["用瀏覽器離線閱讀。可按方向鍵翻頁，也可以從目錄直接查看各項功能的操作示範。","未經 Apple 公證。請先備份，再到「軟體更新」下載並核對更新檔，最後在 Finder 完成安裝。"]
 ]);
 adapt("style.css", [["#notice {", "#notice:not(.warning) {"]]);
 adapt("ui.js",[
+  [/button:not\(#drivePanel button, \.backupGrid button\)/g,"button:not(#drivePanel button, .backupGrid button, #Updates button)"],
   ['$("padSave").onclick', '$("openSafari").onclick = () => execute("openBoard", "safari");\n' +
    '$("openChrome").onclick = () => execute("openBoard", "chrome");\n$("padSave").onclick'],
   ['function notice(message = "") {','function notice(message = "", warning = false) {\n  $("notice").classList.toggle("warning", warning);'],
@@ -125,9 +137,11 @@ adapt("ui.js",[
   [/HTTPS 已驗證/g,'主機 HTTPS 自我檢查通過'],
   ['請按 Ctrl+C 複製', '請按 ⌘C 複製'],
   [/^ *Updates: .*\n|^ *if \(data\.updatesDirectory\).*\n|^ *updateButtons\(\);\n|^ *const fromUpdates = .*\n|^ *if \(fromUpdates\).*\n|^ *"updateFolder",\n/gm,""],
+  ["const pages = {",'const pages = {\n  Updates: ["MYPAD · MACOS", "軟體更新", "檢查與下載期間可繼續授課。"],'],
   [/let updating = ""[\s\S]*?(?=window.pilot.change\()/,""],
   [/  if \(typeof m.updateProgress[\s\S]*?(?=  if \(m.offline\))/,""]
 ]);
+writeFileSync(app+"/desktop/ui.js",read(app+"/desktop/ui.js")+"\n"+read("src/update-ui.mjs"));
 adapt("drive-ui.js",[
   ["缺少設定","本機模式"],
   ["缺少 Drive 授權設定，請使用完整的 MyPad 安裝程式。","Mac 版未載入 Drive 桌面授權設定。請使用下方本機 ZIP 備份與還原。"]

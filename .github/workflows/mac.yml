@@ -45,6 +45,7 @@ jobs:
       - run: npm run stage
       - run: node .work/upstream/node_modules/playwright/cli.js install webkit
       - run: npm test
+      - run: node tools/mac-download.mjs
       - run: node tools/mac-browsers.mjs
       - uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53
         with:
@@ -103,4 +104,5 @@ jobs:
           name: MyPad-macOS-Universal
           path: out
       - run: node tools/build.mjs --verify-only
+      - run: node tools/mac-download.mjs
       - run: node tools/mac-browsers.mjs
