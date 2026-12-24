@@ -6,6 +6,7 @@ const cwd=resolve(".work/upstream");
 mkdirSync(cwd+"/mac-tests",{recursive:true});
 const files=["lan","network","local","drive"].map(name=>{
   const src=readFileSync(cwd+"/desktop-test/"+name+".test.mjs","utf8")
+    .replace(/"\.\.\/pilot\/([\w-]+\.mjs)"/g,'"../../mac/pilot/$1"')
     .replaceAll('"../desktop/','"../../mac/desktop/')
     .replaceAll('"../.local/board/src/','"../../mac/base/board/src/')
     .replaceAll('"desktop/index.html"','"../mac/desktop/index.html"')

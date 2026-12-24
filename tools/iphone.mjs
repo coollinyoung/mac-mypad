@@ -4,6 +4,7 @@ import { execFileSync } from "node:child_process";
 const cwd=resolve(".work/upstream");
 mkdirSync(cwd+"/mac-tests",{recursive:true});
 const src=readFileSync(cwd+"/pilot-test/board.test.mjs","utf8")
+  .replaceAll('"../pilot/','"../../mac/pilot/')
   .replaceAll('"../desktop/','"../../mac/desktop/')
   .replaceAll('"../.local/board/src/','"../../mac/base/board/src/')
   .replaceAll('".local/board/dist"','"../mac/base/board/dist"');

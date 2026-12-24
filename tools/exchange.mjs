@@ -20,25 +20,31 @@ const { desktopActions, restoreClassroom } = await import(root+"desktop/drive.mj
 const { backupFolder } = await import(root+"pilot/local-backup.mjs");
 const { localHostID } = await import(root+"desktop/registration.mjs");
 const { hash } = await import(source+"server/database.mjs");
+const { IdentityLinks } = await import(source+"server/identity-links.mjs");
+const { completeLogin, loginManager } = await import(root+"pilot/roles.mjs");
+for (const provider of ["ntpc", "google"]) {
 const work=mkdtempSync(path.join(os.tmpdir(),"MyPad-test-"));
 const sender = action==="export" ? edition : peer;
 const label="自然課・資料交換 "+sender;
 const content=Buffer.from("雙向備份測試 "+sender+" 備份附件 ①");
-const origin="https://10.0.0.7:8943";
+const origin=edition==="mac"?"https://10.0.0.7:8943":"https://10.1.0.8:8943";
 const out=path.resolve("exchange",sender);
-const full=path.join(out,"server.zip"), pad=path.join(out,"pad.zip");
+const full=path.join(out,provider+"-server.zip"), pad=path.join(out,provider+"-pad.zip");
+const checksums=path.join(out,provider+"-sha256.json");
 const digest=file=>createHash("sha256").update(readFileSync(file)).digest("hex");
-const ownerFor = host => ({
-  sub:"google:"+hash(JSON.stringify([host,"synthetic-provider-id"])),
-  name:"隔離教師",email:"test@example.invalid",authProvider:"google"
-});
-// Deterministic **synthetic** host identity for both runners. Do not use a real host key.
-const fixtureHost=localHostID(hash("isolated mac-mypad test only").slice(0,43));
-const owner=ownerFor(fixtureHost);
-const setup = (n,teacher=owner)=>{
+// Model verified claims without contacting a provider. NTPC claims are portable.
+// Google has a host-scoped subject, even when the same teacher logs in.
+const setup = (n,foreign=false)=>{
   const directory=path.join(work,n);
   const store=new Store(directory), boards=new BoardService(store);
-  boards.initialize(teacher);
+  const host=localHostID(hash("fixture-only/"+(foreign?"unrelated":provider==="google"?"same":edition)).slice(0,43));
+  const subject = provider==="google" ? "google:"+hash(JSON.stringify([host,"synthetic-provider-id"])) :
+    "https://teacher.invalid/id/"+(foreign?"different":"same");
+  const teacher=new IdentityLinks(store).resolve(provider,subject,{name:"隔離教師",email:"test@example.invalid"});
+  loginManager(store,boards).initialize();
+  completeLogin(store,teacher);
+  assert.equal(store.setting("owner").sub,teacher.sub);
+  assert(boards.canCreate(teacher));
   store.setSetting("shareOrigin",origin);
   const app={store,boards,prepareUpdate:async()=>{},cancelUpdate:()=>{}};
   let confirm=false, selected, closed=false;
@@ -49,7 +55,7 @@ const setup = (n,teacher=owner)=>{
   });
   const run=desktopActions(app,{},async()=>selected);
   const call=(name,...args)=>boards.call("",name,args,teacher,origin);
-  return {directory,store,boards,shutdown,run,call,
+  return {directory,store,boards,shutdown,run,call,teacher,
     restore(file,yes){selected=file;confirm=yes;return run("driveImportZip");},
     get closed(){return closed;}};
 };
@@ -70,16 +76,16 @@ if(action==="export"){
   assert.equal(path.basename(path.dirname(saved)),"Server");
   copyFileSync(saved,full);
   const staging=path.join(work,"single.zip");
-  await boardZip(f.boards,row,owner,staging);
+  await boardZip(f.boards,row,f.teacher,staging);
   const one=await keepCopy(f.directory,staging,boardPrefix(label),1,true);
   const dest=vaultPath(f.directory,true);
   assert.equal(path.basename(dest),"Pad");
   copyFileSync(path.join(dest,one),pad);
   await f.shutdown();
-  writeFileSync(path.join(out,"sha256.json"),JSON.stringify([digest(full),digest(pad)]));
+  writeFileSync(checksums,JSON.stringify([digest(full),digest(pad)]));
 } else {
-  assert.deepEqual([digest(full),digest(pad)],JSON.parse(readFileSync(path.join(out,"sha256.json"))));
-  const foreign=setup("different-host",ownerFor("unrelated-host"));
+  assert.deepEqual([digest(full),digest(pad)],JSON.parse(readFileSync(checksums)));
+  const foreign=setup("different-host",true);
   await assert.rejects(foreign.restore(full,true),{code:"DRIVE_OWNER"});
   assert.equal(foreign.store.boards().length,1);
   const readPad=filepath=>openCourseArchive(new Blob([readFileSync(filepath)]),{validate:validateTeacherCourse});
@@ -111,11 +117,13 @@ if(action==="export"){
   assert(f.closed && readdirSync(work).some(x=>x.startsWith("target-before-restore-")));
   const restored=new Store(f.directory);
   assert.equal(restored.boards().length,2);
-  assert.equal(restored.setting("owner").sub,owner.sub);
+  assert.equal(restored.setting("owner").sub,f.teacher.sub);
+  assert(new BoardService(restored).canCreate(f.teacher));
   assert.equal(restored.setting("shareOrigin"),origin);
   assert.equal(restored.db.prepare("PRAGMA integrity_check").get().integrity_check,"ok");
   assert.equal(restored.db.prepare("SELECT count(*) n FROM records").get().n,0);
   check(restored,"");
   restored.close();
 }
-console.log("PASS",process.platform,edition,action,sender,"Server",digest(full),"Pad",digest(pad));
+console.log("PASS",process.platform,edition,action,sender,provider,"Server",digest(full),"Pad",digest(pad));
+}

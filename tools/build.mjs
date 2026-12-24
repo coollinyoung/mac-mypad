@@ -17,6 +17,7 @@ if(verifyOnly){
   const expected=readFileSync(image+".sha256","utf8").split(" ")[0];
   assert.equal(createHash("sha256").update(readFileSync(image)).digest("hex"),expected);
 } else {
+assert.equal(process.arch,"arm64");
 const cli = resolve(".work/upstream/.local/board/node_modules/electron-builder/cli.js");
 execFileSync(process.execPath,[cli,"--mac","--universal","--dir","--publish","never"],{
   cwd:resolve(".work/mac"),stdio:"inherit",env:{...process.env, CSC_IDENTITY_AUTO_DISCOVERY:"false"}
@@ -50,13 +51,14 @@ try {
   }
   const version=run("plutil","-extract","CFBundleShortVersionString","raw",join(bundled,"Contents/Info.plist"));
   assert.equal(version,"1.0.49");
-  const r=spawnSync(exe,["--pilot-smoke"],{timeout:90000,encoding:"utf8",stdio:"inherit"});
-  const report = join(tmpdir(),"mac-pilot-check-"+r.pid+".json");
+  const scratch=mkdtempSync(join(tmpdir(),"mac-mypad-test-"));
+  const r=spawnSync(exe,["--pilot-smoke"],{timeout:90000,encoding:"utf8",stdio:"inherit",env:{...process.env,TMPDIR:scratch}});
+  const report = join(scratch,"mac-pilot-check-"+r.pid+".json");
   if(!existsSync(report)) throw Error("No app smoke report: "+(r.error?.message || r.status || r.signal));
   const check=JSON.parse(readFileSync(report,"utf8"));
   console.log(check);
   assert.equal(r.status,0);
-  assert(check.ok && check.https==="verified" && check.qr && check.loginRoles && check.board===version && check.ui);
+  assert(check.ok && check.restart && check.zipRoundTrip && check.https==="verified" && check.qr && check.loginRoles && check.board===version && check.ui);
 } finally {
   run("hdiutil","detach",mount);
 }

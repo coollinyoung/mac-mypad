@@ -16,7 +16,7 @@ for (const name of ["local-backup","broker","product","integration","roles","add
   copy("pilot/"+name+".mjs");
 for (const name of ["preload.cjs","host.png","roles.js","style.css","tls.mjs","lan-https.mjs","local-certificate.mjs"])
   copy("desktop/"+name);
-for (const name of ["network.mjs","trust.mjs"]) cpSync("src/"+name,app+"/desktop/"+name);
+for (const name of ["network.mjs","trust.mjs","portable-check.mjs"]) cpSync("src/"+name,app+"/desktop/"+name);
 
 function adapt(name, changes) {
   let data = read(source+"/desktop/"+name);
@@ -42,7 +42,7 @@ adapt("launcher.mjs", [
 adapt("service.mjs", [boardPaths, ['accessMode: settings?.accessMode || "original"', 'accessMode: settings?.accessMode || (!h || isLocalHost(h.id) ? "dynv6" : "original")']]);
 adapt("registration.mjs", [["原 Windows 帳戶","原 Mac 帳戶"]]);
 adapt("profile.mjs", [["停止 Windows 程式","停止 Mac 程式"]]);
-adapt("drive.mjs", [boardPaths]);
+adapt("drive.mjs", [boardPaths,["換機時請先用同一擁有者登入，再匯入整機 ZIP。","換機時須核對相同擁有者識別碼。Google 登入會依主機區分，請從原機匯出單一看板再匯入副本。"]]);
 adapt("main.mjs", [
   ['import { launchBoard, windowsTrust } from "./launcher.mjs";','import { launchBoard } from "./launcher.mjs";\nimport { macTrust } from "./trust.mjs";'],
   [/windowsTrust/g,"macTrust"],
@@ -51,6 +51,21 @@ adapt("main.mjs", [
   [/app\.setAppUserModelId[\s\S]*?(?=const report =)/,
     'const selfTestFile = path.join(smoke ? os.tmpdir() : directory, networkCheck ? "network-test.json" : "mac-pilot-check-"+process.pid+".json");\n'],
   ['win.removeMenu();','// macOS uses the native application and Edit menus.'],
+  ['writeFileSync(selfTestFile, JSON.stringify(result));','writeFileSync(selfTestFile, JSON.stringify(result), smoke ? {flag:"wx"} : {});'],
+  ['    report({\n      ok: true,',`
+    const {portableCheck}=await import("./portable-check.mjs");
+    await portableCheck();
+    const reopened = controller({directory,crypto:safeStorage,base:path.dirname(here),simulate:"fresh",notify:()=>{}});
+    const saved = await reopened.scan();
+    if (!saved.registered || reopened.dataDirectory() !== host.dataDirectory() || saved.boardCount !== 1)
+      throw Error("主機識別或教室重讀失敗。");
+    const again = await reopened.start(saved.rows[0], "");
+    if (again.url !== tested.url || again.version !== tested.version || !again.firstTeacher)
+      throw Error("重啟後網址、版本或權限不一致。");
+    await reopened.stop();
+    report({
+      restart:true,zipRoundTrip:true,
+      ok: true,`],
   [/  const updatesDirectory = .+\n/,""], ["    updatesDirectory,\n",""],
   [/  const updates = desktopUpdates[\s\S]*?(?=  win.on\("close")/,""],
   [/    \/\/ Checking and downloading[\s\S]*?(?=    if \(typeof cmd === "string" && cmd.startsWith\("drive"\))/,
@@ -70,6 +85,12 @@ adapt("index.html",[
   [/Windows x64/g,"macOS 通用版"],
   [/若校方允許，也可使用 Windows\s+行動熱點，讓 iPad 加入該熱點。/,"請確認 Mac 的區域網路和防火牆權限。"],
   ["設定 Windows 信任","核對 Mac 信任"],
+  ["Google Drive 備份 →","資料與備份 →"],
+  ["整機備份包含全部看板與教材，可用於異機還原。同步存入本機及 Google Drive 的 MyPad/Server，依臺灣日期從 MyPad-YYYYMMDD-1.zip 逐次編號。","本試辦安裝檔不含 Drive 桌面授權設定。請用下方本機整機 ZIP，檔案存於 MyPad/Server，依臺灣日期從 MyPad-YYYYMMDD-1.zip 逐次編號。"],
+  ["下方的本機 ZIP 與 Google Drive 整機備份共用這項設定。","本機整機 ZIP 可加上班級名稱或代號。"],
+  ["本機保存，已連接 Google Drive 時同步備份。","本次試辦請用本機 ZIP。"],
+  ["同一教室擁有者可選擇本機 ZIP，核對後再確認還原。若換機後帳號識別碼不同，請在「我的看板」匯入教師課程 ZIP。","整機還原必須符合原擁有者識別碼。若原擁有者是新北市教育帳號，請用同一帳號建立目的教室。Google 帳號會依主機區分，換新機請改用「匯入看板」建立副本。"],
+  [/需要雙份備份時，由教室擁有者.*?(?=<\/p>)/,"整機還原保留目的主機自己的網址。跨主機移轉 Google 教師的課程時，請用「備份看板」及「匯入看板」。"],
   [/請先核對名稱與指紋。只有您確認後才會加入目前的 Windows\s+使用者憑證存放區。/,"原 IP 模式請依校方政策管理信任。建議選用專屬網址，無須安裝根憑證。"],
   [/<div><dt>最新正式版本.*\n/,""],
   [/<button id="dataCheck"[\s\S]*?(?=      <div id="Help")/,

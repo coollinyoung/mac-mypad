@@ -9,6 +9,8 @@ import { createRequire } from "node:module";
 import { mkdtempSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
+import { createServer, connect } from "node:tls";
+import { once } from "node:events";
 const forge=createRequire(new URL("../.work/mac/package.json",import.meta.url))("node-forge");
 
 test("hardware ports only, active en devices, no bridges/VPN, no unauthorized public IP", async()=>{
@@ -94,11 +96,27 @@ test("private DNS-01 fixture: validate certificate, reuse, automatic renewal, ho
   assert.equal(saved.info.fingerprint,first.info.fingerprint);
   assert.equal(count,1);
   const context=dualTLS(first.material,first);
+  const server=createServer(context.options,socket=>socket.end());
+  server.listen(0,"127.0.0.1");
+  await once(server,"listening");
+  const handshake=async servername=>{
+    const socket=connect({port:server.address().port,host:"127.0.0.1",servername,ca:options.ca,rejectUnauthorized:true});
+    socket.setTimeout(4000,()=>socket.destroy(Error("timeout")));
+    try{
+      await once(socket,"secureConnect");
+      assert.equal(socket.authorized,true);
+      return socket.getPeerCertificate().fingerprint256;
+    }finally{socket.destroy();}
+  };
+  try {
+  assert.equal(await handshake(name),first.info.fingerprint);
+  await assert.rejects(handshake("wrong.invalid"));
   clock=first.info.renewAt+1;
   const next=await prepareLan(options);
   assert.notEqual(next.info.fingerprint,first.info.fingerprint);
   assert.equal(count,2);
   context.replace(next);
+  assert.equal(await handshake(name),next.info.fingerprint);
   assert.throws(()=>context.replace({...next,info:{...next.info,name:"wrong.invalid"}}));
   await assert.rejects(verifyMaterial(name,{...next.material,key:first.material.key},options.ca));
   await assert.rejects(verifyMaterial(name,next.material));
@@ -109,4 +127,5 @@ test("private DNS-01 fixture: validate certificate, reuse, automatic renewal, ho
   assert.equal(fallback.info.fingerprint,next.info.fingerprint);
   await assert.rejects(prepareLan({...options,resolve:async()=>[{address:"10.0.0.1"}]}));
   await assert.rejects(prepareLan({...options,ip:"127.0.0.1"}));
+  }finally{server.close();}
 });
