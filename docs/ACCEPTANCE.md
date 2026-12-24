@@ -1,10 +1,10 @@
-# macOS 試辦驗收紀錄
+# MyPad macOS v1.0.49 驗收紀錄
 
 [需求與通過條件](SDD.md) · [操作說明](../README.md) · [Actions 完整紀錄](https://github.com/coollinyoung/mac-mypad/actions/runs/51509985569) · [該次程式碼](https://github.com/coollinyoung/mac-mypad/tree/110c46b194c53ed26f7ab60bd9df7f60d356e064)
 
-**測試建置已通過自動驗收。校內實機驗收仍待執行，未發布正式版。**
+**[v1.0.49 正式發行](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.49)** 採用原始通用 DMG，未經 Apple 公證，未使用 Developer ID。macOS 或校方管理政策可能阻擋安裝。依本版單次發行例外，MAC-08 仍列待驗。下列自動驗收結果適用於同一份檔案。
 
-[下載測試用 Universal DMG 與校驗檔](https://github.com/coollinyoung/mac-mypad/actions/runs/51509985569/artifacts/17737352125)（需登入 GitHub，保留至 2027-01-07 04:38:50 UTC）。保留期過後可從 Actions 重建。每次建置請使用該次產出的校驗值。
+[原始 Actions 建置封裝](https://github.com/coollinyoung/mac-mypad/actions/runs/51509985569/artifacts/17737352125)（需登入 GitHub，保留至 2027-01-07 04:38:50 UTC）。保留期過後可從 Actions 重建。每次建置請使用該次產出的校驗值。
 
 | 核對項目 | 結果 |
 |---|---|
@@ -60,4 +60,4 @@
 - [ ] 教師同意訂戶協議及 DNS 公開範圍後，使用全新的試辦子網域驗證公開簽發和續期。核對 DNS、主機及憑證，不接管既有 Windows 名稱。
 - [ ] 受管 iPad 以 Safari 在校內同網段及可達的跨網段掃碼。由兩個獨立測試教室分別核對成人 Google、新北教師登入、看板標題及附件。遇憑證警告或白畫面即停止。
 - [ ] 在教室兩端用圖形介面實際做整機還原、單板匯入，核對目的端連線與先前教室副本。Google 換機驗證整機拒絕與單板成功兩條路徑。
-- [ ] 若日後決定正式發行，另行處理 Apple Developer ID、Apple 公證、下載後首次啟動與發行授權。此試辦沒有正式發布步驟。
+- [ ] 另行完成 Developer ID 簽章、Apple 公證及下載後首次啟動驗證。本次發行例外未完成這些項目。

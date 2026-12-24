@@ -1,15 +1,21 @@
-# MyPad 免啟用碼版 · Mac 教師主機試辦
+# MyPad macOS 免啟用碼版 v1.0.49
 
-[試辦需求與驗收條件](docs/SDD.md) · [測試紀錄與待驗清單](docs/ACCEPTANCE.md) · [GitHub Actions](https://github.com/coollinyoung/mac-mypad/actions/workflows/mac.yml)
+> [!WARNING]
+> **安裝限制：未經 Apple 公證。** 本版只有 ad hoc 測試簽章，未使用 Developer ID。macOS 門禁（Gatekeeper）或學校 MDM 可能阻擋首次開啟。若遭阻擋，請停止安裝並保留提示，勿停用系統防護。校內實機驗收仍待完成。[Apple 安裝安全說明](https://support.apple.com/zh-tw/102445)
 
-這是獨立的 macOS 試辦專案。教師在 Mac 開啟教室，師生從瀏覽器登入，教材保存在教師的 Mac。使用 [Windows 免啟用碼版 v1.0.49](https://github.com/coollinyoung/cloudlogin-mypad/tree/5d3704f7c862cd5fb40ef415528fca5d57dac45b) 的看板與備份格式。其他版本與共用登入服務維持原狀。
+[正式版下載頁](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.49) · [通用安裝檔 DMG](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.49/MyPad-macOS-1.0.49-pilot-universal.dmg) · [SHA-256 校驗檔](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.49/MyPad-macOS-1.0.49-pilot-universal.dmg.sha256)
 
-## 取得與安裝測試檔
+[需求與驗收條件](docs/SDD.md) · [測試紀錄與待驗清單](docs/ACCEPTANCE.md) · [GitHub Actions](https://github.com/coollinyoung/mac-mypad/actions/workflows/mac.yml)
 
-1. 登入 GitHub，從[已驗證的建置紀錄](docs/ACCEPTANCE.md)進入該次 Actions，下載 **MyPad-macOS-Universal-Pilot**。測試檔限期保留 14 天。`fixture-*` 是機器互測用的合成資料。
-2. 解開下載的 ZIP。用「終端機」在解壓縮後的目錄執行下列指令，確認出現 `OK`。另對照驗收紀錄中的 SHA-256。
-3. 在隔離測試 Mac 掛載 DMG，把 MyPad 拖進「應用程式」。若已有同名程式，請勿覆蓋。套件採 ad hoc 測試簽章，未用 Developer ID 簽署或經 Apple 公證。若 macOS 或學校的管理政策阻擋，請停止測試，保留提示供查核。
-4. 同一份 DMG 含 Apple Silicon 及 Intel 執行檔。建置設定的最低版本為 macOS 13，已測環境以驗收紀錄為準。試辦版沒有正式更新功能。
+這是獨立的 macOS 教師主機。教師在 Mac 開啟教室，師生從瀏覽器登入，教材保存在教師的 Mac。使用 [Windows 免啟用碼版 v1.0.49](https://github.com/coollinyoung/cloudlogin-mypad/tree/5d3704f7c862cd5fb40ef415528fca5d57dac45b) 的看板與備份格式。其他版本與共用登入服務維持原狀。
+
+## 下載與安裝
+
+1. 從上方連結下載 DMG 和校驗檔，放在同一個資料夾。Apple Silicon 和 Intel Mac 共用一份 DMG。最低建置設定為 macOS 13，自動驗收使用 macOS 15。
+2. 在此資料夾開啟「終端機」，執行下列指令。確認顯示 `OK` 後再開啟 DMG，把 MyPad 拖進「應用程式」。若已有同名程式，請先備份並保留原程式。
+3. 本次正式發布沿用已核對的原始安裝檔，檔名和介面保留「Pilot／試辦」字樣。請先用隔離教室測試。目前沒有線上更新功能。
+
+DMG 共 270,432,078 位元組，SHA-256 為 `32de6ac15865c6756b7f197f5685e7b5ba633073010a0a754f2c4ea4a53318fc`。
 
 ```sh
 shasum -a 256 -c MyPad-macOS-1.0.49-pilot-universal.dmg.sha256
@@ -37,7 +43,7 @@ shasum -a 256 -c MyPad-macOS-1.0.49-pilot-universal.dmg.sha256
 
 整機可輸入班級前綴，例如 `612-MyPad-YYYYMMDD-1.zip`，單板為 `看板名稱-YYYYMMDD-1.zip`。兩者按臺灣日期累加編號，不覆寫舊檔。請將 ZIP 保存在受保護的位置。本次採本機 ZIP，未附 Google Drive 桌面 OAuth 設定。Google 帳號登入沿用既有共用登入服務。
 
-**網址與資料**　Mac 試辦資料根目錄為 `~/Library/Application Support/tw.mypad.mac.pilot/`。備份還原保留目的主機的連線設定。Windows 端原網址與資料不動。新 Mac 取得獨立名稱，沒有自動接管原機 DNS 的功能。更換設備不會讓舊邀請或登入工作階段在新機生效。
+**網址與資料**　Mac 資料根目錄為 `~/Library/Application Support/tw.mypad.mac.pilot/`。備份還原保留目的主機的連線設定。Windows 端原網址與資料不動。新 Mac 取得獨立名稱，沒有自動接管原機 DNS 的功能。更換設備不會讓舊邀請或登入工作階段在新機生效。
 
 ## 維護與重建
 
