@@ -61,11 +61,11 @@ export async function launchBoard(host, { action, open, run = runFile, trust = m
   }
   try {
     const args = browser ? ["-b", browser, target] : [target];
-    await run("/usr/bin/open", args, {shell:false, timeout:8000});
+    await run("/usr/bin/open", args, {shell:false, timeout:45000});
   } catch {
     // execFile errors include the arguments, which may contain a private invitation.
     if (browser) throw Error("無法開啟 " + (action === "safari" ? "Safari" : "Google Chrome") +
-      "。請確認已安裝且允許使用，或改用其他瀏覽器。");
+      "。請確認已安裝且允許使用，先開啟瀏覽器完成首次設定後再試，或改用其他瀏覽器。");
     throw Error("無法開啟預設瀏覽器。請回到「教學空間」，展開「選擇瀏覽器」改用 Safari 或 Google Chrome。");
   }
   return { trusted, opened:true };

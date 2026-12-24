@@ -64,7 +64,7 @@ test("native fallback and explicit Safari or Chrome use only fixed macOS handler
         assert.equal(file, "/usr/bin/open");
         assert.deepEqual(argv, [...args, origin+invitation]);
         assert.equal(options.shell, false);
-        assert.ok(options.timeout > 0);
+        assert.equal(options.timeout, 45000);
         calls.push("native");
       }
     });
@@ -104,6 +104,7 @@ test("browser failure is redacted, retryable and does not stop the classroom", a
   for (const action of [undefined, "safari", "chrome"]) {
     await assert.rejects(launchBoard(host, {open:fail, run:fail, action}), e => {
       assert.match(e.message, /瀏覽器|Safari|Chrome/);
+      if (action) assert.match(e.message, /首次設定/);
       assert.doesNotMatch(e.message, /private|class#|https:/);
       return true;
     });
