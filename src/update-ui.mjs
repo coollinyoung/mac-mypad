@@ -1,5 +1,5 @@
 // Appended to the launcher's existing script. Keep transfer state across panel changes.
-{
+const showMacProgress = (() => {
   const status = $("updateStatus"), bar = $("updateBar");
   let active = "", generation = 0;
   const display = (message, kind="") => {
@@ -55,13 +55,12 @@
     navigate("Updates");
     act("macCheck");
   };
-  window.pilot.change(m => {
-    if (active === "macDownload" && Number.isInteger(m.macPercent)) {
-      bar.value = m.macPercent;
-      display(m.macPercent === 100 ? "核對檔案中…" : "正在下載更新　" + m.macPercent + "%");
-    }
-  });
   window.pilot.call("macVersion").then(r => {
     if (r.current && !generation) updateView(r);
   }).catch(()=>display("請按「檢查更新」重試。","error"));
-}
+  return percent => {
+    if (active !== "macDownload") return;
+    bar.value = percent;
+    display(percent === 100 ? "核對檔案中…" : "正在下載更新　" + percent + "%");
+  };
+})();

@@ -139,7 +139,8 @@ adapt("ui.js",[
   [/^ *Updates: .*\n|^ *if \(data\.updatesDirectory\).*\n|^ *updateButtons\(\);\n|^ *const fromUpdates = .*\n|^ *if \(fromUpdates\).*\n|^ *"updateFolder",\n/gm,""],
   ["const pages = {",'const pages = {\n  Updates: ["MYPAD · MACOS", "軟體更新", "檢查與下載期間可繼續授課。"],'],
   [/let updating = ""[\s\S]*?(?=window.pilot.change\()/,""],
-  [/  if \(typeof m.updateProgress[\s\S]*?(?=  if \(m.offline\))/,""]
+  [/  if \(typeof m.updateProgress[\s\S]*?(?=  if \(m.offline\))/,
+    '  if (Number.isInteger(m.macPercent)) showMacProgress(m.macPercent);\n']
 ]);
 writeFileSync(app+"/desktop/ui.js",read(app+"/desktop/ui.js")+"\n"+read("src/update-ui.mjs"));
 adapt("drive-ui.js",[
