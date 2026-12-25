@@ -42,3 +42,12 @@ DMG 共 270,467,026 位元組，SHA-256 為 `d18368437d5b97389e38642c3d253e883d6
 | windows-ntpc-pad | `fc6379da4a1088f5ad6263de05984a6ac032e860dc2c5042347dbebb44ac88ad` |
 
 [操作說明](../README.md) · [SDD](SDD.md) · [前版驗收](https://github.com/coollinyoung/mac-mypad/blob/28b25a84aa293d200fbe079e2e3a1420d1edc941/docs/ACCEPTANCE.md)
+
+## 發布後公開下載及更新驗收
+
+2026-12-25 核對 [v1.0.56 正式頁](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.56)、[最新發行](https://github.com/coollinyoung/mac-mypad/releases/latest) 與未公證限制。公開下載版本固定網址及 latest 的通用 DMG 與校驗檔，另下載固定網址的完整離線部署包與校驗檔。六次下載的大小和 SHA-256 均與本機相同。部署包內含發布前驗收快照，包內六個檔案的 SHA-256 均通過。
+
+- [完整離線部署包](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.56/MyPad-macOS-Offline-v1.0.56.zip) SHA-256 為 `abc545da963c8e89646bb49df05c83c2716b0ec82443c1f78f501eac246d423d`。
+- [部署包校驗檔](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.56/MyPad-macOS-Offline-v1.0.56.zip.sha256) 本身 SHA-256 為 `87b194204f51fb12d835a4569f18a991f908993fb87d21dc2d3d905871bc1542`。
+
+使用 v1.0.55 更新模組在 Windows 隔離目錄實測偵測、下載、SHA-256 和快取。v1.0.56 不再提示更新。此次用測試替身接收隔離標記，未執行 Finder 替換。Actions 在兩種 Mac 架構驗證的線上更新下載為前版 v1.0.55。校內受管 iPad、成人教師真人登入、實體 Mac 換卡及安裝更新仍須補測。
