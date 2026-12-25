@@ -1,15 +1,21 @@
-# MyPad macOS 免啟用碼版 v1.0.54
+# MyPad macOS 免啟用碼版 v1.0.55
 
 > [!WARNING]
 > **安裝限制｜未經 Apple 公證。** 本版只有 ad hoc 測試簽章，未使用 Developer ID。macOS 門禁（Gatekeeper）或學校 MDM 可能阻擋首次開啟。若遭阻擋，請停止安裝並保留提示，勿停用系統防護。校內實機驗收仍待完成。[Apple 安裝安全說明](https://support.apple.com/zh-tw/102445)
 
-[正式版下載頁](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.54) · [通用安裝檔 DMG](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.54/MyPad-macOS-1.0.54-universal.dmg) · [SHA-256 校驗檔](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.54/MyPad-macOS-1.0.54-universal.dmg.sha256)
+[正式版下載頁](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.55) · [通用安裝檔 DMG](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.55/MyPad-macOS-1.0.55-universal.dmg) · [SHA-256 校驗檔](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.55/MyPad-macOS-1.0.55-universal.dmg.sha256)
+
+[完整離線部署包](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.55/MyPad-macOS-Offline-v1.0.55.zip) · [離線包校驗檔](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.55/MyPad-macOS-Offline-v1.0.55.zip.sha256)
 
 [需求與驗收條件](docs/SDD.md) · [測試紀錄與待驗清單](docs/ACCEPTANCE.md) · [GitHub Actions](https://github.com/coollinyoung/mac-mypad/actions/workflows/mac.yml)
 
 這是獨立的 macOS 教師主機。教師在 Mac 開啟教室，師生從瀏覽器登入，教材保存在教師的 Mac。使用 [Windows 免啟用碼版 v1.0.49](https://github.com/coollinyoung/cloudlogin-mypad/tree/5d3704f7c862cd5fb40ef415528fca5d57dac45b) 的看板與備份格式。其他版本與共用登入服務維持原狀。
 
-## v1.0.54 的連線方式
+## 啟動進度與重試
+
+切換實體網卡後，先更新專屬網址指向。DNS 最多等待 75 秒，期間可取消。已送出的更新不會撤回。主機在發碼及開瀏覽器前均核對 HTTPS、IP 與服務狀態。若瀏覽器暫時拒絕連線，稍候重載或按「開啟我的看板」，無須停止教室。
+
+## v1.0.55 的連線方式
 
 真實 IP（公網 IPv4）與虛擬 IP（私有 IPv4）均可使用。請選擇學生可連到的實體 Wi-Fi 或有線網卡。兩者沿用專屬網址及 Let’s Encrypt 公開憑證，無須重建教室。教材與帳號設定保留在教師 Mac。
 
@@ -27,14 +33,14 @@
 2. 在該資料夾開啟「終端機」執行以下指令。應顯示 `OK`。若檔名或雜湊不符，請停止安裝。
 
 ```sh
-shasum -a 256 -c MyPad-macOS-1.0.54-universal.dmg.sha256
+shasum -a 256 -c MyPad-macOS-1.0.55-universal.dmg.sha256
 ```
 
-DMG 共 270,460,031 位元組，SHA-256 為 `a5e5d223328a99107727b4d8835a6af277992efdbcc8b1929a8dca415114190d`。
+DMG 共 270,454,442 位元組，SHA-256 為 `13347d865f527af34fcc9e443458f699691d0456171e456e6c15907ffb7d5aa4`。
 
-3. **已安裝 v1.0.51 至 v1.0.53** 的教師可以依下方「軟體更新」步驟下載並安裝。
+3. **已安裝 v1.0.51 至 v1.0.54** 的教師可以依下方「軟體更新」步驟下載並安裝。
 4. **從 Mac v1.0.50 或更早版本首次更新**時，先在「資料與備份」匯出完整 ZIP，停止看板並退出舊版。保留原應用程式副本。開啟新 DMG，將 MyPad 拖到「應用程式」，使用原 Mac 使用者帳戶開啟。請保留原資料目錄及鑰匙圈，無須重設教室或匯入備份。舊版沒有檢查更新按鈕，這次請手動安裝。
-5. 確認側欄顯示 v1.0.54，再檢查看板、附件及原教室專屬網址。即使網址相同，重啟後仍須使用當次邀請。舊版保留在 [v1.0.53 下載頁](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.53)、[v1.0.51 下載頁](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.51)、[v1.0.50 下載頁](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.50) 與 [v1.0.49 下載頁](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.49)。
+5. 確認側欄顯示 v1.0.55，再檢查看板、附件及原教室專屬網址。即使網址相同，重啟後仍須使用當次邀請。舊版保留在 [v1.0.54 下載頁](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.54)、[v1.0.53 下載頁](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.53)、[v1.0.51 下載頁](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.51)、[v1.0.50 下載頁](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.50) 與 [v1.0.49 下載頁](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.49)。
 
 ## 軟體更新
 
