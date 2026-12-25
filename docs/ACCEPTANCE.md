@@ -59,7 +59,11 @@ WebKit 另測兩個開啟按鈕、專屬名稱、過期拒絕、完整邀請及�
 
 ## 公開下載及線上更新驗收
 
-待正式下載開放後核對固定版號、Latest 及舊版更新模組。
+2026-12-25 正式發布 [v1.0.54](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.54)，Release ID 496966811，標籤提交 [a07494f3365c8521733a21c51feb9b7b06c0131a](https://github.com/coollinyoung/mac-mypad/tree/a07494f3365c8521733a21c51feb9b7b06c0131a)。原始建置及標籤提交之間只有操作說明、SDD 與驗收文件異動，DMG 未重新封裝。
+
+- 已匿名回讀專案頁、指定版號、[Latest](https://github.com/coollinyoung/mac-mypad/releases/latest) 及 GitHub 公開 API。指定版號與 Latest 各下載一份通用 DMG 和一份校驗檔，共四次下載，內容大小與 SHA-256 皆與 Actions 產物一致。
+- 在 Windows 隔離目錄執行 v1.0.53 原版 Mac 更新模組，偵測到 v1.0.54 並完成下載、SHA-256 及快取核對。v1.0.54 檢查後不重複提示。系統隔離標記由測試替身接收，未執行拖移安裝。兩種 macOS 架構的映像掛載與啟動另由 GitHub Actions 驗證。
+- Windows 教師主機與 Mac 共用原登入服務，公網 A 紀錄要求來源與所選位址相符。兩種網路的校內真人登入及受管 iPad 仍待補測。
 
 ## 八份合成備份校驗
 
