@@ -8,9 +8,10 @@ import assert from "node:assert/strict";
 assert.equal(process.platform,"darwin");
 const cache = await mkdtemp(join(tmpdir(),"myp-update-test-"));
 try {
+  const expected=process.env.MYPAD_VERIFY_RELEASE;
   const events = [];
   const command = macUpdates({
-    current:"1.0.49", cache, progress:()=>{},
+    current:expected ? "1.0.57" : "1.0.49", cache, progress:()=>{},
     confirm:async () => true,
     stop:async () => events.push("stop"),
     open:async file => {
@@ -22,6 +23,14 @@ try {
   });
   const release = await command("macCheck");
   assert.ok(release.available,release.error);
+  if (expected) {
+    assert.equal(release.latest,expected);
+    const installed=macUpdates({current:expected,cache});
+    const check=await installed("macCheck");
+    assert.equal(check.latest,expected);
+    assert.equal(check.available,false);
+    console.log("Checked update",release.current,"to",expected,"and no duplicate update");
+  }
   const download = await command("macDownload");
   assert.ok(download.ready,download.error);
   assert.deepEqual(events,[]);

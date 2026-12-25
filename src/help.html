@@ -20,7 +20,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#edf4fb;border-left:4
 @media print{body{background:white;font-size:11pt;padding:0}nav{display:none}section{border:0;padding:0;margin:1.3rem 0}h2,h3{break-after:avoid}pre,li,p{break-inside:avoid}}
 </style>
 </head><body>
-<header><p>macOS v1.0.58　試裝版</p>
+<header><p>macOS v1.0.58　正式版</p>
 <h1>MyPad 教師主機安裝與操作</h1>
 <nav aria-label="操作目錄"><a href="#verify">校驗檔案</a><a href="#open">首次打開</a><a href="#teach">啟動與教學</a><a href="#drive">授權 Drive</a><a href="#move">搬移教材</a></nav></header>
 <section class="caution"><h2>首次安裝前請先閱讀</h2>
@@ -29,10 +29,18 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#edf4fb;border-left:4
 </section>
 <section id="verify">
 <h2>先核對 SHA-256</h2>
-<p>請從 MyPad macOS 專案對應的 GitHub Actions 建置下載 MyPad-macOS-Universal。解壓縮後，將 DMG 和同名的 <code>.sha256</code> 保存在同一資料夾。請在「終端機」輸入 <code>cd</code> 和一個空格，從 Finder 拖入該資料夾後按 Return，再執行下列指令。</p>
-<pre><code>shasum -a 256 -c MyPad-macOS-1.0.58-universal.dmg.sha256</code></pre>
-<p>應顯示 <code>MyPad-macOS-1.0.58-universal.dmg: OK</code>。請再與專案驗收紀錄核對同一次建置的 SHA-256。</p>
-<p><strong>出現 FAILED、找不到檔案或任何一碼不同時，請停止安裝。</strong> 核對所在資料夾、檔名和版本，再從同一次建置重新下載。SHA-256 只能確認檔案是否相符，無法保證軟體安全或取代 Apple 公證。</p>
+<p>請從 <a href="https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.58" rel="noreferrer">MyPad macOS v1.0.58 正式下載頁</a> 取得 DMG 或完整離線部署包，以及配對的 <code>.sha256</code>。保留原檔名，放在同一資料夾。正式 DMG 已更新本說明，請勿混用先前的測試檔。</p>
+<p>在「終端機」輸入 <code>cd</code> 和一個空格，從 Finder 拖入該資料夾後按 Return。依下載方式操作。</p>
+<h3>使用完整離線部署包</h3>
+<p>請在解壓縮前先核對 ZIP。</p>
+<pre><code>shasum -a 256 -c MyPad-macOS-Offline-v1.0.58.zip.sha256</code></pre>
+<p>顯示 <code>OK</code> 後解壓縮，在含有 <code>SHA256SUMS.txt</code> 的資料夾執行下列指令，逐項確認 <code>OK</code>。</p>
+<pre><code>shasum -a 256 -c SHA256SUMS.txt</code></pre>
+<h3>直接下載或從離線包取出 DMG</h3>
+<pre><code>shasum -a 256 -c MyPad-macOS-1.0.58-universal.dmg.sha256
+shasum -a 256 MyPad-macOS-1.0.58-universal.dmg</code></pre>
+<p>第一行應顯示 <code>MyPad-macOS-1.0.58-universal.dmg: OK</code>。第二行開頭的 64 碼須與正式下載頁上的 DMG SHA-256 相同。</p>
+<p><strong>出現 FAILED、找不到檔案或任何一碼不同時，請停止安裝。</strong> 核對所在資料夾、檔名和版本，再從正式下載頁重新下載。SHA-256 只能確認檔案是否相符，無法保證軟體安全或取代 Apple 公證。</p>
 </section>
 <section id="open">
 <h2>首次安裝與「強制打開」</h2>
@@ -41,7 +49,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#edf4fb;border-left:4
 <p><a href="https://support.apple.com/zh-tw/102445" rel="noreferrer">Apple 安全提示說明</a> · <a href="https://support.apple.com/zh-tw/guide/mac-help/mh40617/mac" rel="noreferrer">Apple 單一 App 例外操作</a></p>
 </section>
 <section id="teach"><h2>舊版升級與資料保留</h2>
-<p>Apple Silicon 與 Intel 共用同一份 DMG，最低系統設定為 macOS 13。安裝前先匯出完整備份 ZIP。試裝版不會經由「軟體更新」提供。下課後停板並退出舊版，再手動替換 MyPad。請沿用原 Mac 帳戶、原網址及資料目錄，勿清除鑰匙圈。</p>
+<p>Apple Silicon 與 Intel 共用同一份 DMG，最低系統設定為 macOS 13。安裝前先匯出完整備份 ZIP。v1.0.51 至 v1.0.57 可用「軟體更新」。較早版本或同版號試裝檔，請下課後停板並退出舊版，再手動替換 MyPad。請沿用原 Mac 帳戶、原網址及資料目錄，勿清除鑰匙圈。</p>
 </section>
 <section><h2>啟動進度與重試</h2><p>啟動時顯示網卡、網址及憑證進度。換卡後 DNS 最多等候 75 秒，期間可取消。若瀏覽器顯示拒絕連線，請稍候重新載入或按「開啟我的看板」，不用停板。遇憑證警告請停止登入。</p></section>
 <section><h2>軟體更新</h2><p>在啟動程式按「軟體更新」→「檢查更新」，或使用「資料與備份」中版本資訊的「檢查更新」。有新版時按「下載更新」。檢查、下載和取消不會停板。下載完成會核對 SHA-256，可按「開啟下載資料夾」查看。</p><p>下課後在「資料與備份」匯出完整 ZIP，再按「安裝更新」。確認後會核對映像，自動停止看板、開啟 DMG 並退出。請在 Finder 將 MyPad 拖進「應用程式」，再開啟並核對版本與教材。取消確認可繼續授課。若校驗失敗請重新檢查並下載，請勿開啟未核對的檔案。</p></section>
