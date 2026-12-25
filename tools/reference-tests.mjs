@@ -9,6 +9,11 @@ const files=["lan","network","local","drive"].map(name=>{
     .replace(/"\.\.\/pilot\/([\w-]+\.mjs)"/g,'"../../mac/pilot/$1"')
     .replaceAll('"../desktop/','"../../mac/desktop/')
     .replaceAll('"../.local/board/src/','"../../mac/base/board/src/')
+    // Only the Mac return transport differs. Keep authorization, file and backup checks.
+    .replace('assert.equal(callback.hostname, "127.0.0.1");',
+      'assert.equal(callback.href, "com.googleusercontent.apps.test:/oauth2redirect");')
+    .replace('await (await fetch(callback, { redirect: "error" })).text();',
+      'const {acceptDriveReturn} = await import("../../mac/base/board/src/server/drive-return.mjs"); assert.equal(await acceptDriveReturn(callback.href),remote.grant);')
     // One Windows-only UI test covers public-IP grants and MDM. Exercise that
     // unchanged reference in its own UI, never add these controls to the Mac.
     .replaceAll('"desktop/index.html"',name==="network"?'"desktop/index.html"':'"../mac/desktop/index.html"')

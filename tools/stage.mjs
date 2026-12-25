@@ -3,6 +3,8 @@ import path from "node:path";
 import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { stageDriveResource } from "./drive-resource.mjs";
+import { readDesktopClient } from "../src/drive-client.mjs";
+import { driveScheme } from "../src/drive-return.mjs";
 const source = path.resolve(".work/upstream"), app = path.resolve(".work/mac");
 const read = name => readFileSync(name,"utf8").replaceAll("\r\n","\n");
 const json = (name, value) => writeFileSync(path.join(app,name),JSON.stringify(value,null,2)+"\n");
@@ -12,13 +14,16 @@ const upstreamVersion = "1.0.49";
 if (JSON.parse(read(source+"/package.json")).version !== upstreamVersion) throw Error("Wrong engine");
 mkdirSync(app,{recursive:true});
 stageDriveResource(app);
+const driveProtocol = driveScheme(readDesktopClient(path.join(app,"resources/drive-desktop.json")).installed.client_id);
 for (const name of ["src/server","src/web","src/desktop/backup-worker.mjs","src/hosted-entry","dist/index.html","licenses"])
   copy(".local/board/"+name,"base/board/"+name);
 json("base/board/package.json",{name:"cloudlogin-mypad",productName:"MyPad",version,type:"module",releaseLabel:"MyPad v"+version});
 const boardRoot=path.join(app,"base/board");
 cpSync("src/drive-client.mjs",path.join(boardRoot,"src/server/drive-client.mjs"));
+cpSync("src/drive-return.mjs",path.join(boardRoot,"src/server/drive-return.mjs"));
 const teacherDrive=path.join(boardRoot,"src/server/teacher-drive.mjs");
 writeFileSync(teacherDrive,read(teacherDrive).replaceAll("Windows","Mac"));
+execFileSync("git",["apply","--directory=.work/mac","--ignore-space-change","tools/drive-return.patch"],{stdio:"inherit"});
 // The reference build has both the editable page and an already bundled (ASCII) client.
 const escaped=s=>s.replace(/[^\x00-\x7F]/g,c=>"\\u"+c.charCodeAt(0).toString(16).toUpperCase().padStart(4,"0"));
 const dist=path.join(boardRoot,"dist/index.html");
@@ -31,6 +36,9 @@ for(const f of [path.join(boardRoot,"src/web/teacher-drive-client.js"),dist]){
     if(!script.includes(encode(msg))) throw Error("Review upstream Drive status message");
     script=script.replace(encode(msg),encode("這台 Mac 缺少有效的 Drive 設定。請換裝含 Drive 的完整 Mac 版，仍可使用本機 ZIP。"));
   }
+  const returnText=encode("，再回到這個面板。");
+  if(!script.includes(returnText)) throw Error("Review Google Drive consent instructions");
+  script=script.replace(returnText,encode("。若瀏覽器詢問，請選擇打開「MyPad」，再回到此面板核對帳號。若顯示連線不安全，請按「返回」。"));
   writeFileSync(f,script);
 }
 for (const name of ["local-backup","broker","integration","roles","address","classroom"])
@@ -138,7 +146,7 @@ adapt("profile.mjs", [["停止 Windows 程式","停止 Mac 程式"]]);
 adapt("drive.mjs", [boardPaths,["換機時請先用同一擁有者登入，再匯入整機 ZIP。","換機時須核對相同擁有者識別碼。Google 登入會依主機區分，請從原機匯出單一看板再匯入副本。"]]);
 adapt("main.mjs", [
   ['import { launchBoard, windowsTrust } from "./launcher.mjs";','import { launchBoard } from "./launcher.mjs";\nimport { macTrust } from "./trust.mjs";'],
-  ['let win,','let smokeURL;\nlet win,'],
+  ['let win,','import { installDriveReturns } from "../base/board/src/server/drive-return.mjs";\ninstallDriveReturns(app);\nlet smokeURL;\nlet win,'],
   [/  const checked = await windowsTrust[\s\S]*?(?=  if \(\n    !checked &&)/,
    '  const checked = await macTrust(host.activeCertificate());\n' +
    '  const result = await win.webContents.executeJavaScript(\'window.pilot.call("openBoard")\');\n' +
@@ -152,7 +160,7 @@ adapt("main.mjs", [
   ['    await host.stop();\n    const list =', '    await host.stopForUpdate();\n    const list ='],
   ['writeFileSync(selfTestFile, JSON.stringify(result));','writeFileSync(selfTestFile, JSON.stringify(result), smoke ? {flag:"wx"} : {});'],
   ['    report({\n      ok: true,',`
-    const {portableCheck}=await import("./portable-check.mjs");
+    const {portableCheck,driveReturnCheck}=await import("./portable-check.mjs");
     await portableCheck();
     const reopened = controller({directory,crypto:safeStorage,base:path.dirname(here),simulate:"fresh",notify:()=>{}});
     const saved = await reopened.scan();
@@ -164,6 +172,7 @@ adapt("main.mjs", [
     await reopened.stop();
     report({
       restart:true,zipRoundTrip:true,macUpdatePanel:true,publicOnly:true,driveAvailable:tested.driveAvailable,
+      driveReturn:driveReturnCheck(app,process.resourcesPath),
       ok: true,`],
   [/  const updatesDirectory = .+\n/,""], ["    updatesDirectory,\n",""],
   [/  const updates = desktopUpdates[\s\S]*?(?=  win.on\("close")/,
@@ -276,6 +285,7 @@ adapt("ui.js",[
 ]);
 writeFileSync(app+"/desktop/ui.js",read(app+"/desktop/ui.js")+"\n"+read("src/update-ui.mjs"));
 adapt("drive-ui.js",[
+  ["請在瀏覽器完成授權，或按「取消授權」。","請在瀏覽器完成授權。若詢問是否打開「MyPad」，請選擇打開。若顯示連線不安全，請返回並按「取消授權」。"],
   ["缺少設定","Drive 設定異常"],
   ["缺少 Drive 授權設定，請使用完整的 MyPad 安裝程式。","請換裝含 Drive 的完整 Mac 版。仍可使用下方本機 ZIP 備份與還原。"]
 ]);
@@ -289,6 +299,7 @@ json("package.json",{
   author:"MyPad",description:"MyPad 免啟用碼版 macOS 教師主機",dependencies:lock.packages[""].dependencies,
   build:{
     appId:"tw.mypad.mac.pilot",electronVersion:"45.6.1",asar:true,npmRebuild:false,publish:null,
+      protocols:[{name:"MyPad Google Drive",role:"Viewer",schemes:[driveProtocol]}],
     directories:{output:"../../out"},
     files:["desktop/**/*","pilot/**/*","base/**/*","!base/board/src/server/software-updates.mjs","package.json"],
     extraResources:[{from:"MyPad-Mac.html",to:"MyPad-Mac.html"},

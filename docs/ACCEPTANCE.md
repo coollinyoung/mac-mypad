@@ -59,3 +59,11 @@ MyPad-macOS-Offline-v1.0.58.zip　270,439,088 位元組，SHA-256 為 `248f91abd
 [發布後更新驗收](https://github.com/coollinyoung/mac-mypad/actions/runs/51789965501) 的 Apple Silicon 與 Intel 作業都通過。兩端使用與 v1.0.57 相同的更新模組讀取公開 Latest，從 v1.0.57 偵測並下載 v1.0.58，驗證 SHA-256、macOS 下載隔離標記及 hdiutil 映像完整性。v1.0.58 不重複提示。另於 Windows 隔離目錄載入 v1.0.57 原模組，核對正式下載和快取中的完整檔案，8 項更新測試通過。
 
 停板、開啟安裝檔及退出程式以測試替身驗證，未操作真實教室或替換使用者 App。已裝同版試裝檔者請手動更新。真人 Google 授權、Drive 上下載和備份還原、原機 Finder 覆蓋安裝與前述 MAC-08 項目仍待補測。
+
+## MAC-14　Safari 授權返回修正的本機驗證（未發布）
+
+此節記錄 v1.0.58 發布後的開發工作，不變更上述正式版檔案與校驗值。舊版的 Google Drive 授權會返回本機 HTTP 服務，與 Safari 的警告相符。照片無法確認最終轉址。修正後由 macOS 交回 MyPad，不再為 Drive 建立 HTTP 監聽。
+
+- 在 Windows 隔離目錄重新組裝 Mac 程式，Mac 專案測試 49/49、參考回歸測試 35/35、五種 iPhone 尺寸 WebKit 模擬 25/25。涵蓋主程式接收事件、網頁及啟動器、重送、取消、錯誤路徑、逾時、重啟和登出。WebKit 與 Chrome 離線操作說明在 320、768、1280 像素寬通過。
+- 使用原 DMG 的 Info.plist 與新版封裝設定，在 Windows 以 electron-builder 模擬寫入協定。核對主類別及註冊名稱。Google 官方授權端點對連接、換帳號、選教材和選備份四種匿名請求均回覆 302 至 Google 登入，未登入或取得權杖。
+- 仍需通用 DMG 雙架構掛載檢查。在安裝的 Mac 開啟 Safari 的 HTTP 警告，從兩個入口以成人教師帳號操作，確認 Google 同意後只需選擇打開 MyPad，回原面板即顯示正確帳號。再驗證拒絕、取消後重試、選檔、Keychain、雲端上下載與備份還原。遇到不安全連線或程式名稱不符即停止。

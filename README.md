@@ -23,6 +23,8 @@ MyPad-macOS-Offline-v1.0.58.zip　270,439,088 位元組，SHA-256 為 `248f91abd
 
 ## 連接 Google Drive
 
+**Safari 授權提醒**　若在 Google 同意頁之後顯示「此連線並不安全」，請按「返回」，保留 Safari 安全設定。已發布的 v1.0.58 仍使用本機 HTTP 回呼。等待修正版期間可繼續匯出本機 ZIP，不需要取消原有 Drive 連接或刪除看板。
+
 1. 在安裝 MyPad 的 Mac 啟動教室，以 Google 或新北市教育帳號登入教師看板。在「我的看板」按「授權我的 Google Drive」，或從啟動程式「資料與備份」按「授權 Google Drive」。
 2. 在這台 Mac 的瀏覽器選擇要使用的 Google 帳號，確認要求的權限後再同意。登入看板和授權 Drive 分開辦理。回到 MyPad 後核對 Drive 帳號。
 3. 整機備份由啟動程式處理，位置為 MyPad/Server。單一看板從「看板資料」處理，位置為 MyPad/Pad。連接 Drive 本身不會自動上傳整間教室。

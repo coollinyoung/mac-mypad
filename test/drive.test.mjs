@@ -6,9 +6,12 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { createRequire } from "node:module";
 import { driveSettings, desktopActions } from "../.work/mac/desktop/drive.mjs";
+import { driveReturnCheck } from "../.work/mac/desktop/portable-check.mjs";
 import { startServer } from "../.work/mac/base/board/src/server/server.mjs";
 import { hash, randomId } from "../.work/mac/base/board/src/server/database.mjs";
 import https from "node:https";
+import { EventEmitter } from "node:events";
+import { driveScheme, acceptDriveReturn, registerDriveReturn, installDriveReturns } from "../.work/mac/base/board/src/server/drive-return.mjs";
 import { checkDriveResource } from "../tools/drive-resource.mjs";
 const { webkit } = createRequire(new URL("../.work/upstream/package.json", import.meta.url))("playwright");
 const { generate } = createRequire(new URL("../.work/upstream/package.json", import.meta.url))("selfsigned");
@@ -83,6 +86,8 @@ async function classroom(t, provider, resourceDir, saved) {
   const owner={sub:"test-"+provider,name:"Test teacher",authProvider:provider,email:"t@example.test"};
   const pilot={prune(){}}, opened=[];
   const setup=driveSettings(resourceDir,vault);
+  // desktop/service.mjs enables the backup picker only when the local restore UI is attached.
+  setup.driveOptions.restoreBackup=async()=>assert.fail("Selection must not restore a backup");
   let request, calls=0;
   setup.driveOptions.fetcher=async (url,options)=>{
     calls++;
@@ -130,7 +135,7 @@ async function classroom(t, provider, resourceDir, saved) {
     assert.equal(r.ok,true,r.error?.code);
     return r.value;
   }
-  async function complete(url,code="test",badState=false) {
+  function returned(url,code="test",badState=false) {
     const auth=new URL(url);
     assert.equal(auth.origin+auth.pathname,"https://accounts.google.com/o/oauth2/v2/auth");
     request=auth.searchParams;
@@ -138,15 +143,14 @@ async function classroom(t, provider, resourceDir, saved) {
     assert.equal(request.get("code_challenge_method"),"S256");
     assert.equal(request.has("client_secret"),false);
     const callback=new URL(request.get("redirect_uri"));
-    assert.equal(callback.hostname,"127.0.0.1");
+    assert.equal(callback.href,"com.googleusercontent.apps.synthetic-desktop:/oauth2redirect");
     callback.searchParams.set("state",badState?"invalid":request.get("state"));
     if(code==="deny")callback.searchParams.set("error","access_denied");
     else callback.searchParams.set("code",code);
-    const res=await fetch(callback,{redirect:"error"});
-    await res.text();
-    return res.status;
+    return callback.href;
   }
-  return {run,app,restart,opened,owner,token,rpc,complete,login,setup,requests:()=>calls};
+  const complete=(...args)=>acceptDriveReturn(returned(...args));
+  return {run,app,returned,restart,opened,owner,token,rpc,complete,login,setup,requests:()=>calls};
 }
 
 for (const provider of ["google","ntpc"]) test("MAC-13 shared teacher Drive access via homepage and launcher "+provider,async t=>{
@@ -160,9 +164,11 @@ for (const provider of ["google","ntpc"]) test("MAC-13 shared teacher Drive acce
   await assert.rejects(app.drive.begin(token,{local:false}),{code:"DRIVE_LOCAL"});
   await assert.rejects(app.drive.begin(login({sub:"student",authProvider:provider}),{local:true}),{code:"FORBIDDEN"});
   const {url}=await rpc("beginTeacherDrive","connect");
-  assert.equal(await complete(url,"test",true),400);
+  assert.equal(await complete(url,"test",true),false);
   assert.equal(requests(),0);
-  assert.equal(await complete(url),200);
+  assert.equal(await complete(url),true);
+  assert.equal(requests(),2);
+  assert.equal(await complete(url),false);
   assert.equal(requests(),2);
   assert.equal((await run("driveStatus")).email,"files@example.test");
   assert.equal((await rpc("getTeacherDrive")).account.email,"files@example.test");
@@ -171,22 +177,24 @@ for (const provider of ["google","ntpc"]) test("MAC-13 shared teacher Drive acce
   assert.ok(setup.vault.decrypt(sealed).includes("synthetic-refresh"));
   assert.doesNotMatch(JSON.stringify(await rpc("getTeacherDrive")),/synthetic-|client_secret|accessToken|refreshToken/);
   await run("driveAuthorize","files@example.test");
-  assert.equal(await complete(opened.pop(),"deny"),400);
+  assert.equal(await complete(opened.pop(),"deny"),false);
   assert.equal((await rpc("getTeacherDrive")).connected,true);
   await run("driveDisconnect","files@example.test");
   assert.equal((await rpc("getTeacherDrive")).connected,false);
   await run("driveAuthorize","");
-  assert.equal(await complete(opened.pop(),"offline"),400);
+  assert.equal(await complete(opened.pop(),"offline"),false);
   assert.equal((await rpc("getTeacherDrive")).connected,false);
   assert.match((await run("driveExportZip","","")).name,/^MyPad-.*\.zip$/);
   await run("driveAuthorize","");
-  assert.equal(await complete(opened.pop()),200);
+  assert.equal(await complete(opened.pop()),true);
   assert.equal((await rpc("getTeacherDrive")).connected,true);
   await rpc("disconnectTeacherDrive");
   assert.equal((await run("driveStatus")).email,"");
   const stale=await rpc("beginTeacherDrive","connect");
+  const count=requests();
   app.store.remove("session",hash(token));
-  assert.equal(await complete(stale.url),400);
+  assert.equal(await complete(stale.url),false);
+  assert.equal(requests(),count);
   assert.equal((await run("driveStatus")).email,"");
 });
 
@@ -217,11 +225,110 @@ test("MAC-13 WebKit teacher home connects Drive with a user click and reopens en
   assert.equal(await page.evaluate(()=>!!window.target),false);
   await button.click();
   await page.waitForFunction(()=>!!window.target);
-  assert.equal(await complete(await page.evaluate(()=>window.target)),200);
+  assert.ok((await page.locator("#teacherDriveStatus").textContent()).includes("打開「MyPad」"));
+  assert.equal(await complete(await page.evaluate(()=>window.target)),true);
   await page.waitForFunction(()=>document.getElementById("teacherDriveAccount").textContent.includes("files@example.test"));
   assert.equal(await page.locator("#homeDriveSetup").isHidden(),true);
   const again=await restart();
   assert.equal((await again.run("driveStatus")).email,"files@example.test");
   assert.equal((await again.rpc("getTeacherDrive")).connected,true);
   assert.equal(again.requests(),0);
+});
+
+test("MAC-14 packaged scheme and early macOS open-url event use the same receiver",async()=>{
+  const manifest=JSON.parse(readFileSync(join(appRoot,"package.json")));
+  const {clientId}=driveSettings(resources,keychain()).driveOptions;
+  const scheme=driveScheme(clientId);
+  assert.ok(scheme===clientId.split(".").reverse().join("."));
+  assert.ok(manifest.build.protocols.some(p=>p.schemes.includes(scheme)));
+  const main=readFileSync(join(appRoot,"desktop/main.mjs"),"utf8");
+  assert.ok(main.includes("installDriveReturns(app)") && main.indexOf("installDriveReturns(app)")<main.indexOf("app.whenReady()"));
+  assert.doesNotMatch(readFileSync(join(appRoot,"base/board/src/server/teacher-drive.mjs"),"utf8"),/http:|createServer|listener\.listen/);
+  assert.throws(()=>driveScheme("invalid.apps.googleusercontent.com.evil"));
+  const app=new EventEmitter();
+  assert.equal(driveReturnCheck(app,resources),false);
+  installDriveReturns(app);
+  assert.equal(driveReturnCheck(app,resources),true);
+  let events=0;
+  const deliveries=[];
+  const state=randomId();
+  const receiver=registerDriveReturn(example.client_id,state,async query=>{
+    deliveries.push(query.get("code"));
+    await Promise.resolve();
+    return true;
+  });
+  const url=receiver.redirect+"?state="+state+"&code=4%2Ftest&scope=drive.file";
+  const deliver=()=>app.emit("open-url",{preventDefault(){events++;}},url);
+  deliver();
+  deliver();
+  assert.equal(events,2);
+  assert.deepEqual(deliveries,["4/test"]);
+  receiver.close();
+});
+
+test("MAC-14 wrong destinations, ambiguous parameters and malformed returns never consume the request",async t=>{
+  const dir=temp(t);
+  writeFileSync(join(dir,file),JSON.stringify({installed:example}));
+  const {rpc,returned,requests}=await classroom(t,"google",dir);
+  const {url}=await rpc("beginTeacherDrive","connect");
+  const valid=returned(url);
+  const [uri,query]=valid.split("?");
+  for(const bad of [
+    "http://127.0.0.1:9000/callback?"+query,
+    valid.replace("synthetic-desktop","other"),
+    valid.replace(":/","://host/"),
+    valid.replace(":/",":/sub/../"),
+    valid.replace("oauth2redirect","other"),
+    uri+"?code=test",uri+"?state=unrelated&code=test",
+    valid+"#fragment",valid+"&%73tate=other",valid+"&code=late",
+    valid+"&error=access_denied",valid+"&iss=https%3A%2F%2Fother.invalid",
+    valid+"&picked_file_ids=a&picked_file_ids=b",valid+"%00",valid+"x".repeat(16385)
+  ]) assert.equal(await acceptDriveReturn(bad),false);
+  assert.equal(requests(),0);
+  assert.equal((await rpc("getTeacherDrive")).pending.status,"waiting");
+  const answer=valid+"&iss=https%3A%2F%2Faccounts.google.com";
+  assert.deepEqual(await Promise.all([acceptDriveReturn(answer),acceptDriveReturn(answer)]),[true,false]);
+  assert.equal(requests(),2);
+  assert.equal((await rpc("getTeacherDrive")).pending.status,"done");
+});
+
+test("MAC-14 retry, picker, cancellation, timeout and stop preserve the last good grant",async t=>{
+  const dir=temp(t);
+  writeFileSync(join(dir,file),JSON.stringify({installed:example}));
+  const {rpc,app,returned,complete,run,opened,requests,restart}=await classroom(t,"ntpc",dir);
+  const old=await rpc("beginTeacherDrive","connect");
+  const current=await rpc("beginTeacherDrive","connect");
+  assert.equal(await complete(old.url),false);
+  assert.equal(await complete(current.url),true);
+  const pick=await rpc("beginTeacherDrive","pick");
+  assert.equal(new URL(pick.url).searchParams.get("trigger_onepick"),"true");
+  assert.equal(await acceptDriveReturn(returned(pick.url)+"&picked_file_ids=abc,def"),true);
+  const count=requests();
+  await run("drivePick","files@example.test");
+  const backup=new URL(opened.pop());
+  assert.equal(backup.searchParams.get("allow_multiple"),"false");
+  await run("driveCancel");
+  assert.equal(await complete(backup),false);
+  const late=await rpc("beginTeacherDrive","switch");
+  assert.equal(new URL(late.url).searchParams.get("prompt"),"consent select_account");
+  const [pending]=app.drive.pending.values();
+  pending.until=Date.now()-1;
+  assert.equal(await complete(late.url),false);
+  assert.equal((await rpc("getTeacherDrive")).pending.status,"error");
+  const stopped=await rpc("beginTeacherDrive","connect");
+  const again=await restart();
+  assert.equal(await complete(stopped.url),false);
+  assert.equal(requests(),count);
+  assert.equal((await again.run("driveStatus")).email,"files@example.test");
+});
+
+test("MAC-14 logout during exchange cannot store a new grant",async t=>{
+  const dir=temp(t);
+  writeFileSync(join(dir,file),JSON.stringify({installed:example}));
+  const {rpc,app,token,complete,run}=await classroom(t,"google",dir);
+  const {url}=await rpc("beginTeacherDrive","connect");
+  const exchange=complete(url);
+  app.store.remove("session",hash(token));
+  assert.equal(await exchange,false);
+  assert.equal((await run("driveStatus")).email,"");
 });

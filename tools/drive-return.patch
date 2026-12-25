@@ -1,0 +1,138 @@
+--- a/base/board/src/server/teacher-drive.mjs
++++ b/base/board/src/server/teacher-drive.mjs
+@@ -2,10 +2,10 @@
+ /**
+  * 教師選用的 Google Drive 連接器。
+  * Google 或新北登入由 MyPad 驗證；Drive 權杖不能建立帳號或授予課程權限。
+- * 授權使用系統瀏覽器、PKCE 及只監聽 127.0.0.1 的短期 callback，不使用外部中繼。
++ * 授權使用系統瀏覽器、PKCE 及 macOS 交回的一次性授權結果，不使用外部中繼。
+  * 權杖僅經 Mac safeStorage 加密存入 records；完整備份會移除整張 records 表。
+  */
+-import http from "node:http";
++import { registerDriveReturn } from "./drive-return.mjs";
+ import { keepLocal } from "../../../../pilot/local-backup.mjs";
+ import { DesktopDrive } from "./desktop-drive.mjs";
+ import fs from "node:fs";
+@@ -47,9 +47,6 @@
+   String(name || "Drive 教材")
+     .replace(/[\x00-\x1f]/g, "")
+     .slice(0, 150);
+-const html = (text) =>
+-  `<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="referrer" content="no-referrer"><title>MyPad Drive 授權</title><main style="font:20px/1.8 system-ui;max-width:680px;margin:15vh auto;padding:30px"><h1>MyPad Google Drive</h1><p>${text}</p><p>請關閉這個分頁，回到 MyPad。</p></main></html>`;
+-
+ /** 壓縮與逐檔校驗在工作執行緒執行，學生的本機教學服務可繼續回應。 */
+ function exportInWorker(directory, destination, progress) {
+   return new Promise((resolve, reject) => {
+@@ -408,36 +405,23 @@
+       sub: who.sub,
+       sessionHash: sessionKey(token),
+       status: "waiting",
+-      used: false,
+       pick,
+       until: Date.now() + 600000,
+     };
+-    const listener = http.createServer(async (req, res) => {
+-      res.setHeader("Cache-Control", "no-store");
+-      res.setHeader("Referrer-Policy", "no-referrer");
+-      res.setHeader(
+-        "Content-Security-Policy",
+-        "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'",
+-      );
+-      const reply = (code, text) => {
+-        res.writeHead(code, { "Content-Type": "text/html; charset=utf-8" });
+-        res.end(html(text));
+-      };
++    const checkSession = (status) => {
++      if (
++        this.closed ||
++        this.pending.get(id) !== pending ||
++        pending.status !== status ||
++        pending.until <= Date.now() ||
++        sessionKey(token) !== pending.sessionHash ||
++        this.teacher(token).sub !== pending.sub
++      )
++        fail("DRIVE_CHANGED", "授權已取消、逾時或登入已變更，請重新連接。");
++    };
++    const listener = registerDriveReturn(this.clientId, state, async (query) => {
+       try {
+-        const query = new URL(req.url, pending.redirect).searchParams;
+-        if (
+-          req.method !== "GET" ||
+-          req.headers.host !== new URL(pending.redirect).host ||
+-          new URL(req.url, pending.redirect).pathname !== "/callback" ||
+-          [...query.keys()].some((k) => query.getAll(k).length !== 1) ||
+-          query.get("state") !== state ||
+-          pending.used ||
+-          pending.status !== "waiting"
+-        ) {
+-          reply(400, "回傳已過期或不屬於這次授權，請回原看板重試。");
+-          return;
+-        }
+-        pending.used = true;
++        checkSession("waiting");
+         pending.status = "processing";
+         if (query.has("error"))
+           fail("DRIVE_CANCELLED", "已取消 Google 授權，原帳號與教材未變更。");
+@@ -470,14 +454,7 @@
+         )
+           fail("DRIVE_IDENTITY", "Google 未提供可確認的 Drive 帳號。");
+         // Google 已登入也必須走授權；不讀瀏覽器 cookie、不拼接新北帳號猜測 Email。
+-        if (
+-          this.teacher(token).sub !== who.sub ||
+-          !this.pending.has(id) ||
+-          this.closed ||
+-          pending.until < Date.now() ||
+-          pending.status !== "processing"
+-        )
+-          fail("DRIVE_CHANGED", "授權已取消或登入已變更。");
++        checkSession("processing");
+         // 舊授權無法解密時，仍接受本人剛完成的新授權；不得因嘗試沿用
+         // refresh token 而卡住復原。沒有新的 refresh token 仍明確失敗。
+         const previous = this.readableGrant(who.sub);
+@@ -537,6 +514,7 @@
+             fail("DRIVE_SELECTION", "請選擇自己擁有、可下載的完整備份 ZIP。");
+           pending.connectionId = grant.connectionId;
+         }
++        checkSession("processing");
+         this.save(who.sub, grant);
+         // 完整備份只供本次還原使用，不會列在下一篇貼文的附件選單。
+         if (pick !== "backup")
+@@ -552,32 +530,20 @@
+             : pick
+               ? "已選取教材，請回 MyPad 匯入。"
+               : "Google Drive 已連接。";
+-        reply(200, pending.message);
++        return true;
+       } catch (e) {
+         pending.status = "error";
+-        pending.message = e.code
++        pending.message = /^DRIVE_[A-Z_]+$/.test(e?.code)
+           ? e.message
+           : "Google 授權暫時無法完成，請重試。";
+-        reply(400, pending.message);
++        return false;
+       } finally {
+-        if (pending.used) {
+-          clearTimeout(pending.timer);
+-          listener.close();
+-        }
++        clearTimeout(pending.timer);
++        listener.close();
+       }
+     });
+-    await new Promise((resolve, reject) => {
+-      listener.once("error", reject);
+-      listener.listen(0, "127.0.0.1", resolve);
+-    });
+-    try {
+-      this.teacher(token);
+-    } catch (e) {
+-      listener.close();
+-      throw e;
+-    }
+     pending.listener = listener;
+-    pending.redirect = `http://127.0.0.1:${listener.address().port}/callback`;
++    pending.redirect = listener.redirect;
+     pending.timer = setTimeout(() => {
+       pending.status = "error";
+       pending.message = "授權已逾時，請重試。";

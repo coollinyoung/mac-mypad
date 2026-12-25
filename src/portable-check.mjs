@@ -6,8 +6,30 @@ import { tmpdir } from "node:os";
 import { Store, randomId } from "../base/board/src/server/database.mjs";
 import { BoardService } from "../base/board/src/server/boards.mjs";
 import { TeacherDrive } from "../base/board/src/server/teacher-drive.mjs";
+import { readDesktopClient } from "../base/board/src/server/drive-client.mjs";
+import { registerDriveReturn } from "../base/board/src/server/drive-return.mjs";
 import { backupFolder } from "../pilot/local-backup.mjs";
 import { desktopActions, restoreClassroom } from "./drive.mjs";
+
+// Exercise the installed main-process listener without signing in or sending a URL to another app.
+export function driveReturnCheck(electronApp, resources) {
+  const state=randomId();
+  const {client_id}=readDesktopClient(join(resources,"drive-desktop.json")).installed;
+  let received=0, prevented=0;
+  const pending=registerDriveReturn(client_id,state,params=>{
+    if (params.get("error")==="access_denied") received++;
+    return false;
+  });
+  try {
+    const url=pending.redirect+"?error=access_denied&state="+state;
+    const event={preventDefault(){prevented++;}};
+    electronApp.emit("open-url",event,url);
+    electronApp.emit("open-url",event,url);
+    return received===1 && prevented===2;
+  } finally {
+    pending.close();
+  }
+}
 
 export async function portableCheck(){
   const parent=mkdtempSync(join(tmpdir(),"mac-zip-probe-"));

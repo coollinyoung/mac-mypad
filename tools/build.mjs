@@ -6,6 +6,8 @@ import { tmpdir } from "node:os";
 import { resolve, join, basename } from "node:path";
 import assert from "node:assert/strict";
 import { checkDriveResource } from "./drive-resource.mjs";
+import { readDesktopClient } from "../src/drive-client.mjs";
+import { driveScheme } from "../src/drive-return.mjs";
 if (process.platform !== "darwin") throw Error("Run this target on a Mac.");
 const run = (exe, ...args) => execFileSync(exe,args,{encoding:"utf8",stdio:["ignore","pipe","inherit"]}).trim();
 const dir = resolve("out");
@@ -43,6 +45,11 @@ run("hdiutil","attach","-readonly","-nobrowse","-mountpoint",mount,image);
 try {
   const bundled = join(mount,"MyPad.app");
   checkDriveResource(join(bundled,"Contents/Resources"));
+  const oauth = readDesktopClient(join(bundled,"Contents/Resources/drive-desktop.json"));
+  assert.equal(run("plutil","-extract","NSPrincipalClass","raw",join(bundled,"Contents/Info.plist")),"AtomApplication");
+  const types = JSON.parse(run("plutil","-extract","CFBundleURLTypes","json","-o","-",join(bundled,"Contents/Info.plist")));
+  assert.ok(types.some(type=>type.CFBundleURLSchemes?.includes(driveScheme(oauth.installed.client_id))),
+    "Missing MyPad Google Drive return scheme");
   run("codesign","--verify","--strict","--deep",bundled);
   const exe = join(bundled,"Contents/MacOS/MyPad");
   const fw = join(bundled,"Contents/Frameworks");
@@ -65,6 +72,7 @@ try {
   console.log(check);
   assert.equal(check.macUpdatePanel,true);
   assert.equal(check.driveAvailable,true);
+  assert.equal(check.driveReturn,true);
   assert.equal(check.publicOnly,true);
   assert.equal(r.status,0);
   assert(check.ok && check.restart && check.zipRoundTrip && check.https==="verified" && check.qr && check.loginRoles && check.board===version && check.ui && check.launcher && check.freshCertificateUntrusted);
