@@ -4,7 +4,7 @@
 
 v1.0.57 的 Mac 安裝檔缺少 Drive 桌面設定，導致教師登入後無法點選授權。v1.0.58 修正封裝。試裝版仍未經 Apple 公證，只有 ad hoc 簽章。正式版與自動更新來源維持 v1.0.57。
 
-1. 登入 GitHub，從 [MyPad macOS Actions](https://github.com/coollinyoung/mac-mypad/actions/workflows/mac.yml) 的 v1.0.58 成功建置下載 MyPad-macOS-Universal。解壓縮後在該資料夾執行 `shasum -a 256 -c MyPad-macOS-1.0.58-universal.dmg.sha256`，確認顯示 `OK`，並與[驗收紀錄](docs/ACCEPTANCE.md)中同一次建置的雜湊核對。若未通過請停止安裝。
+1. 登入 GitHub，從 [v1.0.58 成功建置](https://github.com/coollinyoung/mac-mypad/actions/runs/51779531267) 下載 [MyPad-macOS-Universal](https://github.com/coollinyoung/mac-mypad/actions/runs/51779531267/artifacts/17846422088)（附件有保存期限）。解壓縮後在該資料夾執行 `shasum -a 256 -c MyPad-macOS-1.0.58-universal.dmg.sha256`，確認顯示 `OK`，並與[驗收紀錄](docs/ACCEPTANCE.md)中同一次建置的雜湊核對。若未通過請停止安裝。
 2. 先匯出完整本機 ZIP，下課後停板並結束 MyPad。使用原 Mac 帳戶，在「應用程式」替換 MyPad，保留原資料與鑰匙圈。請先閱讀下方未公證警告及首次打開步驟，啟動後確認版本為 v1.0.58。
 3. 在教師主機以 Google 或新北市教育帳號登入，「我的看板」按「授權我的 Google Drive」，或到啟動程式「資料與備份」按「授權 Google Drive」。在同一台 Mac 的瀏覽器選擇帳號，核對權限後自行同意。回到 MyPad 核對 Drive 帳號。登入看板不會自動授權 Drive。
 4. 若瀏覽器阻擋彈出分頁，可改用啟動程式。若學校限制授權，請洽管理員。教師仍可直接使用本機 ZIP。不必自行建立專案、輸入金鑰或提交帳密。

@@ -2,8 +2,36 @@
 
 依 [SDD MAC-13](SDD.md) 驗證。正式下載與線上更新維持 v1.0.57。
 
+[GitHub Actions 51779531267](https://github.com/coollinyoung/mac-mypad/actions/runs/51779531267) 四項工作一次通過。[建置原始碼](https://github.com/coollinyoung/mac-mypad/tree/7f0ba266917aa2561925a506d91c6ba59a4cf3c2) · [試裝 DMG 與校驗檔](https://github.com/coollinyoung/mac-mypad/actions/runs/51779531267/artifacts/17846422088)（需登入 GitHub，附件有保存期限）。此建置只有 ad hoc 簽章，未經 Apple 公證。請依 [安裝說明](../README.md) 核對來源及校驗值。
+
+| 檔案 | 位元組 | SHA-256 |
+|---|---:|---|
+| `MyPad-macOS-1.0.58-universal.dmg` | 270,487,571 | `e28d2bc565b8e23f55ef72b5804f7b416dd3d7d463c56b5c895851ea4d2ecc2a` |
+| `MyPad-macOS-1.0.58-universal.dmg.sha256` | 99 | `4e58f66caec2dcc61fe96bfd368e3921a18ed14599b04008102802d565bffe52` |
+| Actions 原始 ZIP | 270,488,018 | `daab3890721d63785326d1e569d03d9727d1757855b3824fb2e9997d4145aad9` |
+
+已下載 Actions 附件，與 GitHub 的 ZIP 摘要、同包校驗檔及兩種架構的 DMG 實測值逐一核對相符。請在解壓縮後的資料夾執行 `shasum -a 256 -c MyPad-macOS-1.0.58-universal.dmg.sha256`，確認顯示 `OK`。
+
+- Windows 參考測試 12 項、Mac 測試 45 項（含 MAC-13 五項）、相容性測試 35 項、iPhone WebKit 模擬 25 次全部通過。Windows 僅使用隔離的參考程式。
+- Apple Silicon 與 Intel 均掛載同一份 DMG，核對通用架構、簽章結構、版本與 Drive 資源。兩端的應用程式回報 `driveAvailable: true`，重啟與 ZIP 還原通過。預設瀏覽器、Safari、Chrome 均成功讀取本機測試頁。兩端下載及驗證現行 v1.0.57 正式更新，v1.0.58 尚未上架。
+- 本機以實際組裝的桌面設定確認兩個入口均產生 Google 授權請求，測試在回環位址模擬拒絕，未向 Google 發送授權資料。
 - 本機隔離測試已確認打包路徑與設定校驗、錯誤設定下的本機 ZIP、Google 及新北教師的兩個入口、禁止學生與遠端裝置發起授權、WebKit 首頁按鈕及重啟後讀取授權。Google 交換與鑰匙圈使用測試替身，沒有使用真人資料。
 - 實機待測。成人教師在 Mac 上透過 Safari 或 Chrome 進行 Google 同意，確認啟動器與首頁顯示同一 Drive 帳號、重開後仍有效，並用測試教材核對備份和匯入。既有 MAC-08、受管 iPad 及未公證安裝限制維持不變。
+
+<details><summary>v1.0.58 雙向還原的 8 份合成 ZIP（匯出與還原 SHA-256 一致）</summary>
+
+| 來源、教師、類型 | SHA-256 |
+|---|---|
+| mac · google · Pad | `9ea2f92b6b7d6995a5df1ba4507dd61ca7503fc2d66682cb895dd780a2bd680d` |
+| mac · google · Server | `e90b1e0680b14c1a77f8d3969f7a945a35448c32465e5db33ca4550d9884bcfc` |
+| mac · ntpc · Pad | `0959bd1b62cc0339f45b8795cd214704c419d0b36abfbd940c5a63917c153ff9` |
+| mac · ntpc · Server | `95b6bb07ec2ccbcd2a41e117fc631f481d39eff772d89dd70657e16eb38d027f` |
+| windows · google · Pad | `b0e6ab6f0d8c6bace229f714d47a8b70af8895285107bd425555ffbd56fcdd00` |
+| windows · google · Server | `0b7bc2af8150184d98000eb7a27e35dcc118316b8746e651c5a06f4316deeaf2` |
+| windows · ntpc · Pad | `2501269b534089485a495a8a7145ce58e31702e7bbf911f10fd08d9732bf2e21` |
+| windows · ntpc · Server | `2b36048f11a1c367e0fae2453650d93ed9eedd9e152d34ffdf3ce3399694d6ae` |
+
+</details>
 
 # MyPad macOS 免啟用碼版 v1.0.57
 
