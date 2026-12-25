@@ -16,3 +16,4 @@
 !/package.json
 !/package-lock.json
 !/tools/dual-ip.patch
+!/tools/startup.patch

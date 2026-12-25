@@ -53,6 +53,8 @@ export async function launchBoard(host, { action, open, run = runFile, trust = m
 
   // The home route uses the query string. The invite route keeps vault inside its fragment.
   const target = vault ? url + "&vault=" + action : url;
+  const cancelHint = info.publicTLS && host.beforeOpen ? await host.beforeOpen() : undefined;
+  ensureCurrent();
   if (!browser) {
     try {
       await open(target);
@@ -65,6 +67,7 @@ export async function launchBoard(host, { action, open, run = runFile, trust = m
     const args = browser ? ["-b", browser, target] : [target];
     await run("/usr/bin/open", args, {shell:false, timeout:45000});
   } catch {
+    cancelHint?.();
     // execFile errors include the arguments, which may contain a private invitation.
     if (browser) throw Error("無法開啟 " + (action === "safari" ? "Safari" : "Google Chrome") +
       "。請確認已安裝且允許使用，先開啟瀏覽器完成首次設定後再試，或改用其他瀏覽器。");

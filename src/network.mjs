@@ -19,7 +19,9 @@ export function devices(list) {
 
 export async function interfacesOnMac(run = exec, snapshot = networkInterfaces) {
   const { stdout } = await run("/usr/sbin/networksetup", ["-listallhardwareports"], options);
-  const names = devices(stdout);
+  // 沒有 IPv4 的硬體埠不需再逐一啟動 ifconfig。最後仍以最新網路狀態核對。
+  const available = snapshot();
+  const names = devices(stdout).filter(n => available[n]?.some(i => i.family === "IPv4" && !i.internal && i.cidr));
   const active = new Set();
   await Promise.all(names.map(async name => {
     try {

@@ -281,6 +281,10 @@ if(!process.argv.includes("--reuse") || !existsSync(app+"/node_modules/express")
   execFileSync(process.execPath,[process.env.npm_execpath,"ci","--ignore-scripts","--omit=optional","--no-audit","--no-fund"],{cwd:app,stdio:"inherit"});
 // 固定參考版本，對組裝後的來源套用雙網卡變更。來源不符即中止建置。
 execFileSync("git",["apply","--directory=.work/mac","--ignore-space-change","tools/dual-ip.patch"],{stdio:"inherit"});
+// 只套用到固定版本的組裝目錄。基準改動時須重新檢查啟動流程。
+execFileSync("git",["apply","--directory=.work/mac","--ignore-space-change","tools/startup.patch"],{stdio:"inherit"});
+const servicePath=app+"/desktop/service.mjs";
+writeFileSync(servicePath, read(servicePath).replace("    const app = await startServer({", '    progress("service");\n    const app = await startServer({'));
 const htmlPath=app+"/desktop/index.html";
 writeFileSync(htmlPath,read(htmlPath).replaceAll("所選內網 IP","所選 IPv4").replaceAll("解析內網 IP","解析所選 IPv4"));
 for(const file of ["main.mjs","ui.js","drive-ui.js"]) execFileSync(process.execPath,["--check",app+"/desktop/"+file]);
