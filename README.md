@@ -1,11 +1,65 @@
 # MyPad macOS 免啟用碼版 v1.0.57
 
-> [!WARNING]
-> **安裝限制｜未經 Apple 公證。** 本版只有 ad hoc 測試簽章，未使用 Developer ID。macOS 門禁（Gatekeeper）或學校 MDM 可能阻擋首次開啟。若遭阻擋，請停止安裝並保留提示，勿停用系統防護。校內實機驗收仍待完成。[Apple 安裝安全說明](https://support.apple.com/zh-tw/102445)
+**未經 Apple 公證。** MyPad v1.0.57 只有 ad hoc 簽章，未使用 Developer ID。第一次打開時，macOS 門禁（Gatekeeper）可能提示「Apple 無法驗證 MyPad」。請先核對來源與檔案，再決定是否開啟。
 
-[正式版下載頁](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.57) · [通用安裝檔 DMG](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.57/MyPad-macOS-1.0.57-universal.dmg) · [SHA-256 校驗檔](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.57/MyPad-macOS-1.0.57-universal.dmg.sha256)
+**遇到下列情況請停止。** 來源不明、校驗失敗、系統指出檔案已損壞、已偵測到惡意軟體或會損害電腦時，請勿強制打開。學校管理的 Mac 須先取得授權。若 MDM 或校方政策阻擋，請洽資訊人員。
 
-[完整離線部署包](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.57/MyPad-macOS-Offline-v1.0.57.zip) · [離線包校驗檔](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.57/MyPad-macOS-Offline-v1.0.57.zip.sha256)
+[通用 DMG](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.57/MyPad-macOS-1.0.57-universal.dmg) · [DMG 校驗檔](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.57/MyPad-macOS-1.0.57-universal.dmg.sha256)　適用 Apple Silicon 和 Intel Mac。
+
+[完整離線部署包（文件修訂 2）](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.57/MyPad-macOS-Offline-v1.0.57-docs-r2.zip) · [ZIP 校驗檔](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.57/MyPad-macOS-Offline-v1.0.57-docs-r2.zip.sha256)　含同一份 DMG、新版操作說明及逐檔校驗清單。
+
+請選檔名含 `docs-r2` 的 ZIP 與校驗檔。修訂版 ZIP 共 270,502,247 位元組，SHA-256 為 `961c313e664bc06c66f225507d9ce5bcf771fb98ec77978214b32906d4b8330b`。舊版離線包保留，通用 DMG 沿用原檔。
+
+**已裝舊版的教師**請先在「資料與備份」匯出完整 ZIP。下課後停板並退出舊版，再用原 Mac 帳戶替換 App。保留資料目錄及鑰匙圈，沿用原網址和教材。
+
+## 先核對 SHA-256
+
+請從 [MyPad v1.0.57 正式下載頁](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.57) 取得同一組檔案。保留原檔名，將檔案和同名的 `.sha256` 放在同一資料夾。若有「(1)」等重複檔名，請改在空資料夾重新下載，避免核對到舊檔。
+
+在「終端機」輸入 `cd` 加一個空格，把該資料夾從 Finder 拖進視窗，按 Return。依下載方式選一條路徑。
+
+### 直接下載 DMG
+
+```sh
+shasum -a 256 -c MyPad-macOS-1.0.57-universal.dmg.sha256
+shasum -a 256 MyPad-macOS-1.0.57-universal.dmg
+```
+
+第一行應顯示 `MyPad-macOS-1.0.57-universal.dmg: OK`。第二行開頭的 64 碼必須與下方完全相同。DMG 大小為 270,445,510 位元組。
+
+```text
+552009d48707cc6ff9e48875da208b756bd529d32d1cae5cef98cdd7f5ae39d1
+```
+
+### 使用完整離線部署包
+
+解壓縮前，先在 ZIP 與校驗檔所在資料夾執行下列指令。若瀏覽器已自動解壓縮，請先取得原始 ZIP。
+
+```sh
+shasum -a 256 -c MyPad-macOS-Offline-v1.0.57-docs-r2.zip.sha256
+```
+
+看到 ZIP 檔名及 `OK` 後才解壓縮。用相同的 `cd` 方法切換到含 `SHA256SUMS.txt` 的資料夾，再逐檔核對。
+
+```sh
+shasum -a 256 -c SHA256SUMS.txt
+```
+
+每一項都須顯示 `OK`。再執行上方兩行 DMG 指令。先讀解壓縮資料夾中的 `MyPad-Mac.html`。原 DMG 內的說明保留發行時的版本。
+
+**出現 FAILED、找不到檔案或任何一碼不同時，請停止安裝。** 核對所在資料夾、檔名和版本，再從正式頁重新下載。SHA-256 只能確認檔案是否相符，無法保證軟體安全或取代 Apple 公證。
+
+## 首次安裝與「強制打開」
+
+1. **安裝到 Mac。** 校驗通過後打開 DMG，把 MyPad 拖到「應用程式」。退出磁碟映像，從 Finder 的「應用程式」連按兩下 MyPad。若已開啟，直接核對版本即可。
+2. **先看警告。** 若僅提示 Apple 無法驗證 MyPad 或開發者，先按「完成」。只有在確定來源可信、檔案未遭更動、具備授權且願意承擔風險時，才繼續。
+3. **只為 MyPad 設定例外。** 開啟「蘋果選單」→「系統設定」→「隱私權與安全性」，向下捲到「安全性」。找到已阻擋的 MyPad，按旁邊的「強制打開」或「打開」。
+4. **確認是 MyPad。** 在「要打開 MyPad 嗎？」視窗再次核對名稱，選「強制打開」或「打開」。若你已在這個確認視窗且完成前述核對，可直接從這一步繼續。只在 macOS 系統提示中以 Touch ID 或 Mac 登入密碼驗證。若有疑慮，按「完成」停止。
+5. **確認結果。** 從「應用程式」再次開啟，核對 MyPad 側欄的 v1.0.57。系統通常會記住這份 App 的例外。
+
+**找不到按鈕？** 按鈕通常只在嘗試開啟後約一小時內出現。可從「應用程式」再試一次，重新查看設定。仍找不到或按鈕呈灰色，請停止並洽管理員。請勿停用 Gatekeeper、移除隔離標記或繞過 MDM。瀏覽器若顯示 HTTPS 憑證警告，請停止登入。
+
+[Apple 安全提示說明](https://support.apple.com/zh-tw/102445) · [Apple 單一 App 例外操作](https://support.apple.com/zh-tw/guide/mac-help/mh40617/mac)
 
 [需求與驗收條件](docs/SDD.md) · [測試紀錄與待驗清單](docs/ACCEPTANCE.md) · [GitHub Actions](https://github.com/coollinyoung/mac-mypad/actions/workflows/mac.yml)
 
@@ -37,20 +91,13 @@
 - 啟動需要網際網路。校園 DNS 須能將 `mypad.dns.army` 下的專屬名稱解析到所選 IPv4，學生須能連到該 IP 的 TCP 8943。同網段與可互通的跨網段使用同一入口。
 - 簽發失敗時只可沿用尚有效、通過核對的原公開憑證。無有效憑證時停止啟動。憑證過期時停止看板。
 
-## 下載與安裝
+## 從舊版升級
 
-1. Apple Silicon 與 Intel Mac 共用同一份通用安裝檔。最低建置設定為 macOS 13，兩種架構均在 macOS 15 執行器驗收。下載上方 DMG 和校驗檔，放在同一個資料夾。
-2. 在該資料夾開啟「終端機」執行以下指令。應顯示 `OK`。若檔名或雜湊不符，請停止安裝。
+最低建置設定為 macOS 13，兩種架構均在 macOS 15 執行器驗收。校內實機仍待補測。
 
-```sh
-shasum -a 256 -c MyPad-macOS-1.0.57-universal.dmg.sha256
-```
-
-DMG 共 270,445,510 位元組，SHA-256 為 `552009d48707cc6ff9e48875da208b756bd529d32d1cae5cef98cdd7f5ae39d1`。
-
-3. **已安裝 v1.0.51 至 v1.0.56** 的教師可以依下方「軟體更新」步驟下載並安裝。
-4. **從 Mac v1.0.50 或更早版本首次更新**時，先在「資料與備份」匯出完整 ZIP，停止看板並退出舊版。保留原應用程式副本。開啟新 DMG，將 MyPad 拖到「應用程式」，使用原 Mac 使用者帳戶開啟。請保留原資料目錄及鑰匙圈，無須重設教室或匯入備份。舊版沒有檢查更新按鈕，這次請手動安裝。
-5. 確認側欄顯示 v1.0.57，再檢查看板、附件及原教室專屬網址。重啟後學生仍須使用當次邀請，教師從啟動程式以原帳號開啟看板。舊版保留在 [v1.0.56 下載頁](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.56)、[v1.0.53 下載頁](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.53)、[v1.0.51 下載頁](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.51)、[v1.0.50 下載頁](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.50) 與 [v1.0.49 下載頁](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.49)。
+1. **已安裝 v1.0.51 至 v1.0.56** 的教師可以依下方「軟體更新」步驟下載並安裝。
+2. **從 Mac v1.0.50 或更早版本首次更新**時，先在「資料與備份」匯出完整 ZIP，停止看板並退出舊版。保留原應用程式副本。開啟新 DMG，將 MyPad 拖到「應用程式」，使用原 Mac 使用者帳戶開啟。請保留原資料目錄及鑰匙圈，無須重設教室或匯入備份。舊版沒有檢查更新按鈕，這次請手動安裝。
+3. 確認側欄顯示 v1.0.57，再檢查看板、附件及原教室專屬網址。重啟後學生仍須使用當次邀請，教師從啟動程式以原帳號開啟看板。舊版保留在 [v1.0.56 下載頁](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.56)、[v1.0.53 下載頁](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.53)、[v1.0.51 下載頁](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.51)、[v1.0.50 下載頁](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.50) 與 [v1.0.49 下載頁](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.49)。
 
 ## 軟體更新
 
@@ -60,7 +107,7 @@ DMG 共 270,445,510 位元組，SHA-256 為 `552009d48707cc6ff9e48875da208b756bd
 2. 若有新版，按「下載更新」。可查看進度或取消下載。檢查和下載都不會中斷授課。若已是最新版，畫面只顯示檢查與資料夾按鈕。
 3. 下載完成後會核對 SHA-256。要在 Finder 找到檔案，按「開啟下載資料夾」。遇到網路問題可重新檢查，若校驗失敗請勿開啟檔案。
 4. 下課後先在「資料與備份」匯出完整備份 ZIP，再回「軟體更新」按「安裝更新」。按取消可繼續授課。確認後會再次核對檔案和映像，安全停止看板、開啟 DMG 並退出 MyPad。若正在處理備份或還原，請等完成再試。
-5. **在 Finder 將 MyPad 拖入「應用程式」完成替換**，依校方規定操作。再次開啟 MyPad，核對版本、原網址及教材。若 Gatekeeper 或 MDM 阻擋，請停止安裝，不停用保護。
+5. **在 Finder 將 MyPad 拖入「應用程式」完成替換**，依校方規定操作。再次開啟 MyPad，核對版本、原網址及教材。若再次遇到驗證提示，請按上方首次安裝指引核對。若 MDM 阻擋，請停止安裝。
 
 更新只在 Mac 啟動器操作。系統只在教師主動使用時取得正式版本及安裝檔，不會上傳教室、教材或登入資料。檔案雜湊供核對下載內容，本版仍未取得 Apple 公證。
 

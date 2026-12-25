@@ -1,6 +1,12 @@
 # MyPad macOS 免啟用碼版 v1.0.57
 
-**安裝限制｜未經 Apple 公證。** 只有 ad hoc 簽章，未使用 Developer ID。Gatekeeper 或學校 MDM 可能阻擋安裝或首次啟動。若遭阻擋請停止安裝，保留提示，請勿停用防護。
+**未經 Apple 公證。** MyPad v1.0.57 只有 ad hoc 簽章，未使用 Developer ID。第一次打開時，macOS 門禁（Gatekeeper）可能提示「Apple 無法驗證 MyPad」。請先核對來源與檔案，再決定是否開啟。
+
+**遇到下列情況請停止。** 來源不明、校驗失敗、系統指出檔案已損壞、已偵測到惡意軟體或會損害電腦時，請勿強制打開。學校管理的 Mac 須先取得授權。若 MDM 或校方政策阻擋，請洽資訊人員。
+
+[首次安裝、SHA-256 校驗與「強制打開」](../README.md) · [文件修訂 2 完整離線部署包](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.57/MyPad-macOS-Offline-v1.0.57-docs-r2.zip) · [新版 ZIP 校驗檔](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.57/MyPad-macOS-Offline-v1.0.57-docs-r2.zip.sha256)
+
+原始通用 DMG 與軟體更新來源維持不變。下方初次發布的下載結果只計原始附件。
 
 ## 選好網卡即可啟動
 
@@ -20,7 +26,7 @@
 
 Apple Silicon 與 Intel 共用 [通用 DMG](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.57/MyPad-macOS-1.0.57-universal.dmg) · [安裝檔校驗檔](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.57/MyPad-macOS-1.0.57-universal.dmg.sha256)
 
-[完整離線部署包](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.57/MyPad-macOS-Offline-v1.0.57.zip) · [離線包校驗檔](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.57/MyPad-macOS-Offline-v1.0.57.zip.sha256)
+[原版離線包（歷史）](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.57/MyPad-macOS-Offline-v1.0.57.zip) · [原版離線包校驗檔](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.57/MyPad-macOS-Offline-v1.0.57.zip.sha256)
 
 DMG 共 270,445,510 位元組，SHA-256 為 `552009d48707cc6ff9e48875da208b756bd529d32d1cae5cef98cdd7f5ae39d1`。
 
@@ -49,11 +55,25 @@ DMG 共 270,445,510 位元組，SHA-256 為 `552009d48707cc6ff9e48875da208b756bd
 
 [操作說明](../README.md) · [SDD](SDD.md) · [前版驗收](https://github.com/coollinyoung/mac-mypad/blob/b9939770768aace9ad3064336bdab8645b448c50/docs/ACCEPTANCE.md)
 
-## 發布後公開下載及更新驗收
+## 初次發布後公開下載及更新驗收（原版離線包）
 
 2026-12-25 核對 [v1.0.57 正式頁](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.57)、[最新發行](https://github.com/coollinyoung/mac-mypad/releases/latest) 與未公證限制。公開下載版本固定網址及 latest 的通用 DMG 與校驗檔，另下載固定網址的完整離線部署包與校驗檔。六次下載的大小和 SHA-256 均與本機相同。部署包內含發布前驗收快照，包內六個檔案的 SHA-256 均通過。
 
-- [完整離線部署包](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.57/MyPad-macOS-Offline-v1.0.57.zip) SHA-256 為 `b5c4e0e50896df718b7742910ace872a96ebdf98d83a2f4572f83ae1a9748e3b`。
+- [原版離線包（歷史）](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.57/MyPad-macOS-Offline-v1.0.57.zip) SHA-256 為 `b5c4e0e50896df718b7742910ace872a96ebdf98d83a2f4572f83ae1a9748e3b`。
 - [部署包校驗檔](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.57/MyPad-macOS-Offline-v1.0.57.zip.sha256) 本身 SHA-256 為 `08fc8efcd2bb4309f73a9b233490655356bf44aac863e04e2f9620894500dc2a`。
 
 使用 v1.0.56 更新模組在 Windows 隔離目錄實測偵測、下載、SHA-256 和快取。v1.0.57 不再提示更新。此次用測試替身接收隔離標記，未執行 Finder 替換。Actions 在兩種 Mac 架構驗證的線上更新下載為前版 v1.0.56。校內受管 iPad、成人教師真人登入、實體 Mac 換卡及安裝更新仍須補測。
+
+## MAC-08 首次安裝指引驗收（v1.0.57 文件修訂 2）
+
+本次更新文件與完整離線部署包，保留原標籤、四個原始附件及下載網址。新增以下兩個附件後共六個，軟體版本仍為 v1.0.57。原 DMG 及其內附說明未變動。首次安裝請先閱讀新版 ZIP 解壓縮資料夾中的 `MyPad-Mac.html` 或 [專案操作說明](../README.md)。
+
+| 本次新增的公開下載 | 位元組 | SHA-256 |
+|---|---:|---|
+| [完整離線部署包](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.57/MyPad-macOS-Offline-v1.0.57-docs-r2.zip) | 270,502,247 | `961c313e664bc06c66f225507d9ce5bcf771fb98ec77978214b32906d4b8330b` |
+| [ZIP 校驗檔本身](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.57/MyPad-macOS-Offline-v1.0.57-docs-r2.zip.sha256) | 106 | `efd7127eba638c0be19ca0ab3f4c74e49e90418683351c2655fc328496032a31` |
+
+- 以未登入連線回讀固定下載頁、Latest、修訂版 ZIP 與其校驗檔，以及 Latest 的 DMG 與其校驗檔。公開下載的大小與 SHA-256 均相符。重新解壓並逐項比對清單內六個檔案，DMG 與原版相同。壓縮檔內的驗收紀錄保留封裝當時的內容。
+- 在 Windows 隔離目錄以 Perl `shasum` 執行文件的校驗指令，原檔通過，缺檔、錯誤檔案和同名錯檔旁另有正確副本時均未通過。WebKit、Chrome 離線檢查 375、820、1366 像素寬度，校驗、開啟、教學、搬移四個錨點均可用。
+- 更新模組測試 8 項通過。新增附件後，用前一版版號檢查仍能找到 v1.0.57 並認出已驗證的本機 DMG，同版不重複提示。未執行安裝。
+- 本次未重建 App 或 DMG。上方 Actions 紀錄屬於原始建置。實體 Mac 的首次啟動、安全性視窗、本人授權、受管裝置限制與 Finder 替換仍待補驗。請勿將文件檢查列為實機驗收。
