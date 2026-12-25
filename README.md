@@ -1,20 +1,24 @@
-# MyPad macOS 免啟用碼版 v1.0.53
+# MyPad macOS 免啟用碼版 v1.0.54
 
 > [!WARNING]
 > **安裝限制｜未經 Apple 公證。** 本版只有 ad hoc 測試簽章，未使用 Developer ID。macOS 門禁（Gatekeeper）或學校 MDM 可能阻擋首次開啟。若遭阻擋，請停止安裝並保留提示，勿停用系統防護。校內實機驗收仍待完成。[Apple 安裝安全說明](https://support.apple.com/zh-tw/102445)
 
-[正式版下載頁](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.53) · [通用安裝檔 DMG](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.53/MyPad-macOS-1.0.53-universal.dmg) · [SHA-256 校驗檔](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.53/MyPad-macOS-1.0.53-universal.dmg.sha256)
+[正式版下載頁](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.54) · [通用安裝檔 DMG](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.54/MyPad-macOS-1.0.54-universal.dmg) · [SHA-256 校驗檔](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.54/MyPad-macOS-1.0.54-universal.dmg.sha256)
 
 [需求與驗收條件](docs/SDD.md) · [測試紀錄與待驗清單](docs/ACCEPTANCE.md) · [GitHub Actions](https://github.com/coollinyoung/mac-mypad/actions/workflows/mac.yml)
 
 這是獨立的 macOS 教師主機。教師在 Mac 開啟教室，師生從瀏覽器登入，教材保存在教師的 Mac。使用 [Windows 免啟用碼版 v1.0.49](https://github.com/coollinyoung/cloudlogin-mypad/tree/5d3704f7c862cd5fb40ef415528fca5d57dac45b) 的看板與備份格式。其他版本與共用登入服務維持原狀。
 
-## v1.0.53 的連線方式
+## v1.0.54 的連線方式
+
+真實 IP（公網 IPv4）與虛擬 IP（私有 IPv4）均可使用。請選擇學生可連到的實體 Wi-Fi 或有線網卡。兩者沿用專屬網址及 Let’s Encrypt 公開憑證，無須重建教室。教材與帳號設定保留在教師 Mac。
+
+公網可能從校外連到。請先核對學校規定與防火牆範圍，僅向班級提供當次邀請。每次以公網啟動時須確認同意，主機從所選 IPv4 直連共用登入服務。若網路轉換位址或代理使來源不符，請改選學生能連到的私有 IP。切換後請等候 DNS 生效，再掃當次新碼。
 
 **Mac 版固定使用專屬網址與 Let’s Encrypt 公開憑證。** 已移除兩種原 IP 連線模式與手動安裝根憑證的入口。Mac 和 iPad 無須安裝教室根憑證。這項變更只涉及教室 HTTPS，應用程式仍未經 Apple 公證。
 
 - 原有專屬網址、主機識別、教室與教材保留。請停用舊 IP 書籤，重啟看板後改掃新碼。
-- 啟動需要網際網路。校園 DNS 須能將 `mypad.dns.army` 下的專屬名稱解析到所選內網 IP，學生須能連到該 IP 的 TCP 8943。同網段與可互通的跨網段使用同一入口。
+- 啟動需要網際網路。校園 DNS 須能將 `mypad.dns.army` 下的專屬名稱解析到所選 IPv4，學生須能連到該 IP 的 TCP 8943。同網段與可互通的跨網段使用同一入口。
 - 簽發失敗時只可沿用尚有效、通過核對的原公開憑證。無有效憑證時停止啟動。憑證過期時停止看板。
 
 ## 下載與安裝
@@ -23,14 +27,14 @@
 2. 在該資料夾開啟「終端機」執行以下指令。應顯示 `OK`。若檔名或雜湊不符，請停止安裝。
 
 ```sh
-shasum -a 256 -c MyPad-macOS-1.0.53-universal.dmg.sha256
+shasum -a 256 -c MyPad-macOS-1.0.54-universal.dmg.sha256
 ```
 
-DMG 共 270,464,044 位元組，SHA-256 為 `7984563db5a05759b1a772a6f2b112402d722406f8958c2735b9cb0184d65bb7`。
+DMG 共 270,460,031 位元組，SHA-256 為 `a5e5d223328a99107727b4d8835a6af277992efdbcc8b1929a8dca415114190d`。
 
-3. **已安裝 v1.0.51 或 v1.0.52** 的教師可以依下方「軟體更新」步驟下載並安裝。
+3. **已安裝 v1.0.51 至 v1.0.53** 的教師可以依下方「軟體更新」步驟下載並安裝。
 4. **從 Mac v1.0.50 或更早版本首次更新**時，先在「資料與備份」匯出完整 ZIP，停止看板並退出舊版。保留原應用程式副本。開啟新 DMG，將 MyPad 拖到「應用程式」，使用原 Mac 使用者帳戶開啟。請保留原資料目錄及鑰匙圈，無須重設教室或匯入備份。舊版沒有檢查更新按鈕，這次請手動安裝。
-5. 確認側欄顯示 v1.0.53，再檢查看板、附件及原教室專屬網址。即使網址相同，重啟後仍須使用當次邀請。舊版保留在 [v1.0.52 下載頁](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.52)、[v1.0.51 下載頁](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.51)、[v1.0.50 下載頁](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.50) 與 [v1.0.49 下載頁](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.49)。
+5. 確認側欄顯示 v1.0.54，再檢查看板、附件及原教室專屬網址。即使網址相同，重啟後仍須使用當次邀請。舊版保留在 [v1.0.53 下載頁](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.53)、[v1.0.51 下載頁](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.51)、[v1.0.50 下載頁](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.50) 與 [v1.0.49 下載頁](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.49)。
 
 ## 軟體更新
 
@@ -46,8 +50,8 @@ DMG 共 270,464,044 位元組，SHA-256 為 `7984563db5a05759b1a772a6f2b112402d7
 
 ## 教師啟動與 iPad 連線
 
-1. 在「教學空間」選擇學生裝置可連到的實體 Wi-Fi 或有線內網網卡。初次驗收請使用隔離教室。若只讓一台 iPad 加入，可在「進階設定」輸入該裝置的校內 IPv4。
-2. 首次請閱讀 Let’s Encrypt 訂戶協議，確認同意自動申請、續期，以及將隨機名稱和所選內網 IP 寫入公開 DNS。教材留在 Mac，請勿分享當次邀請網址。
+1. 在「教學空間」選擇學生裝置可連到的實體 Wi-Fi 或有線網卡。初次驗收請使用隔離教室。若只讓一台 iPad 加入，可在「進階設定」輸入該裝置的校內 IPv4。
+2. 首次請閱讀 Let’s Encrypt 訂戶協議，確認同意自動申請、續期，以及將隨機名稱和所選 IPv4 寫入公開 DNS。教材留在 Mac，請勿分享當次邀請網址。
 3. 按「啟動並開啟我的看板」。主機會核對網路、專屬名稱、憑證及教室連線，首次簽發需要一些時間。只想啟動主機可按「啟動並產生 QR Code」，稍後按「開啟我的看板」。
 4. 教師先在這台 Mac 用 Google 或新北市教育帳號登入。全新教室的第一位成功登入者會成為授課教師。請先核對「我的看板」和身分，再投影 QR Code。學生用 iPad 相機掃當次 QR，在 Safari 一般分頁登入。
 5. 在「HTTPS 連線」查看專屬名稱、指紋及效期。啟動時會核對已保存的憑證，運作期間通常每 12 小時檢查一次，接近到期時自動續期。續期失敗會提示並重試，關閉程式期間不會在背景續期。
@@ -56,7 +60,7 @@ DMG 共 270,464,044 位元組，SHA-256 為 `7984563db5a05759b1a772a6f2b112402d7
 ### 無法開啟或連線時
 
 - 若瀏覽器沒有開啟，展開「選擇瀏覽器」，指定 Safari 或 Google Chrome。首次使用該瀏覽器前請先自行完成初始設定。
-- 若無法啟動，請確認已連上網際網路、系統時間正確、網卡可用、校園 DNS 可解析到教師內網 IP。若學生無法連線，請依校方規定核對區域網路及 TCP 8943 的連線權限。
+- 若無法啟動，請確認已連上網際網路、系統時間正確、網卡可用、校園 DNS 可解析到所選 IPv4。若學生無法連線，請依校方規定核對區域網路及 TCP 8943 的連線權限。
 - 若看見憑證警告，請停止登入，核對日期及專屬名稱，確認已使用新碼。請勿忽略安全警告、安裝舊根憑證或重設教室。
 
 ## Windows 與 Mac 雙向移轉
