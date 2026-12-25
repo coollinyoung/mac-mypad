@@ -17,3 +17,4 @@
 !/package-lock.json
 !/tools/dual-ip.patch
 !/tools/startup.patch
+!/tools/teacher-network.patch

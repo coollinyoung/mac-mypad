@@ -283,6 +283,8 @@ if(!process.argv.includes("--reuse") || !existsSync(app+"/node_modules/express")
 execFileSync("git",["apply","--directory=.work/mac","--ignore-space-change","tools/dual-ip.patch"],{stdio:"inherit"});
 // 只套用到固定版本的組裝目錄。基準改動時須重新檢查啟動流程。
 execFileSync("git",["apply","--directory=.work/mac","--ignore-space-change","tools/startup.patch"],{stdio:"inherit"});
+// 僅更新組裝後的教師登入與教室入口，沿用固定上游來源及既有網卡驗證。
+execFileSync("git",["apply","--directory=.work/mac","--ignore-space-change","tools/teacher-network.patch"],{stdio:"inherit"});
 const servicePath=app+"/desktop/service.mjs";
 writeFileSync(servicePath, read(servicePath).replace("    const app = await startServer({", '    progress("service");\n    const app = await startServer({'));
 const htmlPath=app+"/desktop/index.html";
