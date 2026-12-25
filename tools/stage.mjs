@@ -289,5 +289,7 @@ const servicePath=app+"/desktop/service.mjs";
 writeFileSync(servicePath, read(servicePath).replace("    const app = await startServer({", '    progress("service");\n    const app = await startServer({'));
 const htmlPath=app+"/desktop/index.html";
 writeFileSync(htmlPath,read(htmlPath).replaceAll("所選內網 IP","所選 IPv4").replaceAll("解析內網 IP","解析所選 IPv4"));
+// 固定上游組裝完成後套用啟動狀態區、計時與移除個別同意 IPC。
+execFileSync("git",["apply","--directory=.work/mac","--ignore-space-change","tools/start-status.patch"],{stdio:"inherit"});
 for(const file of ["main.mjs","ui.js","drive-ui.js"]) execFileSync(process.execPath,["--check",app+"/desktop/"+file]);
 await import("../.work/mac/desktop/service.mjs");

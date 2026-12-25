@@ -31,7 +31,7 @@ test("staged Mac UI opens from both buttons, retries, and preserves backup links
   const host = {activeCertificate:()=>info, connectionURL:()=>url};
   let fail = false;
   await page.exposeFunction("pilotCall", async (cmd, value) => {
-    if (cmd === "scan") return {rows:[row], accessMode:"dynv6", lanAccepted:true, local:true, boardCount:1};
+    if (cmd === "scan") return {rows:[row], accessMode:"dynv6", local:true, boardCount:1};
     if (cmd === "start") return {...info, url, local:true, firstTeacher:true, classroom:true, boardCount:1,
       board:"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="};
     if (cmd === "openBoard") {
@@ -136,7 +136,7 @@ test("only the dedicated hostname is available, including after migration and fa
   const origin="https://"+name+":8943";
   let fail=true;
   await page.exposeFunction("pilotCall",async(cmd,...args)=>{
-    if(cmd==="scan")return {rows:[row],local,accessMode:"original",managed:true,lanAccepted:false};
+    if(cmd==="scan")return {rows:[row],local,accessMode:"original",managed:true};
     if(cmd==="start"){
       calls.push(args);
       if(fail)return {error:"專屬網址無法驗證"};
@@ -149,22 +149,23 @@ test("only the dedicated hostname is available, including after migration and fa
   await page.goto(pathToFileURL(".work/mac/desktop/index.html").href);
   await page.check("#ip input");
   assert.equal(await page.locator("#accessMode,#managed,#profile,#trust,#file,#refresh").count(),0);
-  assert.match(await page.innerText("#setup"),/Let.s Encrypt/);
-  assert.ok(await page.isDisabled("#launch") && await page.isDisabled("#start"));
-  await page.check("#lanConsent");
+  assert.doesNotMatch(await page.innerText("#setup"),/Let.s Encrypt|訂戶協議/);
+  assert.equal(await page.locator("#lanConsent,#lanTerms,#publicMode").count(),0);
+  assert.ok(await page.isEnabled("#launch") && await page.isEnabled("#start"));
+  await page.waitForSelector("#start:enabled");
   await page.click("#start");
   await page.waitForSelector("#error:visible");
   assert.match(await page.innerText("#error"),/專屬網址/);
   assert.equal(await page.inputValue("#connectionUrl"),"");
   assert.ok(await page.isHidden("#live"));
   fail=false;
-  await page.check("#lanConsent");
+  await page.waitForSelector("#start:enabled");
   await page.click("#start");
   await page.waitForSelector("#live:visible");
   assert.ok(await page.isHidden("#shareQr") && await page.isHidden("#shareLink"));
   assert.equal(await page.innerText("#origin"),origin);
   assert.equal(calls.length,2);
-  for(const args of calls)assert.deepEqual(args.slice(1),["",false,"dynv6",true]);
+  for(const args of calls)assert.deepEqual(args.slice(1),["",false,"dynv6"]);
   await page.click("#navHttps");
   assert.match(await page.innerText("#Https"),/Let.s Encrypt/);
   await page.evaluate(()=>window.notify({offline:true}));
@@ -191,7 +192,7 @@ test("Mac network switching retains the dedicated hostname, rotates the invitati
   const origin="https://"+name+":8943";
   let rows=[wifi,wire],url,clipboard,locked=false;
   await page.exposeFunction("pilotCall",async(cmd,selected,ipad,managed,mode)=>{
-    if(cmd==="scan") return {rows,registered:true,local:true,lanAccepted:true};
+    if(cmd==="scan") return {rows,registered:true,local:true};
     if(cmd==="start"){
       assert.equal(managed,false);
       assert.equal(mode,"dynv6");
@@ -242,4 +243,48 @@ test("Mac network switching retains the dedicated hostname, rotates the invitati
   await page.waitForSelector("#shareQr:visible");
   assert.ok(url!==invitation && url.startsWith(origin+"/class#"));
   assert.match(await page.innerText("#network"),/en1/);
+});
+
+test("換網卡後直接啟動，等待秒數跨步驟持續，取消停止且重試歸零",async t=>{
+  const browser=await webkit.launch();
+  t.after(()=>browser.close());
+  const page=await browser.newPage({viewport:{width:910,height:680}});
+  page.setDefaultTimeout(5000);
+  const errors=[];
+  page.on("pageerror",e=>errors.push(e.message));
+  await page.clock.install();
+  await page.addInitScript(()=>{
+    const row={ip:"192.168.1.4",name:"Wi-Fi",bits:24};
+    let finish;
+    window.pilot={
+      change:handler=>window.progress=handler,
+      call:async cmd=>{
+        if(cmd==="scan")return {rows:[row,{name:"Ethernet",ip:"8.8.4.4",publicAddress:true,bits:24}],local:true,registered:true};
+        if(cmd==="start")return new Promise(resolve=>{finish=resolve});
+        if(cmd==="cancelDNS")finish({error:"已取消等待。"});
+        return {};
+      }
+    };
+  });
+  await page.goto(pathToFileURL(".work/mac/desktop/index.html").href);
+  assert.equal(await page.locator("#lanConsent,#lanTerms,#enrollment,#publicMode,aside #state").count(),0);
+  assert.ok(await page.isVisible("#setup .config #startup"));
+  assert.ok(await page.isHidden("#waitTime"));
+  for(const index of [0,1]){
+    await page.locator("#ip input").nth(index).check();
+    await page.click(index ? "#launch" : "#start");
+    assert.equal(await page.innerText("#waitTime"),"已等待 0 秒");
+    await page.clock.fastForward(3100);
+    await page.evaluate(()=>window.progress({startup:"waiting",seconds:70}));
+    assert.match(await page.innerText("#startupText"),/DNS.*70 秒/);
+    assert.equal(await page.innerText("#waitTime"),"已等待 3 秒");
+    await page.clock.fastForward(2000);
+    assert.equal(await page.innerText("#waitTime"),"已等待 5 秒");
+    await page.click("#cancelDNS");
+    await page.waitForSelector("#start:enabled");
+    assert.match(await page.innerText("#startupText"),/已取消/);
+    await page.clock.fastForward(2100);
+    assert.equal(await page.innerText("#waitTime"),"已等待 5 秒");
+  }
+  assert.deepEqual(errors,[]);
 });

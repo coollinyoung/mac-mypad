@@ -1,0 +1,346 @@
+--- a/desktop/index.html
++++ b/desktop/index.html
+@@ -27,5 +27,4 @@
+       <div class="sideFoot">
+         <button id="navHelp" data-panel="Help" aria-controls="Help">安裝與使用說明</button>
+-        <div id="state" role="status">準備中</div>
+         <div class="version"><span id="version"></span> · macOS 通用版</div>
+         <footer class="maker-credit" aria-label="版權與製作者">
+@@ -70,14 +69,13 @@
+             </p>
+             <p>
+-              程式會排除斷線、虛擬及公網位址，不會變更網卡或防火牆。
++              請選擇已連線的實體 Wi-Fi 或有線網卡。
+             </p>
+           </div>
+
+           <div class="config">
+-            <div id="publicMode"><strong>專屬網址 · Let’s Encrypt 公開憑證</strong><p>Mac 與 iPad 無須安裝憑證。啟動需要網路，隨機名稱與所選 IPv4 會寫入公開 DNS，教材保存在這台 Mac。</p></div>
+-            <p id="scope" class="hint"></p>
+-            <div id="enrollment" hidden>
+-              <label class="choice"><input id="lanConsent" type="checkbox" />我同意 Let’s Encrypt 訂戶協議，並允許 MyPad 公開隨機名稱與所選 IPv4、自動申請及續期。</label>
+-              <button id="lanTerms" type="button" class="link">閱讀訂戶協議 v1.8 ↗</button>
++            <div id="startup" class="connection-status">
++              <span id="startupText" class="phase" role="status">準備中</span>
++              <span id="waitTime" role="timer" aria-live="off" hidden></span>
++              <button id="cancelDNS" class="secondary small" hidden>取消等待</button>
+             </div>
+             <details id="mode">
+@@ -101,8 +99,4 @@
+               啟動並產生 QR Code
+             </button>
+-          </div>
+-          <div id="startup" hidden>
+-            <span id="startupText" role="status"></span>
+-            <button id="cancelDNS" class="secondary small" hidden>取消等待</button>
+           </div>
+         </section>
+@@ -180,5 +174,5 @@
+             <div>
+               <h3>邀請全班</h3>
+-              <p>專屬網址通過驗證後即可掃碼。每次重啟請掃新碼。每人仍須登入。</p>
++              <p>看板啟動後即可掃碼。每次重啟請掃新碼。每人仍須登入。</p>
+             </div>
+           </section>
+--- a/desktop/main.mjs
++++ b/desktop/main.mjs
+@@ -172,5 +172,5 @@
+   );
+   // 這是桌面操作的集中入口。擴充指令時需檢查呼叫來源、允許的狀態，以及能否與啟停或更新同時執行。
+-  ipcMain.handle("pilot", async (e, cmd, ip, ipad, managed, accessMode, consent) => {
++  ipcMain.handle("pilot", async (e, cmd, ip, ipad, managed, accessMode) => {
+     if (
+       e.sender !== win.webContents ||
+@@ -201,9 +201,5 @@
+       if (cmd === "scan")
+         return describe(await host.scan());
+-      if (cmd === "lanTerms") {
+-        await shell.openExternal("https://letsencrypt.org/documents/LE-SA-v1.8-July-06-2026.pdf");
+-        return {};
+-      }
+-      if (cmd === "start") return await host.start(ip, ipad, managed === true, accessMode, consent);
++      if (cmd === "start") return await host.start(ip, ipad, managed === true, accessMode);
+       if (cmd === "openBoard") {
+         return await launchBoard(host, {
+@@ -281,5 +277,5 @@
+   const opened = smokeURL;
+   const publicOnly = await win.webContents.executeJavaScript(
+-    'document.getElementById("publicMode").textContent.includes("Encrypt") && !document.querySelector("#accessMode,#managed,#profile,#file,#trust")'
++    '!!document.querySelector("#setup #startup #waitTime") && !document.querySelector("#lanConsent,#accessMode,#managed,#profile,#file,#trust")'
+   );
+   if (!publicOnly) throw Error("專屬網址入口核對失敗。");
+--- a/desktop/preload.cjs
++++ b/desktop/preload.cjs
+@@ -2,6 +2,6 @@
+ const { contextBridge, ipcRenderer } = require("electron");
+ contextBridge.exposeInMainWorld("pilot", {
+-  call: (cmd, ip, ipad, managed, accessMode, consent) =>
+-    ipcRenderer.invoke("pilot", cmd, ip, ipad, managed, accessMode, consent),
++  call: (cmd, ip, ipad, managed, accessMode) =>
++    ipcRenderer.invoke("pilot", cmd, ip, ipad, managed, accessMode),
+   change: (fn) => ipcRenderer.on("change", (_event, data) => fn(data)),
+ });
+--- a/desktop/service.mjs
++++ b/desktop/service.mjs
+@@ -231,5 +231,4 @@
+       local: !h || isLocalHost(h.id),
+       managed: false,
+-      lanAccepted: !!h && secret.read("lan-consent.bin")?.host === h.id + ":1.8",
+       accessMode: "dynv6",
+       limitedIP: settings?.limitedIP || "",
+@@ -280,5 +279,5 @@
+     };
+   }
+-  async function start(selection, ipad, managed = false, accessMode = simulate ? "original" : undefined, consent = false) {
++  async function start(selection, ipad, managed = false, accessMode = simulate ? "original" : undefined) {
+     // 網卡清單可能已過期，啟動前重新取得介面並核對選項。確認位址後才建立該 IP 的 HTTPS 端點。
+     if (restoring) throw Error("還原中，請稍候。");
+@@ -298,5 +297,4 @@
+       const current = host();
+       requireDedicated(accessMode, managed, row, !current || isLocalHost(current.id));
+-      if ((!current || row.publicAddress) && consent !== true) throw Error("請先閱讀並同意訂戶協議。");
+     }
+     const h = host(true);
+@@ -309,11 +307,5 @@
+     const legacy = row.publicAddress ? remote => remote === ip || (!!ipad && remote === ipad)
+       : row.restricted ? null : restrict(row, ipad);
+-    if (!simulate) {
+-      const accepted = h.id + ":1.8";
+-      if (secret.read("lan-consent.bin")?.host !== accepted) {
+-        if (consent !== true) throw Error("請先閱讀並同意訂戶協議。");
+-        secret.write("lan-consent.bin", {host:accepted});
+-      }
+-    }
++    // 專屬網址由部署方統一管理，不替個別教師建立同意紀錄。
+     const ipBroker = new Broker({ ...h, origin:ipOrigin });
+     let lan = null;
+--- a/desktop/style.css
++++ b/desktop/style.css
+@@ -148,20 +148,4 @@
+   padding: 10px 0;
+ }
+-#state {
+-  margin-top: 5px;
+-}
+-#state:before {
+-  content: "";
+-  display: inline-block;
+-  width: 8px;
+-  height: 8px;
+-  border-radius: 50%;
+-  margin-right: 10px;
+-  background: #9caebe;
+-  vertical-align: 2px;
+-}
+-#state.on:before {
+-  background: #52d8b2;
+-}
+ .version {
+   margin-top: 6px;
+@@ -313,7 +297,4 @@
+ .config {
+   margin: 14px 0 0;
+-}
+-#scope {
+-  margin: 3px 0 6px;
+ }
+ summary {
+@@ -860,5 +841,4 @@
+ #accessMode { max-width:100%; padding:8px 12px; border:1px solid #adbed6; border-radius:8px; color:#14365b; background:#fff }
+ #origin, #name { overflow-wrap:anywhere }
+-#enrollment {padding:12px; margin:10px 0; background:#eef5fd; border-radius:10px}
+ /* 新版摘要直接顯示，歷史清單可用鍵盤捲動，離線也能查閱。 */
+ .release-notes ol{list-style:none;margin:0;padding:0;min-width:0}
+@@ -870,12 +850,45 @@
+ .release-notes details li{border-top:1px solid #dce5ee}
+ .release-notes :focus-visible{outline:3px solid #2461a7;outline-offset:2px}
+-
+-#startup {
+-  display: flex;
+-  align-items: center;
++.connection-status {
++  display: flex;
+   flex-wrap: wrap;
+-  gap: 10px;
+-  margin-top: 14px;
+-  color: #204777;
++  align-items: center;
++  gap: 10px 16px;
++  margin: 14px 0;
++  padding: 14px 16px;
++  border-radius: 12px;
++  background: #eef5fd;
++  color: #173b65;
++  line-height: 1.5;
++  font-size: 16px;
++}
++.connection-status .phase {
++  display: flex;
++  flex: 1 1 240px;
++  align-items: center;
++  gap: 11px;
++  min-width: 0;
++  overflow-wrap: anywhere;
++  font-weight: 600;
++}
++.connection-status .phase::before {
++  content: "";
++  width: 10px;
++  height: 10px;
++  flex: none;
++  border-radius: 50%;
++  background: #7890aa;
++}
++.connection-status[data-phase="working"] .phase::before {
++  background: #2163bd;
++  box-shadow: 0 0 0 4px #d6e6ff;
++}
++.connection-status[data-phase="ready"] .phase::before { background: #087865; }
++.connection-status[data-phase="error"] .phase::before { background: #b84a21; }
++#waitTime {
++  font-variant-numeric: tabular-nums;
+   font-size: 15px;
+-}
++  white-space: nowrap;
++  color: #295586;
++}
++.connection-status #cancelDNS { margin: 0; font-size: 14px; padding: 7px 12px; }
+--- a/desktop/ui.js
++++ b/desktop/ui.js
+@@ -95,6 +95,8 @@
+     radio.checked = selectedRow() === row;
+     radio.addEventListener("change", () => {
+-      if (selectedRow() !== row) $("lanConsent").checked = false;
+       choice = row;
++      $("waitTime").hidden = true;
++      $("startup").dataset.phase = "idle";
++      state("等待啟動");
+       hint.textContent = prompt;
+       input();
+@@ -136,21 +138,47 @@
+   $("error").textContent = message || "";
+ }
++// 以單調時鐘累計整次啟動。背景視窗的計時回呼可能延遲，不能靠次數計秒。
++let waitStart, waitTimer;
++function updateWaitTime() {
++  const seconds = Math.floor((window.performance.now() - waitStart) / 1000);
++  $("waitTime").textContent = "已等待 " + seconds + " 秒";
++}
++function beginWait() {
++  if (waitStart !== undefined) return;
++  waitStart = window.performance.now();
++  $("startup").dataset.phase = "working";
++  $("waitTime").hidden = false;
++  function tick() {
++    updateWaitTime();
++    waitTimer = setTimeout(tick, 1000);
++  }
++  tick();
++}
++function endWait(phase) {
++  if (waitStart !== undefined) {
++    clearTimeout(waitTimer);
++    updateWaitTime();
++    waitStart = undefined;
++  }
++  $("startup").dataset.phase = phase;
++  $("cancelDNS").hidden = true;
++}
+ function state(text) {
+-  $("state").textContent = text;
+-  $("state").classList.toggle("on", live);
++  $("startupText").textContent = text;
+ }
+ const startupText = {
+   adapter: "確認實體網卡…",
+   registration: "核對教師主機登記…",
+-  plan: "取得教室專屬網址…",
+-  dns: "核對專屬網址與網卡…",
+-  address: "更新專屬網址的 IP…",
++  plan: "取得教室連線設定…",
++  dns: "核對網路位址…",
++  address: "更新網路位址…",
+   waiting: "等待 DNS 更新…",
+-  certificate: "核對已儲存的公開憑證…",
+-  issue: "申請或續期 Let’s Encrypt 公開憑證，請稍候…",
++  certificate: "檢查安全連線…",
++  issue: "準備安全連線…",
+   service: "啟動看板並測試 HTTPS 連線…",
+ };
+ $("cancelDNS").onclick = async () => {
+   $("cancelDNS").disabled = true;
++  state("正在取消等待…");
+   await window.pilot.call("cancelDNS");
+ };
+@@ -176,5 +204,4 @@
+     : "選擇連線網路，啟動後用 Google 或新北市教育帳號登入。";
+   if (!initialized) {
+-    $("lanConsent").checked = false;
+     $("ipad").value = data.limitedIP || "";
+     $("mode").open = !!data.limitedIP;
+@@ -225,4 +252,9 @@
+   const openAfterStart = cmd === "launch";
+   if (openAfterStart) cmd = "start";
++  if (cmd === "start") beginWait();
++  if (cmd === "scan" || cmd === "stop") {
++    $("waitTime").hidden = true;
++    $("startup").dataset.phase = "idle";
++  }
+   error("");
+   notice();
+@@ -230,5 +262,5 @@
+     {
+       scan: "偵測中…",
+-      start: "核對專屬網址與 Let’s Encrypt 公開憑證…",
++      start: "正在啟動看板…",
+       stop: "停止中…",
+       openBoard: "開啟瀏覽器…",
+@@ -264,5 +296,4 @@
+             row,
+             $("ipad").value.trim(), false, "dynv6",
+-            $("lanConsent").checked,
+           )
+         : await window.pilot.call(cmd);
+@@ -333,22 +364,22 @@
+     $("error").scrollIntoView({ block: "nearest" });
+   } finally {
+-    $("startup").hidden = $("cancelDNS").hidden = true;
++    if (cmd === "start") endWait(live ? "ready" : "error");
+     busy = false;
+     for (const b of document.querySelectorAll("button:not(#drivePanel button, .backupGrid button, #Updates button),input,select:not(#drivePanel select)"))
+       b.disabled = false;
+     input();
+-    state(
+-      live ? "看板運作中" : snapshot?.rows.length ? "等待啟動" : "等待網路",
+-    );
++    if (cmd === "start" && !live) {
++      state($("error").textContent.includes("取消") ? "已取消等待，可重新啟動" : "啟動未完成，請查看上方提示");
++    } else if (cmd !== "scan" || !snapshot) {
++      state(live ? "看板運作中" : snapshot?.rows.length ? "等待啟動" : "等待網路");
++    }
+   }
+ }
+ window.pilot.change((m) => {
+-  if (busy && !live && Object.hasOwn(startupText, m.startup)) {
++  if (waitStart !== undefined && !live && Object.hasOwn(startupText, m.startup)) {
+     const waiting = m.startup === "waiting";
+-    state(startupText[m.startup]);
+-    $("startup").hidden = false;
+-    $("startupText").textContent = waiting
+-      ? "正在等候 DNS 指向所選網卡，會自動重試，最多再等 " + m.seconds + " 秒。"
+-      : startupText[m.startup];
++    state(waiting && Number.isFinite(m.seconds)
++      ? "等待 DNS 更新… 最多再等 " + m.seconds + " 秒"
++      : startupText[m.startup]);
+     $("cancelDNS").hidden = !waiting;
+     $("cancelDNS").disabled = !waiting;
+@@ -432,9 +463,4 @@
+   dialog.showModal();
+ };
+-$("lanConsent").onchange = input;
+-$("lanTerms").onclick = async () => {
+-  const r = await window.pilot.call("lanTerms");
+-  if (r?.error) error(r.error);
+-};
+ $("ipad").oninput = input;
+ const roles = createRolePanel($, execute, error);
