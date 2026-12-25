@@ -22,6 +22,15 @@ DMG 共 270,454,442 位元組，SHA-256 為 `13347d865f527af34fcc9e443458f699691
 
 本版依單次安排先發行，實體 Mac 首次安裝、原機更新、鑰匙圈跨重啟、實地換卡、公開簽發與續期、校內 Safari 和 Chrome 教師真人登入、受管 iPad 雙登入及實機資料核對仍待補驗。只限成人教師，不使用正式學生帳號。
 
+## 正式版公開下載及線上更新驗收
+
+2026-12-25 已核對 [正式版](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.55)、[最新版本](https://github.com/coollinyoung/mac-mypad/releases/latest)、專案頁與公開 API。兩條下載路徑各取得 DMG 與校驗檔，固定網址另取得離線包與校驗檔，共六次。檔案大小與 SHA-256 均相符。離線包內附[發布時的驗收紀錄](https://github.com/coollinyoung/mac-mypad/blob/b8ff3df5bdc07d96af35aee5a13120db82700044/docs/ACCEPTANCE.md)。
+
+- 離線包 SHA-256　`79a9e9de41a4be2c5f1ba3bf9117021fff3f71c0eaf34da097a75c32d46db9b7`
+- 離線包校驗檔本身 SHA-256　`3d4c99d9f35b339d9cc3ec898bed62fb4932d65d9bc38ee841dc1308c5e602e7`
+
+以 v1.0.54 的原版更新模組在隔離目錄檢查、下載 v1.0.55、驗證與重用快取。v1.0.55 不重複提示更新。公開下載測試的系統隔離標記使用測試替身，未在教師電腦覆蓋安裝。
+
 ## 建置校驗
 
 [Actions 通用映像外層封裝](https://github.com/coollinyoung/mac-mypad/actions/runs/51736441358/artifacts/17829990260) SHA-256 為 `f7b5f1255b943487a84f40546fd16c566946984a08d8fb36e1084c974921cd6a`。DMG 校驗檔本身 SHA-256 為 `1fe87addf36bc249dcaf03d506322ee0bc2c844e71a8caeefcf8505cba3f0410`。
