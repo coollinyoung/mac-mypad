@@ -42,3 +42,22 @@ MyPad-macOS-Offline-v1.0.59.zip　270,512,793 位元組，SHA-256 為 `20b23c85b
 [正式發布頁](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.59) · [通用 DMG](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.59/MyPad-macOS-1.0.59-universal.dmg) · [DMG 校驗檔](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.59/MyPad-macOS-1.0.59-universal.dmg.sha256)
 
 [完整離線部署包](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.59/MyPad-macOS-Offline-v1.0.59.zip) · [ZIP 校驗檔](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.59/MyPad-macOS-Offline-v1.0.59.zip.sha256)
+
+## 發布後公開驗收 · 2026-12-25
+
+[GitHub Release v1.0.59](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.59) 已設為 Latest。正式標籤對應 [發布提交](https://github.com/coollinyoung/mac-mypad/tree/75d25b87a0421bf2976ee6de20e96818aa2619ea)，與建置提交的差異只有 README 和驗收紀錄。安裝程式及舊版本附件未被替換。
+
+| 公開下載 | 位元組 | SHA-256 |
+|---|---:|---|
+| [MyPad-macOS-1.0.59-universal.dmg](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.59/MyPad-macOS-1.0.59-universal.dmg) | 270,485,494 | `b515c5e93aeb747d6fe2faae357918dedaadcba20547a3668eb6b6ae4abde7b5` |
+| [MyPad-macOS-1.0.59-universal.dmg.sha256](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.59/MyPad-macOS-1.0.59-universal.dmg.sha256) | 99 | `d502543ec0b4013d8b10dc7f2efedce549bc22cc1631bfa743b66949677478f2` |
+| [MyPad-macOS-Offline-v1.0.59.zip](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.59/MyPad-macOS-Offline-v1.0.59.zip) | 270,512,793 | `20b23c85b9368ef45feaa0fe8b0e43f05222ab24aae2d87794ae9327d7899c6f` |
+| [MyPad-macOS-Offline-v1.0.59.zip.sha256](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.59/MyPad-macOS-Offline-v1.0.59.zip.sha256) | 98 | `32da666e0fefddb4666fbdb07dac7b0750b900afc634a3ae7a256dc9ae8fc728` |
+
+四個公開附件均以未登入方式重新下載，逐位元組比對正式檔。大小及 SHA-256 與 GitHub 摘要一致。兩份校驗檔、ZIP 內六項清單及內附 DMG 均核對相符。離線包中的驗收紀錄截至封裝時，發布後結果請以本頁為準。WebKit 和 Chrome 在 320、768、1280 像素寬度檢查離線操作說明，導覽和版面皆通過。
+
+### MAC-09 線上更新
+
+[發布後更新驗收](https://github.com/coollinyoung/mac-mypad/actions/runs/51796913939) 的 Apple Silicon 與 Intel 兩項工作都通過。兩端從公開 Latest 檢查 v1.0.58 可升級至 v1.0.59，下載後核對 SHA-256、macOS 下載隔離標記與 hdiutil 映像完整性。同版不重複提示。另於 Windows 隔離目錄使用 v1.0.58 的原始更新模組，實測下載、快取及再次比對，8 項更新測試通過。
+
+停板、開啟安裝程式及退出採用測試替身。未替換教師電腦上的 App，未操作正式教室或讀取使用者的 Google Drive。MAC-14 及 MAC-08 的 Safari 真人授權、雲端備份還原與校內實機項目仍待補測。本版沒有 Developer ID 或 Apple 公證。
