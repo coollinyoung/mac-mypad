@@ -1,4 +1,15 @@
-# MyPad macOS 免啟用碼版 v1.0.57
+# MyPad macOS 免啟用碼版
+
+## v1.0.58 測試建置 · 修正 Google Drive 授權
+
+v1.0.57 的 Mac 安裝檔缺少 Drive 桌面設定，導致教師登入後無法點選授權。v1.0.58 修正封裝。試裝版仍未經 Apple 公證，只有 ad hoc 簽章。正式版與自動更新來源維持 v1.0.57。
+
+1. 登入 GitHub，從 [MyPad macOS Actions](https://github.com/coollinyoung/mac-mypad/actions/workflows/mac.yml) 的 v1.0.58 成功建置下載 MyPad-macOS-Universal。解壓縮後在該資料夾執行 `shasum -a 256 -c MyPad-macOS-1.0.58-universal.dmg.sha256`，確認顯示 `OK`，並與[驗收紀錄](docs/ACCEPTANCE.md)中同一次建置的雜湊核對。若未通過請停止安裝。
+2. 先匯出完整本機 ZIP，下課後停板並結束 MyPad。使用原 Mac 帳戶，在「應用程式」替換 MyPad，保留原資料與鑰匙圈。請先閱讀下方未公證警告及首次打開步驟，啟動後確認版本為 v1.0.58。
+3. 在教師主機以 Google 或新北市教育帳號登入，「我的看板」按「授權我的 Google Drive」，或到啟動程式「資料與備份」按「授權 Google Drive」。在同一台 Mac 的瀏覽器選擇帳號，核對權限後自行同意。回到 MyPad 核對 Drive 帳號。登入看板不會自動授權 Drive。
+4. 若瀏覽器阻擋彈出分頁，可改用啟動程式。若學校限制授權，請洽管理員。教師仍可直接使用本機 ZIP。不必自行建立專案、輸入金鑰或提交帳密。
+
+## v1.0.57 正式下載與安裝（文件修訂 2）
 
 **未經 Apple 公證。** MyPad v1.0.57 只有 ad hoc 簽章，未使用 Developer ID。第一次打開時，macOS 門禁（Gatekeeper）可能提示「Apple 無法驗證 MyPad」。請先核對來源與檔案，再決定是否開啟。
 
@@ -138,13 +149,15 @@ shasum -a 256 -c SHA256SUMS.txt
 
 原教室以新北市教育帳號認領時，請用同一個新北帳號認領新的測試教室。系統核對的是實際擁有者識別碼。若原新北帳號曾綁定另一個身分，請先確認識別碼相符，遇到拒絕時使用單板流程。
 
-整機可輸入班級前綴，例如 `612-MyPad-YYYYMMDD-1.zip`，單板為 `看板名稱-YYYYMMDD-1.zip`。兩者按臺灣日期累加編號，不覆寫舊檔。請將 ZIP 保存在受保護的位置。本次採本機 ZIP，未附 Google Drive 桌面 OAuth 設定。Google 帳號登入沿用既有共用登入服務。
+整機可輸入班級前綴，例如 `612-MyPad-YYYYMMDD-1.zip`，單板為 `看板名稱-YYYYMMDD-1.zip`。兩者按臺灣日期累加編號，不覆寫舊檔。請將 ZIP 保存在受保護的位置。v1.0.57 僅附本機 ZIP 功能，v1.0.58 試裝版可另行授權 Google Drive。Google 帳號登入沿用既有共用登入服務。
 
 **網址與資料**　Mac 資料根目錄為 `~/Library/Application Support/tw.mypad.mac.pilot/`。備份還原保留目的主機的連線設定。Windows 端原網址與資料不動。新 Mac 取得獨立名稱，沒有自動接管原機 DNS 的功能。更換設備不會讓舊邀請或登入工作階段在新機生效。
 
 ## 維護與重建
 
-工作流程只讀取原始碼，在每台執行器的獨立目錄重建。採用固定提交與上游鎖檔，僅在暫存副本修正兩個失效的套件下載位置，仍由 npm 驗證原 SHA-512。桌面啟動器適配放在 [tools/stage.mjs](tools/stage.mjs)，瀏覽器交付邏輯放在 [src/launcher.mjs](src/launcher.mjs)，專屬網址與憑證檢查放在 [src/public-https.mjs](src/public-https.mjs)。未包含正式資料或任何私人設定。
+工作流程以唯讀權限取得原始碼與已公開發行的 MyPad 通用桌面安裝包，在每台執行器的獨立目錄重建。採用固定提交與上游鎖檔，僅在暫存副本修正兩個失效的套件下載位置，仍由 npm 驗證原 SHA-512。桌面啟動器適配放在 [tools/stage.mjs](tools/stage.mjs)，瀏覽器交付邏輯放在 [src/launcher.mjs](src/launcher.mjs)，專屬網址與憑證檢查放在 [src/public-https.mjs](src/public-https.mjs)。未包含正式資料或任何私人設定。
+
+Mac 建置需有 `7zz`。建置腳本先驗證固定版本通用桌面安裝檔的 SHA-256，只解出已分發的桌面用戶端設定並核對內容。全程不執行該安裝檔，不讀取私人設定或教師權杖。
 
 重建請使用 Actions 的 **Run workflow**。若需本機重現，請使用全新工作目錄及 Node.js 24，依序執行 `npm run bootstrap`、`npm run stage`、`node .work/upstream/node_modules/playwright/cli.js install webkit` 和 `npm test`。通用 DMG 在 Apple Silicon Mac 執行 `npm run build:mac`，Intel 執行器下載相同檔案後執行 `node tools/build.mjs --verify-only`。Mac 更新流程使用 [更新模組](src/mac-updates.mjs)，兩種架構都執行 [公開更新檔驗證](tools/mac-download.mjs)。完整雙向交換與 WebKit 流程見 [建置設定](.github/workflows/mac.yml)。
 

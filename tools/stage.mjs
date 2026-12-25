@@ -2,6 +2,7 @@
 import path from "node:path";
 import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
+import { stageDriveResource } from "./drive-resource.mjs";
 const source = path.resolve(".work/upstream"), app = path.resolve(".work/mac");
 const read = name => readFileSync(name,"utf8").replaceAll("\r\n","\n");
 const json = (name, value) => writeFileSync(path.join(app,name),JSON.stringify(value,null,2)+"\n");
@@ -10,9 +11,28 @@ const {version} = JSON.parse(read("package.json"));
 const upstreamVersion = "1.0.49";
 if (JSON.parse(read(source+"/package.json")).version !== upstreamVersion) throw Error("Wrong engine");
 mkdirSync(app,{recursive:true});
+stageDriveResource(app);
 for (const name of ["src/server","src/web","src/desktop/backup-worker.mjs","src/hosted-entry","dist/index.html","licenses"])
   copy(".local/board/"+name,"base/board/"+name);
 json("base/board/package.json",{name:"cloudlogin-mypad",productName:"MyPad",version,type:"module",releaseLabel:"MyPad v"+version});
+const boardRoot=path.join(app,"base/board");
+cpSync("src/drive-client.mjs",path.join(boardRoot,"src/server/drive-client.mjs"));
+const teacherDrive=path.join(boardRoot,"src/server/teacher-drive.mjs");
+writeFileSync(teacherDrive,read(teacherDrive).replaceAll("Windows","Mac"));
+// The reference build has both the editable page and an already bundled (ASCII) client.
+const escaped=s=>s.replace(/[^\x00-\x7F]/g,c=>"\\u"+c.charCodeAt(0).toString(16).toUpperCase().padStart(4,"0"));
+const dist=path.join(boardRoot,"dist/index.html");
+for(const f of [path.join(boardRoot,"src/web/Index.html"),dist])
+  writeFileSync(f,read(f).replaceAll("Windows 電腦","Mac"));
+for(const f of [path.join(boardRoot,"src/web/teacher-drive-client.js"),dist]){
+  const encode=f===dist ? escaped : s=>s;
+  let script=read(f);
+  for(const msg of ["缺少 Drive 授權設定，請使用完整的 MyPad 安裝程式。","此安裝包尚未內建 Drive 設定，請聯絡維護者更新。老師不需要填寫 JSON。"]){
+    if(!script.includes(encode(msg))) throw Error("Review upstream Drive status message");
+    script=script.replace(encode(msg),encode("這台 Mac 缺少有效的 Drive 設定。請換裝含 Drive 的完整 Mac 版，仍可使用本機 ZIP。"));
+  }
+  writeFileSync(f,script);
+}
 for (const name of ["local-backup","broker","integration","roles","address","classroom"])
   copy("pilot/"+name+".mjs");
 const product = read(source+"/pilot/product.mjs");
@@ -50,6 +70,7 @@ adapt("lan-https.mjs", [
 ]);
 adapt("service.mjs", [
   boardPaths,
+  ['      Object.assign(result, inventory(h));','      if (simulate) result.driveAvailable = app.drive.enabled();\n      Object.assign(result, inventory(h));'],
   ['import { prepareLan, dualTLS }', 'import { requireDedicated, publicTLS, publicClassroom } from "./public-https.mjs";\nimport { prepareLan }'],
   ['import { randomBytes, X509Certificate }','import { randomBytes }'],
   ['managed: settings?.managed === true,','managed: false,'],
@@ -142,7 +163,7 @@ adapt("main.mjs", [
       throw Error("重啟後網址、版本或權限不一致。");
     await reopened.stop();
     report({
-      restart:true,zipRoundTrip:true,macUpdatePanel:true,publicOnly:true,
+      restart:true,zipRoundTrip:true,macUpdatePanel:true,publicOnly:true,driveAvailable:tested.driveAvailable,
       ok: true,`],
   [/  const updatesDirectory = .+\n/,""], ["    updatesDirectory,\n",""],
   [/  const updates = desktopUpdates[\s\S]*?(?=  win.on\("close")/,
@@ -204,9 +225,7 @@ adapt("index.html",[
    '              </details>'],
   [/停用主機時請依學校規範移除\s+MyPad 描述檔和根憑證。/,""],
   ["Google Drive 備份 →","資料與備份 →"],
-  ["整機備份包含全部看板與教材，可用於異機還原。同步存入本機及 Google Drive 的 MyPad/Server，依臺灣日期從 MyPad-YYYYMMDD-1.zip 逐次編號。","此 Mac 安裝檔不含 Drive 桌面授權設定。請用下方本機整機 ZIP，檔案存於 MyPad/Server，依臺灣日期從 MyPad-YYYYMMDD-1.zip 逐次編號。"],
-  ["下方的本機 ZIP 與 Google Drive 整機備份共用這項設定。","本機整機 ZIP 可加上班級名稱或代號。"],
-  ["本機保存，已連接 Google Drive 時同步備份。","Mac 請用本機 ZIP。"],
+  ["整機備份包含全部看板與教材，可用於異機還原。同步存入本機及 Google Drive 的 MyPad/Server，依臺灣日期從 MyPad-YYYYMMDD-1.zip 逐次編號。","請在這台 Mac 的瀏覽器完成 Google 授權，回來核對帳號。按「整機備份到本機與 Google Drive」才會將完整教材存到兩處的 MyPad/Server。只要本機備份可使用下方 ZIP。"],
   ["同一教室擁有者可選擇本機 ZIP，核對後再確認還原。若換機後帳號識別碼不同，請在「我的看板」匯入教師課程 ZIP。","整機還原必須符合原擁有者識別碼。若原擁有者是新北市教育帳號，請用同一帳號建立目的教室。Google 帳號會依主機區分，換新機請改用「匯入看板」建立副本。"],
   [/需要雙份備份時，由教室擁有者.*?(?=<\/p>)/,"整機還原保留目的主機自己的網址。跨主機移轉 Google 教師的課程時，請用「備份看板」及「匯入看板」。"],
   [/<button id="dataCheck"[\s\S]*?(?=      <div id="Help")/,
@@ -257,8 +276,8 @@ adapt("ui.js",[
 ]);
 writeFileSync(app+"/desktop/ui.js",read(app+"/desktop/ui.js")+"\n"+read("src/update-ui.mjs"));
 adapt("drive-ui.js",[
-  ["缺少設定","本機模式"],
-  ["缺少 Drive 授權設定，請使用完整的 MyPad 安裝程式。","Mac 版未載入 Drive 桌面授權設定。請使用下方本機 ZIP 備份與還原。"]
+  ["缺少設定","Drive 設定異常"],
+  ["缺少 Drive 授權設定，請使用完整的 MyPad 安裝程式。","請換裝含 Drive 的完整 Mac 版。仍可使用下方本機 ZIP 備份與還原。"]
 ]);
 cpSync("src/help.html", app+"/MyPad-Mac.html");
 copy("desktop/runtime-lock.json","package-lock.json");
@@ -272,7 +291,8 @@ json("package.json",{
     appId:"tw.mypad.mac.pilot",electronVersion:"45.6.1",asar:true,npmRebuild:false,publish:null,
     directories:{output:"../../out"},
     files:["desktop/**/*","pilot/**/*","base/**/*","!base/board/src/server/software-updates.mjs","package.json"],
-    extraResources:[{from:"MyPad-Mac.html",to:"MyPad-Mac.html"}],
+    extraResources:[{from:"MyPad-Mac.html",to:"MyPad-Mac.html"},
+      {from:"resources/drive-desktop.json",to:"drive-desktop.json"}],
     mac:{target:"dir",identity:null,minimumSystemVersion:"13.0",category:"public.app-category.education",
       extendInfo:{NSLocalNetworkUsageDescription:"讓同一校園內的師生透過安全連線開啟這台 Mac 上的 MyPad 教室。"}}
   }

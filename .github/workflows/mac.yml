@@ -42,6 +42,8 @@ jobs:
         with:
           node-version: '24'
       - run: npm run bootstrap
+      - name: Prepare archive reader for the verified MyPad Desktop resource
+        run: command -v 7zz || brew install sevenzip
       - run: npm run stage
       - run: node .work/upstream/node_modules/playwright/cli.js install webkit
       - run: npm test

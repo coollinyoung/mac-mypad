@@ -1,3 +1,10 @@
+# macOS v1.0.58 · Drive 授權試裝驗收
+
+依 [SDD MAC-13](SDD.md) 驗證。正式下載與線上更新維持 v1.0.57。
+
+- 本機隔離測試已確認打包路徑與設定校驗、錯誤設定下的本機 ZIP、Google 及新北教師的兩個入口、禁止學生與遠端裝置發起授權、WebKit 首頁按鈕及重啟後讀取授權。Google 交換與鑰匙圈使用測試替身，沒有使用真人資料。
+- 實機待測。成人教師在 Mac 上透過 Safari 或 Chrome 進行 Google 同意，確認啟動器與首頁顯示同一 Drive 帳號、重開後仍有效，並用測試教材核對備份和匯入。既有 MAC-08、受管 iPad 及未公證安裝限制維持不變。
+
 # MyPad macOS 免啟用碼版 v1.0.57
 
 **未經 Apple 公證。** MyPad v1.0.57 只有 ad hoc 簽章，未使用 Developer ID。第一次打開時，macOS 門禁（Gatekeeper）可能提示「Apple 無法驗證 MyPad」。請先核對來源與檔案，再決定是否開啟。

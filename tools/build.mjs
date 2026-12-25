@@ -5,6 +5,7 @@ import { createHash } from "node:crypto";
 import { tmpdir } from "node:os";
 import { resolve, join, basename } from "node:path";
 import assert from "node:assert/strict";
+import { checkDriveResource } from "./drive-resource.mjs";
 if (process.platform !== "darwin") throw Error("Run this target on a Mac.");
 const run = (exe, ...args) => execFileSync(exe,args,{encoding:"utf8",stdio:["ignore","pipe","inherit"]}).trim();
 const dir = resolve("out");
@@ -19,12 +20,14 @@ if(verifyOnly){
   assert.equal(createHash("sha256").update(readFileSync(image)).digest("hex"),expected);
 } else {
 assert.equal(process.arch,"arm64");
+checkDriveResource(resolve(".work/mac/resources"));
 const cli = resolve(".work/upstream/.local/board/node_modules/electron-builder/cli.js");
 execFileSync(process.execPath,[cli,"--mac","--universal","--dir","--publish","never"],{
   cwd:resolve(".work/mac"),stdio:"inherit",env:{...process.env, CSC_IDENTITY_AUTO_DISCOVERY:"false"}
 });
 const app = join(dir,"mac-universal","MyPad.app");
 assert(existsSync(app),"Missing universal bundle");
+checkDriveResource(join(app,"Contents/Resources"));
 // Test identity only. No Developer ID, notarization, entitlements or global security exceptions.
 run("codesign","--force","--deep","--sign","-","--timestamp=none",app);
 const layout = join(dir,"image");
@@ -39,6 +42,7 @@ const mount = mkdtempSync(join(tmpdir(),"mac-mypad-mount-"));
 run("hdiutil","attach","-readonly","-nobrowse","-mountpoint",mount,image);
 try {
   const bundled = join(mount,"MyPad.app");
+  checkDriveResource(join(bundled,"Contents/Resources"));
   run("codesign","--verify","--strict","--deep",bundled);
   const exe = join(bundled,"Contents/MacOS/MyPad");
   const fw = join(bundled,"Contents/Frameworks");
@@ -60,6 +64,7 @@ try {
   const check=JSON.parse(readFileSync(report,"utf8"));
   console.log(check);
   assert.equal(check.macUpdatePanel,true);
+  assert.equal(check.driveAvailable,true);
   assert.equal(check.publicOnly,true);
   assert.equal(r.status,0);
   assert(check.ok && check.restart && check.zipRoundTrip && check.https==="verified" && check.qr && check.loginRoles && check.board===version && check.ui && check.launcher && check.freshCertificateUntrusted);
