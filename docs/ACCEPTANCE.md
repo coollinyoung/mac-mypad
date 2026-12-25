@@ -1,24 +1,24 @@
-# MyPad macOS 免啟用碼版 v1.0.58
+# MyPad macOS 免啟用碼版 v1.0.59
 
-**未經 Apple 公證。** MyPad v1.0.58 只有 ad hoc 簽章，未使用 Developer ID。第一次打開時，macOS 門禁（Gatekeeper）可能提示「Apple 無法驗證 MyPad」。請先核對來源與檔案，再決定是否開啟。
+**未經 Apple 公證。** MyPad v1.0.59 只有 ad hoc 簽章，未使用 Developer ID。第一次打開時，macOS 門禁（Gatekeeper）可能提示「Apple 無法驗證 MyPad」。請先核對來源與檔案，再決定是否開啟。
 
 **遇到下列情況請停止。** 來源不明、校驗失敗、系統指出檔案已損壞、已偵測到惡意軟體或會損害電腦時，請勿強制打開。學校管理的 Mac 須先取得授權。若 MDM 或校方政策阻擋，請洽資訊人員。
 
-## v1.0.58 正式建置驗收
+## v1.0.59 正式建置驗收
 
-[GitHub Actions 51788596189](https://github.com/coollinyoung/mac-mypad/actions/runs/51788596189) 四項工作均通過。[建置原始碼](https://github.com/coollinyoung/mac-mypad/tree/c1e6a71469a8aa484a857969911c1ed0ab82668b)。Windows 參考測試 12 項、Mac 測試 45 項（含 MAC-13 五項）、相容性測試 35 項、iPhone WebKit 模擬 25 次。本次建置重新封裝正式說明，程式版本維持 v1.0.58。
+[GitHub Actions 51795363196](https://github.com/coollinyoung/mac-mypad/actions/runs/51795363196) 四項工作均通過。[建置原始碼](https://github.com/coollinyoung/mac-mypad/tree/d84074268405c9afa9cf2fc08b3645b626d45ee7)。Windows 固定參考測試 12 項、Mac 測試 49 項（含 MAC-13 五項及 MAC-14 四項）、相容性測試 35 項、iPhone WebKit 模擬 25 次。
 
-- Apple Silicon 與 Intel 掛載同一映像，驗證雙架構、ad hoc 簽章結構、程式版本、說明、啟動、重啟和 ZIP 還原。兩端均回報 `driveAvailable: true`。預設瀏覽器、Safari 和 Chrome 的本機測試頁皆收到請求。
-- 授權驗收使用隔離教室和模擬 Google 回呼，涵蓋 WebKit 按鈕、啟動程式、教師權限、拒絕授權、狀態錯誤、網路失敗、重新啟動及本機 ZIP。建置階段驗證當時最新的 v1.0.57 更新。發布後的公開回讀和線上更新結果另載於[專案驗收紀錄](https://github.com/coollinyoung/mac-mypad/blob/main/docs/ACCEPTANCE.md)。
-- 尚待成人教師實機驗證 Google 同意與撤銷、學校帳號政策、Keychain 跨重啟及實際雲端備份、下載和隔離還原。乾淨 Mac 首次安裝、原機覆蓋更新、實地換網、公開憑證簽發與續期、校內成人教師雙登入和受管 iPad 仍待補測。請勿使用正式學生或教室資料進行測試。
+- Apple Silicon 與 Intel 掛載同一份通用映像，核對主程式與框架架構、ad hoc 簽章結構、啟動、重啟、ZIP 還原、說明、Info.plist 回傳協定及主類別。兩端均回報 `driveAvailable: true` 和 `driveReturn: true`。預設瀏覽器、Safari 與 Chrome 的本機測試頁均收到請求。
+- MAC-14 在主程式模擬兩次相同的取消通知，確認只處理第一次。隔離測試涵蓋 WebKit 按鈕、啟動器、教師身分、錯誤路徑、逾時、取消、重送與登出。四種匿名授權請求均到達 Google 登入頁，未使用真人帳號。建置驗證當時的前版 v1.0.58 更新。正式版公開下載及線上更新結果另載於[專案驗收紀錄](https://github.com/coollinyoung/mac-mypad/blob/main/docs/ACCEPTANCE.md)。
+- 待補測項目包括 Safari 真人授權和雲端備份還原。請由成人教師保留 Safari 安全警告設定，確認 Google 同意後能回到 MyPad，沒有出現 HTTP 警告，且面板顯示正確帳號。另測取消與撤銷、校方政策、Keychain 跨重啟、乾淨 Mac 首次安裝、原機更新、換網卡、公開憑證簽發及續期、成人教師雙登入和受管 iPad。只用隔離測試資料。
 
 ### 建置產物校驗
 
 | 檔名 | 位元組 | SHA-256 |
 |---|---:|---|
-| MyPad-macOS-1.0.58-universal.dmg | 270,413,283 | `b661b291a477fbb177c5f6ba72248c0e057a46fc4aaffff254dd3627e7505deb` |
-| MyPad-macOS-1.0.58-universal.dmg.sha256 | 99 | `80a885b816b574c65d1d851335e1a4bba1d581d91ffa9cc2b974c8c7d433185d` |
-| [建置用 Actions ZIP](https://github.com/coollinyoung/mac-mypad/actions/runs/51788596189/artifacts/17848919210) | 270,413,730 | `f011aaf7cb434bb84729474315a54ceabadcbbc2702babe23673feb86624b591` |
+| MyPad-macOS-1.0.59-universal.dmg | 270,485,494 | `b515c5e93aeb747d6fe2faae357918dedaadcba20547a3668eb6b6ae4abde7b5` |
+| MyPad-macOS-1.0.59-universal.dmg.sha256 | 99 | `d502543ec0b4013d8b10dc7f2efedce549bc22cc1631bfa743b66949677478f2` |
+| [建置用 Actions ZIP](https://github.com/coollinyoung/mac-mypad/actions/runs/51795363196/artifacts/17852257462) | 270,485,941 | `3b6a05b8574696703c2b9f9ef16aa6ab3fad80b9a8ab996cc655d2b078aa3eb0` |
 
 ### Windows 與 Mac 雙向備份還原
 
@@ -26,44 +26,19 @@
 
 | 來源、身分、類型 | SHA-256 |
 |---|---|
-| mac · google · Pad | `4b0652fd765be8c371adc2df10ab163830987525bf8c8715eef0de4425b82e94` |
-| mac · google · Server | `b9c7534196b7fa0a1b304561794a852da0cd8ea575f2353e3975417d1a14e3ba` |
-| mac · ntpc · Pad | `e4aa97065d2481588639db1c3ad3982d83df6901926852dd5268832e147d4be9` |
-| mac · ntpc · Server | `906a28a94467126a8654c113cd20138b9242a37564d9a046a2fdf12812787156` |
-| windows · google · Pad | `62a40d3edeb622b846bff75a1a4ed466c12fcb01a11ab3441e454c251532df20` |
-| windows · google · Server | `76ea3c1b3d6db59c8833746aace6b0a6d2e19a4f5efbeef042b6cf4660433334` |
-| windows · ntpc · Pad | `83a616c90be96f6aa3e8831ab327c6b58accbe833eb7de099d200aef44956a88` |
-| windows · ntpc · Server | `f81185c8d9eceb4cb3a295b446bd33848adf3bf4f3dc7a01b1f5fdae2fa00d05` |
+| mac · google · Pad | `fe696eb3c4848e2b457345de789df5fec4eae74722726ed47e7002123d890ac6` |
+| mac · google · Server | `5d4ca0684eec79e682226b68468b16f565accf7aac69806baee3ce53499ceeec` |
+| mac · ntpc · Pad | `236a22ec19cb630abad9ab0cb2bebeb932c742c790335c3b3c4d1641e120d0ba` |
+| mac · ntpc · Server | `0808f48d9bb00efd908c0e2c890f2ae2a0aa313865595ab3885032a13fb2d169` |
+| windows · google · Pad | `c91134ce2ddfc7568427f8cc4fd644bad815a346254a682fdf62621dfabd997f` |
+| windows · google · Server | `6907f8400a475886b5d9a5d00700340f2dc92cc448397b95ad572d7c59ecf5bc` |
+| windows · ntpc · Pad | `084af66cda299826917e744d31e0f9620e40bb4206afb561ae30154afbb735a7` |
+| windows · ntpc · Server | `77a687a77ae3290ac7c737ca22fe40062fc76a9c079ce834602abe76e6ddbb08` |
 
-MyPad-macOS-Offline-v1.0.58.zip　270,439,088 位元組，SHA-256 為 `248f91abda0ae6d3446ff3796fef926b0d1a1dca9795d5e52883e4c4020bf674`。
+[上版 v1.0.58 完整驗收紀錄](https://github.com/coollinyoung/mac-mypad/blob/931f05e442de070cdd63fd587e9e9ec82f1028d9/docs/ACCEPTANCE.md)
 
-[正式發布頁](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.58) · [完整離線包](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.58/MyPad-macOS-Offline-v1.0.58.zip) · [ZIP 校驗檔](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.58/MyPad-macOS-Offline-v1.0.58.zip.sha256)
+MyPad-macOS-Offline-v1.0.59.zip　270,512,793 位元組，SHA-256 為 `20b23c85b9368ef45feaa0fe8b0e43f05222ab24aae2d87794ae9327d7899c6f`。
 
-[上版 v1.0.57 文件修訂 2 驗收紀錄](https://github.com/coollinyoung/mac-mypad/blob/8f1eb08f241d79963f389e729a6d62540b0f21d1/docs/ACCEPTANCE.md)
+[正式發布頁](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.59) · [通用 DMG](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.59/MyPad-macOS-1.0.59-universal.dmg) · [DMG 校驗檔](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.59/MyPad-macOS-1.0.59-universal.dmg.sha256)
 
-## 發布後公開驗收 · 2026-12-25
-
-[GitHub Release v1.0.58](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.58) 已列為 Latest。匿名存取確認 Latest 導向本版、正式頁顯示安裝限制及兩份下載校驗值。既有 v1.0.57 六個附件均保留原值。
-
-| 公開下載項目 | 位元組 | 匿名下載後的 SHA-256 |
-|---|---:|---|
-| [MyPad-macOS-1.0.58-universal.dmg](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.58/MyPad-macOS-1.0.58-universal.dmg) | 270,413,283 | `b661b291a477fbb177c5f6ba72248c0e057a46fc4aaffff254dd3627e7505deb` |
-| [MyPad-macOS-1.0.58-universal.dmg.sha256](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.58/MyPad-macOS-1.0.58-universal.dmg.sha256) | 99 | `80a885b816b574c65d1d851335e1a4bba1d581d91ffa9cc2b974c8c7d433185d` |
-| [MyPad-macOS-Offline-v1.0.58.zip](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.58/MyPad-macOS-Offline-v1.0.58.zip) | 270,439,088 | `248f91abda0ae6d3446ff3796fef926b0d1a1dca9795d5e52883e4c4020bf674` |
-| [MyPad-macOS-Offline-v1.0.58.zip.sha256](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.58/MyPad-macOS-Offline-v1.0.58.zip.sha256) | 98 | `b8a401d79ccd93ad63414b8f1c2a6e9416357cdc904397f24b1c65e0f912aa6e` |
-
-4 項匿名實際下載的大小、SHA-256 與 GitHub 摘要和交付原檔相符。ZIP 內 SHA256SUMS.txt 所列 6 項均通過，解壓的 DMG 與獨立下載的 DMG 逐位元組一致。操作說明通過 WebKit 與 Chrome 離線導覽、320、768 及 1280 像素寬度檢查。離線包所附紀錄截至封裝時，發布後證據以本節為準。
-
-### MAC-09 線上更新
-
-[發布後更新驗收](https://github.com/coollinyoung/mac-mypad/actions/runs/51789965501) 的 Apple Silicon 與 Intel 作業都通過。兩端使用與 v1.0.57 相同的更新模組讀取公開 Latest，從 v1.0.57 偵測並下載 v1.0.58，驗證 SHA-256、macOS 下載隔離標記及 hdiutil 映像完整性。v1.0.58 不重複提示。另於 Windows 隔離目錄載入 v1.0.57 原模組，核對正式下載和快取中的完整檔案，8 項更新測試通過。
-
-停板、開啟安裝檔及退出程式以測試替身驗證，未操作真實教室或替換使用者 App。已裝同版試裝檔者請手動更新。真人 Google 授權、Drive 上下載和備份還原、原機 Finder 覆蓋安裝與前述 MAC-08 項目仍待補測。
-
-## MAC-14　Safari 授權返回修正的本機驗證（未發布）
-
-此節記錄 v1.0.58 發布後的開發工作，不變更上述正式版檔案與校驗值。舊版的 Google Drive 授權會返回本機 HTTP 服務，與 Safari 的警告相符。照片無法確認最終轉址。修正後由 macOS 交回 MyPad，不再為 Drive 建立 HTTP 監聽。
-
-- 在 Windows 隔離目錄重新組裝 Mac 程式，Mac 專案測試 49/49、參考回歸測試 35/35、五種 iPhone 尺寸 WebKit 模擬 25/25。涵蓋主程式接收事件、網頁及啟動器、重送、取消、錯誤路徑、逾時、重啟和登出。WebKit 與 Chrome 離線操作說明在 320、768、1280 像素寬通過。
-- 使用原 DMG 的 Info.plist 與新版封裝設定，在 Windows 以 electron-builder 模擬寫入協定。核對主類別及註冊名稱。Google 官方授權端點對連接、換帳號、選教材和選備份四種匿名請求均回覆 302 至 Google 登入，未登入或取得權杖。
-- 仍需通用 DMG 雙架構掛載檢查。在安裝的 Mac 開啟 Safari 的 HTTP 警告，從兩個入口以成人教師帳號操作，確認 Google 同意後只需選擇打開 MyPad，回原面板即顯示正確帳號。再驗證拒絕、取消後重試、選檔、Keychain、雲端上下載與備份還原。遇到不安全連線或程式名稱不符即停止。
+[完整離線部署包](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.59/MyPad-macOS-Offline-v1.0.59.zip) · [ZIP 校驗檔](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.59/MyPad-macOS-Offline-v1.0.59.zip.sha256)

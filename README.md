@@ -1,34 +1,36 @@
-# MyPad macOS 免啟用碼版 v1.0.58
+# MyPad macOS 免啟用碼版 v1.0.59
 
-**修正「授權我的 Google Drive」按鈕反灰。** Mac 安裝檔已內建所需的桌面用戶端設定。適用 Apple Silicon 和 Intel，最低系統設定為 macOS 13。
+**修正 Safari 在 Google Drive 授權後可能顯示「此連線並不安全」的問題。** Google 同意後改由 macOS 將結果交回 MyPad，移除本機 HTTP 回傳頁。適用 Apple Silicon 與 Intel，最低系統設定為 macOS 13。
 
-**未經 Apple 公證。** MyPad v1.0.58 只有 ad hoc 簽章，未使用 Developer ID。第一次打開時，macOS 門禁（Gatekeeper）可能提示「Apple 無法驗證 MyPad」。請先核對來源與檔案，再決定是否開啟。
+**未經 Apple 公證。** MyPad v1.0.59 只有 ad hoc 簽章，未使用 Developer ID。第一次打開時，macOS 門禁（Gatekeeper）可能提示「Apple 無法驗證 MyPad」。請先核對來源與檔案，再決定是否開啟。
 
 **遇到下列情況請停止。** 來源不明、校驗失敗、系統指出檔案已損壞、已偵測到惡意軟體或會損害電腦時，請勿強制打開。學校管理的 Mac 須先取得授權。若 MDM 或校方政策阻擋，請洽資訊人員。
 
 ## 正式下載
 
-[正式發布頁](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.58) · [通用 DMG](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.58/MyPad-macOS-1.0.58-universal.dmg) · [DMG 校驗檔](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.58/MyPad-macOS-1.0.58-universal.dmg.sha256)
+[正式發布頁](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.59) · [通用 DMG](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.59/MyPad-macOS-1.0.59-universal.dmg) · [DMG 校驗檔](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.59/MyPad-macOS-1.0.59-universal.dmg.sha256)
 
-[完整離線部署包](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.58/MyPad-macOS-Offline-v1.0.58.zip) · [ZIP 校驗檔](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.58/MyPad-macOS-Offline-v1.0.58.zip.sha256)
+[完整離線部署包](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.59/MyPad-macOS-Offline-v1.0.59.zip) · [ZIP 校驗檔](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.59/MyPad-macOS-Offline-v1.0.59.zip.sha256)
 
-MyPad-macOS-Offline-v1.0.58.zip　270,439,088 位元組，SHA-256 為 `248f91abda0ae6d3446ff3796fef926b0d1a1dca9795d5e52883e4c4020bf674`。
+MyPad-macOS-Offline-v1.0.59.zip　270,512,793 位元組，SHA-256 為 `20b23c85b9368ef45feaa0fe8b0e43f05222ab24aae2d87794ae9327d7899c6f`。
 
 離線部署包內含同一份 DMG、校驗檔、免連網閱讀的 MyPad-Mac.html、README、SDD、建置驗收紀錄及逐檔校驗清單。安裝和校驗可離線進行。啟動教室、DNS、登入及 Google Drive 服務需要網路。
 
 **已安裝 MyPad 的教師**請先匯出完整本機 ZIP，保留舊 App 副本。下課後停板並退出，在 Finder 的「應用程式」替換 App。請用原 Mac 使用者帳戶，保留資料目錄、鑰匙圈、主機識別、原專屬網址與教材。
 
-- v1.0.51 至 v1.0.57 可從「軟體更新」檢查並下載。
-- v1.0.50 或更早版本，以及已安裝 v1.0.58 試裝版者，請手動下載。試裝版版號相同，更新器不會再次提示。正式版的安裝說明已更新，請核對本頁的正式檔校驗值。
+- v1.0.51 至 v1.0.58 可從「軟體更新」檢查並下載。
+- v1.0.50 或更早版本請手動更新。若本機版號已為 v1.0.59，更新器不會重複提示。
 
 ## 連接 Google Drive
 
-**Safari 授權提醒**　若在 Google 同意頁之後顯示「此連線並不安全」，請按「返回」，保留 Safari 安全設定。已發布的 v1.0.58 仍使用本機 HTTP 回呼。等待修正版期間可繼續匯出本機 ZIP，不需要取消原有 Drive 連接或刪除看板。
-
 1. 在安裝 MyPad 的 Mac 啟動教室，以 Google 或新北市教育帳號登入教師看板。在「我的看板」按「授權我的 Google Drive」，或從啟動程式「資料與備份」按「授權 Google Drive」。
-2. 在這台 Mac 的瀏覽器選擇要使用的 Google 帳號，確認要求的權限後再同意。登入看板和授權 Drive 分開辦理。回到 MyPad 後核對 Drive 帳號。
-3. 整機備份由啟動程式處理，位置為 MyPad/Server。單一看板從「看板資料」處理，位置為 MyPad/Pad。連接 Drive 本身不會自動上傳整間教室。
-4. 若彈出分頁遭阻擋，改用啟動程式。若按鈕仍為灰色，確認已從「應用程式」開啟正式版、已在教師主機登入。學校限制第三方授權時請洽管理員。可繼續用本機 ZIP，無須提供帳密、權杖或 JSON 設定。
+2. 在這台 Mac 的瀏覽器選擇要使用的 Google 帳號，確認權限後再同意。登入看板和授權 Drive 分開辦理。
+3. 保持 MyPad 開啟。若 Safari 詢問是否打開「MyPad」，請確認是自己剛發起的授權、名稱正確，再選擇打開。回原面板核對已連接的 Drive 帳號。若已連接正確帳號，無須解除再授權。
+4. **若仍看到「此連線並不安全」、憑證警告或其他程式名稱，請返回或取消。** 不要關閉 Safari 安全設定。請關閉舊版授權分頁，從「應用程式」開啟 v1.0.59 後重新發起。逾 10 分鐘、登出或停板後，舊的授權請求失效。
+5. 整機備份由啟動程式處理，位置為 MyPad/Server。單一看板從「看板資料」處理，位置為 MyPad/Pad。連接 Drive 本身不會自動上傳整間教室。
+6. 若彈出分頁遭阻擋，改用啟動程式。若按鈕仍為灰色，確認已從「應用程式」開啟正式版、已在教師主機登入。學校限制第三方授權時請洽管理員。可繼續用本機 ZIP，無須提供帳密、權杖或 JSON 設定。
+
+**待實機確認**　Safari 真人授權、Keychain 跨重啟、雲端備份上傳與下載還原仍待補測。授課前請先保存本機 ZIP。
 
 ## 先核對 SHA-256
 
@@ -37,7 +39,7 @@ MyPad-macOS-Offline-v1.0.58.zip　270,439,088 位元組，SHA-256 為 `248f91abd
 **完整離線部署包**先在解壓縮前核對 ZIP。
 
 ```sh
-shasum -a 256 -c MyPad-macOS-Offline-v1.0.58.zip.sha256
+shasum -a 256 -c MyPad-macOS-Offline-v1.0.59.zip.sha256
 ```
 
 顯示 `OK` 後解壓縮，切換到含有 SHA256SUMS.txt 的資料夾，逐項核對。
@@ -49,14 +51,14 @@ shasum -a 256 -c SHA256SUMS.txt
 **直接下載或從離線包取出 DMG**，在 DMG 與同名校驗檔所在資料夾執行下列兩行。
 
 ```sh
-shasum -a 256 -c MyPad-macOS-1.0.58-universal.dmg.sha256
-shasum -a 256 MyPad-macOS-1.0.58-universal.dmg
+shasum -a 256 -c MyPad-macOS-1.0.59-universal.dmg.sha256
+shasum -a 256 MyPad-macOS-1.0.59-universal.dmg
 ```
 
-第一行應顯示 `MyPad-macOS-1.0.58-universal.dmg: OK`。第二行的 64 碼應完全相同。正式 DMG 大小為 270,413,283 位元組，SHA-256 為
+第一行應顯示 `MyPad-macOS-1.0.59-universal.dmg: OK`。第二行的 64 碼應完全相同。正式 DMG 大小為 270,485,494 位元組，SHA-256 為
 
 ```text
-b661b291a477fbb177c5f6ba72248c0e057a46fc4aaffff254dd3627e7505deb
+b515c5e93aeb747d6fe2faae357918dedaadcba20547a3668eb6b6ae4abde7b5
 ```
 
 若出現 FAILED、找不到檔案或任何一碼不同，請停止並重新核對來源。SHA-256 用於核對檔案是否相符，無法保證軟體安全或取代 Apple 公證。
@@ -67,17 +69,17 @@ b661b291a477fbb177c5f6ba72248c0e057a46fc4aaffff254dd3627e7505deb
 2. **先看警告。** 若僅提示 Apple 無法驗證 MyPad 或開發者，先按「完成」。只有在確定來源可信、檔案未遭更動、具備授權且願意承擔風險時，才繼續。
 3. **只為 MyPad 設定例外。** 開啟「蘋果選單」→「系統設定」→「隱私權與安全性」，向下捲到「安全性」。找到已阻擋的 MyPad，按旁邊的「強制打開」或「打開」。
 4. **確認是 MyPad。** 在「要打開 MyPad 嗎？」視窗再次核對名稱，選「強制打開」或「打開」。若你已在這個確認視窗且完成前述核對，可直接從這一步繼續。只在 macOS 系統提示中以 Touch ID 或 Mac 登入密碼驗證。若有疑慮，按「完成」停止。
-5. **確認結果。** 從「應用程式」再次開啟，核對 MyPad 側欄的 v1.0.58。系統通常會記住這份 App 的例外。
+5. **確認結果。** 從「應用程式」再次開啟，核對 MyPad 側欄的 v1.0.59。系統通常會記住這份 App 的例外。
 
 **找不到按鈕？** 按鈕通常只在嘗試開啟後約一小時內出現。可從「應用程式」再試一次，重新查看設定。仍找不到或按鈕呈灰色，請停止並洽管理員。請勿停用 Gatekeeper、移除隔離標記或繞過 MDM。瀏覽器若顯示 HTTPS 憑證警告，請停止登入。
 
 [Apple 安全提示說明](https://support.apple.com/zh-tw/102445) · [Apple 單一 App 例外操作](https://support.apple.com/zh-tw/guide/mac-help/mh40617/mac)
 
-[需求與驗收條件](docs/SDD.md) · [測試紀錄與待驗清單](docs/ACCEPTANCE.md) · [正式建置](https://github.com/coollinyoung/mac-mypad/actions/runs/51788596189)
+[需求與驗收條件](docs/SDD.md) · [測試紀錄與待驗清單](docs/ACCEPTANCE.md) · [正式建置](https://github.com/coollinyoung/mac-mypad/actions/runs/51795363196)
 
 這是獨立的 macOS 教師主機。教師在 Mac 開啟教室，師生從瀏覽器登入，教材保存在教師的 Mac。使用 [Windows 免啟用碼版 v1.0.49](https://github.com/coollinyoung/cloudlogin-mypad/tree/5d3704f7c862cd5fb40ef415528fca5d57dac45b) 的看板與備份格式。其他版本與共用登入服務維持原狀。
 
-## v1.0.58 啟動方式與部署前準備
+## v1.0.59 啟動方式與部署前準備
 
 選好網卡後按啟動按鈕。網卡下方會顯示目前步驟和已等待秒數。換卡時若需等待 DNS 更新，可在同一處取消。
 
@@ -91,7 +93,7 @@ b661b291a477fbb177c5f6ba72248c0e057a46fc4aaffff254dd3627e7505deb
 
 切換實體網卡後，先更新專屬網址指向。DNS 最多等待 75 秒，期間可取消。已送出的更新不會撤回。主機在發碼及開瀏覽器前均核對 HTTPS、IP 與服務狀態。若瀏覽器暫時拒絕連線，稍候重載或按「開啟我的看板」，無須停止教室。
 
-## v1.0.58 的連線方式
+## v1.0.59 的連線方式
 
 真實 IP（公網 IPv4）與虛擬 IP（私有 IPv4）均可使用。請選擇學生可連到的實體 Wi-Fi 或有線網卡。兩者沿用專屬網址及 Let’s Encrypt 公開憑證，無須重建教室。教材與帳號設定保留在教師 Mac。
 
@@ -107,9 +109,9 @@ b661b291a477fbb177c5f6ba72248c0e057a46fc4aaffff254dd3627e7505deb
 
 最低建置設定為 macOS 13，兩種架構均在 macOS 15 執行器驗收。校內實機仍待補測。
 
-1. **已安裝 v1.0.51 至 v1.0.57** 的教師可以依下方「軟體更新」步驟下載並安裝。
+1. **已安裝 v1.0.51 至 v1.0.58** 的教師可以依下方「軟體更新」步驟下載並安裝。
 2. **從 Mac v1.0.50 或更早版本首次更新**時，先在「資料與備份」匯出完整 ZIP，停止看板並退出舊版。保留原應用程式副本。開啟新 DMG，將 MyPad 拖到「應用程式」，使用原 Mac 使用者帳戶開啟。請保留原資料目錄及鑰匙圈，無須重設教室或匯入備份。舊版沒有檢查更新按鈕，這次請手動安裝。
-3. 確認側欄顯示 v1.0.58，再檢查看板、附件及原教室專屬網址。重啟後學生仍須使用當次邀請，教師從啟動程式以原帳號開啟看板。舊版保留在 [v1.0.57 下載頁](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.57)、[v1.0.56 下載頁](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.56)、[v1.0.53 下載頁](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.53)、[v1.0.51 下載頁](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.51)、[v1.0.50 下載頁](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.50) 與 [v1.0.49 下載頁](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.49)。
+3. 確認側欄顯示 v1.0.59，再檢查看板、附件及原教室專屬網址。重啟後學生仍須使用當次邀請，教師從啟動程式以原帳號開啟看板。舊版保留在 [v1.0.58 下載頁](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.58)、[v1.0.57 下載頁](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.57)、[v1.0.56 下載頁](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.56)、[v1.0.53 下載頁](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.53)、[v1.0.51 下載頁](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.51)、[v1.0.50 下載頁](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.50) 與 [v1.0.49 下載頁](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.49)。
 
 ## 軟體更新
 
@@ -156,7 +158,10 @@ b661b291a477fbb177c5f6ba72248c0e057a46fc4aaffff254dd3627e7505deb
 
 ## 維護與重建
 
-工作流程以唯讀權限取得原始碼與已公開發行的 MyPad 通用桌面安裝包，在每台執行器的獨立目錄重建。採用固定提交與上游鎖檔，僅在暫存副本修正兩個失效的套件下載位置，仍由 npm 驗證原 SHA-512。桌面啟動器適配放在 [tools/stage.mjs](tools/stage.mjs)，瀏覽器交付邏輯放在 [src/launcher.mjs](src/launcher.mjs)，專屬網址與憑證檢查放在 [src/public-https.mjs](src/public-https.mjs)。未包含正式資料或任何私人設定。
+Drive 授權使用 [macOS 回傳處理](src/drive-return.mjs) 與 [教師連接器調整](tools/drive-return.patch)，瀏覽器不再經過本機 HTTP 服務交回授權。請勿將權杖、授權碼或用戶端設定加到日誌或程式庫。
+
+
+工作流程以唯讀權限取得原始碼與已公開發行的 MyPad 通用桌面安裝包，在每台執行器的獨立目錄重建。採用固定提交與上游鎖檔，僅在暫存副本修正兩個失效的套件下載位置，仍由 npm 驗證原 SHA-512。桌面啟動器調整放在 [tools/stage.mjs](tools/stage.mjs)，瀏覽器交付邏輯放在 [src/launcher.mjs](src/launcher.mjs)，專屬網址與憑證檢查放在 [src/public-https.mjs](src/public-https.mjs)。未包含正式資料或任何私人設定。
 
 Mac 建置需有 `7zz`。建置腳本先驗證固定版本通用桌面安裝檔的 SHA-256，只解出已分發的桌面用戶端設定並核對內容。全程不執行該安裝檔，不讀取私人設定或教師權杖。
 
