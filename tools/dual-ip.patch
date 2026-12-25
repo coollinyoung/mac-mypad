@@ -1,0 +1,175 @@
+--- a/pilot/address.mjs
++++ b/pilot/address.mjs
+@@ -37,2 +37,14 @@
+     /^mp-[a-f0-9]{24}\.(?:mypad\.dns\.army|[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.(?:dynv6\.net|dynv6\.com|v6\.rocks|v6\.army|v6\.navy|dynv6\.org))$/.test(name);
+ }
++
++// 公網必須是單播 IPv4。剔除共享、文件、測試、保留和多播位址。
++export function classroomPublic(ip) {
++  if (!ipv4(ip) || privateIP(ip)) return false;
++  const [a,b,c] = ip.split(".").map(Number);
++  return a > 0 && a < 224 && a !== 127 &&
++    !(a === 100 && b >= 64 && b <= 127) &&
++    !(a === 169 && b === 254) &&
++    !(a === 192 && ((b === 0 && (c === 0 || c === 2)) || (b === 88 && c === 99))) &&
++    !(a === 198 && (b === 18 || b === 19 || (b === 51 && c === 100))) &&
++    !(a === 203 && b === 0 && c === 113);
++}
+--- a/pilot/broker.mjs
++++ b/pilot/broker.mjs
+@@ -1,5 +1,31 @@
++import { request as httpsRequest } from "node:https";
++
++// 雙網卡主機必須從教師選定的公網 IP 發出 A 紀錄請求，讓登入站核對來源。
++// 固定目的地，不跟隨重新導向。DNS-01、登入及私有 IP 仍走原來的連線。
++export function boundAddressRequest(url, options, localAddress, send = httpsRequest) {
++  if (url !== "https://mypad-login-lab.pages.dev/v2/lan" ||
++      !classroomPublic(localAddress) || options.body.get("action") !== "address" ||
++      options.body.get("value") !== localAddress) throw Error("無法核對所選公網 IPv4。");
++  return new Promise((resolve, reject) => {
++    const req = send(url, {
++      method:"POST", family:4, localAddress, agent:false, signal:options.signal,
++      headers:{...options.headers, "Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"}
++    }, res => {
++      let data = "";
++      res.setEncoding("utf8");
++      res.on("error", reject);
++      res.on("data", chunk => {
++        data += chunk;
++        if (data.length > 4096) res.destroy(Error("專屬網址回應過大。"));
++      });
++      res.on("end", () => resolve({ok:res.statusCode === 200, status:res.statusCode, json:async()=>JSON.parse(data)}));
++    });
++    req.on("error", reject);
++    req.end(options.body.toString());
++  });
++}
+ import { createHash, randomBytes } from "node:crypto";
+ import { compactDecrypt, generateKeyPair, exportJWK } from "jose";
+-import { publicIP } from "./address.mjs";
++import { publicIP, classroomPublic } from "./address.mjs";
+ import {schoolDisplay, isLocalHost} from "./product.mjs";
+ export const publicSite = "https://mypad-login-lab.pages.dev";
+@@ -48,5 +74,7 @@
+   async #api(method, data, timeout = 10000) {
+     try {
+-      const res = await this.#request(this.site + "/v2/" + method, {
++      const send = method === "lan" && data.action === "address" && classroomPublic(data.value) && this.#request === fetch
++        ? (url, args) => boundAddressRequest(url, args, data.value) : this.#request;
++      const res = await send(this.site + "/v2/" + method, {
+         method: "POST",
+         redirect: "error",
+--- a/pilot/classroom.mjs
++++ b/pilot/classroom.mjs
+@@ -1,3 +1,3 @@
+-import { privateIP } from "./address.mjs";
++import { privateIP, classroomPublic } from "./address.mjs";
+ import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+
+@@ -49,5 +49,5 @@
+         return next();
+       }
+-      if (req.headers.host !== target.host || !privateIP(remote) ||
++      if (req.headers.host !== target.host || !(privateIP(remote) || (classroomPublic(localIP) && classroomPublic(remote))) ||
+           (single && !legacy(remote)) ||
+           (target.hostname !== localIP && req.socket.servername !== target.hostname))
+--- a/desktop/lan-https.mjs
++++ b/desktop/lan-https.mjs
+@@ -6,8 +6,9 @@
+ import { once } from "node:events";
+ import { setTimeout as wait } from "node:timers/promises";
+-import { privateIP, trialName, PORT } from "../pilot/address.mjs";
++import { privateIP, classroomPublic, trialName, PORT } from "../pilot/address.mjs";
+
+ const day = 86400000;
+ const message = {
++  publicDNS: "無法核對公網 IP 或 DNS。請確認所選實體網卡能以該 IP 直連網際網路，或改選可達的私有 IP。",
+   plan: "暫時無法取得專屬網址，可能是連線異常或新網址配額已滿。請確認網路後再試，教室資料仍保留。",
+   dns: "校內網址尚未指向所選網卡。請稍候再試，並確認校園 DNS 允許解析至內網。",
+@@ -106,5 +107,5 @@
+   let phase = "plan";
+   try {
+-    if (onlyCertificate ? ip !== undefined : !privateIP(ip)) throw Error();
++    if (onlyCertificate ? ip !== undefined : !(privateIP(ip) || classroomPublic(ip))) throw Error();
+     const { name } = await broker.lan("plan");
+     if (!trialName(name)) throw Error();
+@@ -121,5 +122,5 @@
+     await cleanup();
+     if (!onlyCertificate) {
+-      phase = "dns";
++      phase = classroomPublic(ip) ? "publicDNS" : "dns";
+       await update("address", ip);
+       for (let i = 0; ; i++) {
+--- a/desktop/interfaces.mjs
++++ b/desktop/interfaces.mjs
+@@ -2,8 +2,8 @@
+ import { interfacesOnMac } from "./network.mjs";
+ import { isIPv4, BlockList } from "node:net";
+-import { privateIP, publicIP } from "../pilot/address.mjs";
++import { privateIP, publicIP, classroomPublic } from "../pilot/address.mjs";
+ const virtual =
+   /vEthernet|VirtualBox|VMware|Loopback|Hyper-V|WSL|Docker|VPN|TAP-macOS|WireGuard|Tailscale|ZeroTier|Bluetooth|虛擬交換器/i;
+-export function selectInterfaces(rows, physical, extraIP, blocked = []) {
++export function selectInterfaces(rows, physical, extraIP, blocked = [], dedicated = false) {
+   // 先整理能實際連線的 IPv4 介面。公網授權只比對教師主機位址，不能拿來當個別學生的位址清單。
+   const list = [];
+@@ -21,4 +21,11 @@
+       const bits = Number(row.cidr.split("/")[1]);
+       if (!Number.isInteger(bits) || bits < 1 || bits > 32) continue;
++      if (dedicated) {
++        if (!physical?.has(name) || hotspot || !(privateIP(ip) || classroomPublic(ip))) continue;
++        const copies = Object.values(rows).flat().filter(x => x.family === "IPv4" && x.address === ip);
++        if (copies.length !== 1) { blocked.push({name,ip,reason:"多張網卡使用相同 IP"}); continue; }
++        list.push({name,ip,bits,hotspot:false,restricted:false,publicAddress:classroomPublic(ip)});
++        continue;
++      }
+       if (!privateIP(ip) && ip !== extraIP) {
+         blocked.push({ name, ip, reason: "專屬網址需要內網 IPv4 位址" });
+@@ -42,4 +49,5 @@
+   return unique.sort(
+     (a, b) =>
++      Number(!!a.publicAddress) - Number(!!b.publicAddress) ||
+       Number(a.restricted) - Number(b.restricted) ||
+       Number(a.hotspot) - Number(b.hotspot),
+@@ -92,7 +100,12 @@
+   return { rows: local, blocked, extraIP: null };
+ }
++// 專屬網址模式以作業系統的實體網卡清單為準。連線來源另由登入站核對。
++export function dedicatedInterfaces(rows, physical) {
++  const blocked = [];
++  return {rows:selectInterfaces(rows, physical, null, blocked, true),blocked};
++}
+ export async function discover(broker) {
+   const {rows, active} = await interfacesOnMac();
+-  return authorizedInterfaces(rows, active);
++  return dedicatedInterfaces(rows, active);
+ }
+ export function restrict(row, ipad = "") {
+--- a/desktop/service.mjs
++++ b/desktop/service.mjs
+@@ -23,5 +23,5 @@
+ import { Broker, proof } from "../pilot/broker.mjs";
+ import { createClassroom } from "../pilot/classroom.mjs";
+-import { boardURL, approved, PORT } from "../pilot/address.mjs";
++import { boardURL, approved, PORT, classroomPublic, privateIP } from "../pilot/address.mjs";
+ import { requireDedicated, publicTLS, publicClassroom } from "./public-https.mjs";
+ import { prepareLan } from "./lan-https.mjs";
+@@ -269,11 +269,15 @@
+       const current = host();
+       requireDedicated(accessMode, managed, row, !current || isLocalHost(current.id));
+-      if (!current && consent !== true) throw Error("請先閱讀並同意訂戶協議。");
++      if ((!current || row.publicAddress) && consent !== true) throw Error("請先閱讀並同意訂戶協議。");
+     }
+     const h = host(true);
+     const ipOrigin = new URL(boardURL(ip)).origin;
+-    if (!simulate && !approved({ ...h, extraIP }, ipOrigin))
++    if (!simulate && !row.publicAddress && !approved({ ...h, extraIP }, ipOrigin))
+       throw Error("網路位址已變動，請重新偵測。");
+-    const legacy = row.restricted ? null : restrict(row, ipad);
++    if (row.publicAddress && ipad && (ipad === ip || !(privateIP(ipad) || classroomPublic(ipad))))
++      throw Error("請核對指定 iPad 的 IPv4 位址。");
++    // 公網一律走當次班級邀請，單台限定仍只接受教師及指定裝置。
++    const legacy = row.publicAddress ? remote => remote === ip || (!!ipad && remote === ipad)
++      : row.restricted ? null : restrict(row, ipad);
+     if (!simulate) {
+       const accepted = h.id + ":1.8";

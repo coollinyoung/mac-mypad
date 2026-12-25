@@ -1,15 +1,15 @@
 <!doctype html><html lang="zh-Hant"><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
-<title>MyPad 教師主機 · macOS v1.0.53</title>
+<title>MyPad 教師主機 · macOS v1.0.54</title>
 <style>body{font:18px/1.8 system-ui;background:#f2f6fb;color:#172e50;margin:auto;padding:5vw;max-width:45em}h2{color:#10549c}section{background:white;border-radius:1rem;padding:1rem 2rem;margin-block:1rem}</style>
-<h1>MyPad 教師主機 · macOS v1.0.53</h1>
+<h1>MyPad 教師主機 · macOS v1.0.54</h1>
 <section><h2>安裝前請先閱讀</h2><p><strong>未經 Apple 公證，只有 ad hoc 簽章，未使用 Developer ID。</strong> 若 Gatekeeper 或學校 MDM 阻擋，請停止安裝，勿停用安全防護。</p><p>支援 Apple Silicon 及 Intel，最低系統設定為 macOS 13。請先核對下載檔的 SHA-256。從 v1.0.50 及更早版本更新時，先匯出完整備份 ZIP、停止看板並退出 MyPad，再將新版 MyPad 拖進「應用程式」。請保留原本的使用者帳戶與資料目錄，勿清除鑰匙圈。</p></section>
 <section><h2>軟體更新</h2><p>在啟動程式按「軟體更新」→「檢查更新」，或使用「資料與備份」中版本資訊的「檢查更新」。有新版時按「下載更新」。檢查、下載和取消不會停板。下載完成會核對 SHA-256，可按「開啟下載資料夾」查看。</p><p>下課後在「資料與備份」匯出完整 ZIP，再按「安裝更新」。確認後會核對映像，自動停止看板、開啟 DMG 並退出。請在 Finder 將 MyPad 拖進「應用程式」，再開啟並核對版本與教材。取消確認可繼續授課。若校驗失敗請重新檢查並下載，請勿開啟未核對的檔案。</p></section>
 <section><h2>專屬網址與 Let’s Encrypt 公開憑證</h2>
-<p>在「教學空間」選學生可連到的實體 Wi-Fi 或有線內網網卡。首次使用請閱讀訂戶協議，確認同意把隨機名稱與所選內網 IP 寫入公開 DNS 後再啟動。教材保存在教師 Mac。Mac 與 iPad 不需要安裝根憑證。</p>
+<p>在「教學空間」選學生可連到的實體 Wi-Fi 或有線網卡。真實 IP 為公網，虛擬 IP 為私有位址。公網可能從校外連到，每次啟動均須同意並以該位址連至登入站。若核對失敗請改選可達的私有 IP，仍須掃當次邀請登入。首次使用請閱讀訂戶協議，確認同意把隨機名稱與所選 IP 寫入公開 DNS 後再啟動。教材保存在教師 Mac。Mac 與 iPad 不需要安裝根憑證。</p>
 <p>只有專屬網址可使用。原有教室、專屬名稱及備份保留，舊 IP 書籤與舊邀請請停用。每次重啟後請重掃新碼。同網段及可互通的跨網段都能使用，裝置必須能連到教師電腦的 TCP 8943。</p></section>
 <section><h2>無法啟動或出現憑證警告</h2>
-<p>啟動需要連上網際網路，首次簽發請稍候。請確認系統時間、網卡及校園 DNS 是否可解析專屬名稱至教師內網 IP。若未能驗證公開憑證，程式會停止啟動。請勿忽略安全警告，也不必重設教室。</p>
+<p>啟動需要連上網際網路，首次簽發請稍候。請確認系統時間、網卡及校園 DNS 是否可解析專屬名稱至所選 IP。若未能驗證公開憑證，程式會停止啟動。請勿忽略安全警告，也不必重設教室。</p>
 <p>「HTTPS 連線」可查看名稱、指紋和效期。程式會嘗試自動續期。續期失敗時只暫用尚在有效期的原公開憑證，過期就停止看板。</p></section>
 <section><h2>教師先登入</h2><p>按「啟動並開啟我的看板」。主機已運作時，直接按「開啟我的看板」。若預設瀏覽器未出現，展開按鈕下方的「選擇瀏覽器」，按「用 Safari 開啟」或「用 Google Chrome 開啟」。請選已安裝的瀏覽器。如瀏覽器第一次使用，請先自行開啟並完成首次設定，再回到 MyPad 按一次。</p><p>第一次由本人在教師主機選 Google 或新北市教育帳號登入。確認角色及看板後再分享 QR。課程保存在此 Mac 使用者帳戶。下課按「停止看板」。</p></section>
 <section><h2>搬移教材</h2><p>啟動器「資料與備份」可匯出整機 ZIP 至 MyPad/Server。整機還原會核對教室擁有者識別碼。若原擁有者是新北市教育帳號，請用同一帳號先建立目的教室，再匯入備份。還原後請重新登入，確認看板與附件。</p><p>Google 帳號的識別碼隨主機而異。換新主機請在齒輪「看板資料」匯出單板至 MyPad/Pad，於另一台電腦匯入為副本。請保留原機資料。ZIP 不包含專屬網址的控制權、私鑰或登入狀態。請使用本機 ZIP，安裝檔未附 Google Drive 授權設定。</p></section></html>

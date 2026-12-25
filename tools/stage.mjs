@@ -241,8 +241,9 @@ adapt("ui.js",[
    '        (r.limited ? "　專屬網址已驗證，限指定 iPad。" : "　專屬網址已驗證，請掃當次邀請碼。");\n'],
   [/      \$\("localCert"\).hidden.*\n      applyCertificate\(r\);\n|    if \(cmd === "refresh"\) applyCertificate\(r\);\n/g,""],
   ['await openOrTrust("openBoard");','await invoke("openBoard");'],
-  [/row\.restricted\s*\? "已核准公網 IP · 全班掃碼"[\s\S]*?: "區域網路",/,'"區域網路",'],
-  ['在家備課可直接使用目前的網路。學生加入時，請選擇學生裝置能連到的網卡。','請選擇可連上網際網路、學生也能連到的內網網卡。'],
+  ['      choice = row;', '      if (selectedRow() !== row) $("lanConsent").checked = false;\n      choice = row;'],
+  [/row\.restricted\s*\? "已核准公網 IP · 全班掃碼"[\s\S]*?: "區域網路",/,'row.publicAddress ? "真實 IP · 公網 IPv4" : "虛擬 IP · 私有 IPv4",'],
+  ['在家備課可直接使用目前的網路。學生加入時，請選擇學生裝置能連到的網卡。','請選擇可連上網際網路、學生也能連到的實體網卡（真實 IP 或虛擬 IP）。'],
   [/button:not\(#drivePanel button, \.backupGrid button\)/g,"button:not(#drivePanel button, .backupGrid button, #Updates button)"],
   ['$("padSave").onclick', '$("openSafari").onclick = () => execute("openBoard", "safari");\n' +
    '$("openChrome").onclick = () => execute("openBoard", "chrome");\n$("padSave").onclick'],
@@ -278,5 +279,9 @@ json("package.json",{
 });
 if(!process.argv.includes("--reuse") || !existsSync(app+"/node_modules/express"))
   execFileSync(process.execPath,[process.env.npm_execpath,"ci","--ignore-scripts","--omit=optional","--no-audit","--no-fund"],{cwd:app,stdio:"inherit"});
+// 固定參考版本，對組裝後的來源套用雙網卡變更。來源不符即中止建置。
+execFileSync("git",["apply","--directory=.work/mac","--ignore-space-change","tools/dual-ip.patch"],{stdio:"inherit"});
+const htmlPath=app+"/desktop/index.html";
+writeFileSync(htmlPath,read(htmlPath).replaceAll("所選內網 IP","所選 IPv4").replaceAll("解析內網 IP","解析所選 IPv4"));
 for(const file of ["main.mjs","ui.js","drive-ui.js"]) execFileSync(process.execPath,["--check",app+"/desktop/"+file]);
 await import("../.work/mac/desktop/service.mjs");
