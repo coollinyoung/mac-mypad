@@ -40,3 +40,22 @@ MyPad-macOS-Offline-v1.0.58.zip　270,439,088 位元組，SHA-256 為 `248f91abd
 [正式發布頁](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.58) · [完整離線包](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.58/MyPad-macOS-Offline-v1.0.58.zip) · [ZIP 校驗檔](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.58/MyPad-macOS-Offline-v1.0.58.zip.sha256)
 
 [上版 v1.0.57 文件修訂 2 驗收紀錄](https://github.com/coollinyoung/mac-mypad/blob/8f1eb08f241d79963f389e729a6d62540b0f21d1/docs/ACCEPTANCE.md)
+
+## 發布後公開驗收 · 2026-12-25
+
+[GitHub Release v1.0.58](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.58) 已列為 Latest。匿名存取確認 Latest 導向本版、正式頁顯示安裝限制及兩份下載校驗值。既有 v1.0.57 六個附件均保留原值。
+
+| 公開下載項目 | 位元組 | 匿名下載後的 SHA-256 |
+|---|---:|---|
+| [MyPad-macOS-1.0.58-universal.dmg](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.58/MyPad-macOS-1.0.58-universal.dmg) | 270,413,283 | `b661b291a477fbb177c5f6ba72248c0e057a46fc4aaffff254dd3627e7505deb` |
+| [MyPad-macOS-1.0.58-universal.dmg.sha256](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.58/MyPad-macOS-1.0.58-universal.dmg.sha256) | 99 | `80a885b816b574c65d1d851335e1a4bba1d581d91ffa9cc2b974c8c7d433185d` |
+| [MyPad-macOS-Offline-v1.0.58.zip](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.58/MyPad-macOS-Offline-v1.0.58.zip) | 270,439,088 | `248f91abda0ae6d3446ff3796fef926b0d1a1dca9795d5e52883e4c4020bf674` |
+| [MyPad-macOS-Offline-v1.0.58.zip.sha256](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.58/MyPad-macOS-Offline-v1.0.58.zip.sha256) | 98 | `b8a401d79ccd93ad63414b8f1c2a6e9416357cdc904397f24b1c65e0f912aa6e` |
+
+4 項匿名實際下載的大小、SHA-256 與 GitHub 摘要和交付原檔相符。ZIP 內 SHA256SUMS.txt 所列 6 項均通過，解壓的 DMG 與獨立下載的 DMG 逐位元組一致。操作說明通過 WebKit 與 Chrome 離線導覽、320、768 及 1280 像素寬度檢查。離線包所附紀錄截至封裝時，發布後證據以本節為準。
+
+### MAC-09 線上更新
+
+[發布後更新驗收](https://github.com/coollinyoung/mac-mypad/actions/runs/51789965501) 的 Apple Silicon 與 Intel 作業都通過。兩端使用與 v1.0.57 相同的更新模組讀取公開 Latest，從 v1.0.57 偵測並下載 v1.0.58，驗證 SHA-256、macOS 下載隔離標記及 hdiutil 映像完整性。v1.0.58 不重複提示。另於 Windows 隔離目錄載入 v1.0.57 原模組，核對正式下載和快取中的完整檔案，8 項更新測試通過。
+
+停板、開啟安裝檔及退出程式以測試替身驗證，未操作真實教室或替換使用者 App。已裝同版試裝檔者請手動更新。真人 Google 授權、Drive 上下載和備份還原、原機 Finder 覆蓋安裝與前述 MAC-08 項目仍待補測。
