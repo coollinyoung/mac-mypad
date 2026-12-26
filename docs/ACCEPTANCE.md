@@ -44,3 +44,20 @@ MAC-08 乾淨 Apple Silicon、Intel 首次安裝及原機升級、MDM、Keychain
 | windows-google-pad | `c9709d421eecfb77392d7926fcadd188d5193910e7e4822146c1ef6d51f4235f` |
 | windows-ntpc-server | `68ec46bcd8ff3c9aef293948b47057e1d9548575cd7ddc56da0f6877b02a6575` |
 | windows-ntpc-pad | `9fde9f49f1bebfb4e56cc93e4971590c1e173417aebfaab9eace08e92c62a6be` |
+
+## 正式發布與線上更新驗收
+
+[GitHub Release v1.0.61](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.61) 已公開，確認 latest 指向本版。以未登入的連線核對專案首頁、Release、13 個異動路徑及四個不同的附件，另從 latest 下載通用 DMG 和校驗檔。逐檔核對位元組及 SHA-256，解開公開下載的離線包，內部清單 6 項均相符。
+
+| 正式附件 | 位元組 | SHA-256 |
+|---|---:|---|
+| [MyPad-macOS-1.0.61-universal.dmg](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.61/MyPad-macOS-1.0.61-universal.dmg) | 270,498,469 | `7af06f7b0cea34a5a477e07610113befc49759123b98597c825162fa62c67386` |
+| [MyPad-macOS-1.0.61-universal.dmg.sha256](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.61/MyPad-macOS-1.0.61-universal.dmg.sha256) | 99 | `4ab711b0113cf117afee0caedcb745b144227a0d7ef43ee18878bf458a9e3c93` |
+| [MyPad-macOS-Offline-v1.0.61.zip](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.61/MyPad-macOS-Offline-v1.0.61.zip) | 270,565,670 | `187d68dc36da1a0ec52fc91865475ec0273fe013ecc283c1ac96b1bad6872ff1` |
+| [MyPad-macOS-Offline-v1.0.61.zip.sha256](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.61/MyPad-macOS-Offline-v1.0.61.zip.sha256) | 98 | `7f6a647e862ea087d28b175e3105486bb28b0187196d86cb500911e5f7f88051` |
+
+[發布後更新驗收 51947163404](https://github.com/coollinyoung/mac-mypad/actions/runs/51947163404) 的 Apple Silicon 和 Intel 均通過。v1.0.60 可偵測及下載 v1.0.61，核對 SHA-256、隔離標記及 hdiutil 映像驗證。同版不重複提示。另用 v1.0.60 正式標籤的更新模組重新下載並檢查快取重用。停板、開啟與退出順序由測試函式記錄，未覆蓋教師電腦。實機操作仍待補測。
+
+離線操作說明另以 WebKit 和 Chrome 模擬離線使用，在 375、820 及 1440 像素寬度檢查六個導覽連結與快捷鍵說明。原 v1.0.60 下載頁及四個附件的公布校驗值均保留。
+
+離線包保存建置時的說明、規格與測試紀錄。外部校驗檔核對 ZIP 本身，以上公開下載及更新驗收於發布後補登。
