@@ -1,0 +1,60 @@
+import { copyFileSync, readFileSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { basename, dirname, join } from "node:path";
+
+// Keep the pinned engine untouched. Patch the editable Mac sources, then build
+// the client once so the packaged page uses the same hints and Drive messages.
+export async function stageBoardClient(upstream, board) {
+  const web = join(board, "src/web"), referenceWeb = join(upstream, "src/web");
+  copyFileSync("src/board-shortcuts.mjs", join(web, "board-shortcuts.mjs"));
+  const edits = {
+    "ai-client.js": [["'已選取，請按 Ctrl+C 複製。'", "boardHints.ai"]],
+    "presentation-client.js": [['"請按 Ctrl+C 複製網址。"', "boardHints.presentation"]],
+    "share-invitation.js": [["'已選取最新分享文字，請按 Ctrl+C 或長按複製。'", "boardHints.invitation"]],
+    "share-client.js": [['"請按 Ctrl+C，或長按選取內容複製。"', "boardHints.share"]],
+    "wall-ink-client.js": [
+      ["復原 (Ctrl+Z)", "復原"],
+      ["重做 (Ctrl+Y)", "重做"],
+      ["const launch=document.createElement('button');",
+       "ui.getElementById('undo').title=boardHints.undo;\nui.getElementById('redo').title=boardHints.redo;\n$&"],
+    ],
+  };
+  for (const [file, replacements] of Object.entries(edits)) {
+    const target = join(web, file);
+    let js = readFileSync(target, "utf8");
+    for (const [old, replacement] of replacements) {
+      if (js.split(old).length !== 2) throw Error("Review shortcut hints in " + file);
+      js = js.replace(old, replacement);
+    }
+    writeFileSync(target, 'import { boardHints } from "./board-shortcuts.mjs";\n' + js);
+  }
+
+  // Use the reference build's exact dependency tree, including pilot/client.js.
+  const { build } = createRequire(join(upstream, "package.json"))("esbuild");
+  const { outputFiles, metafile } = await build({
+    entryPoints: [join(referenceWeb, "client.js")],
+    bundle: true, format: "iife", platform: "browser", target: "es2022",
+    loader: { ".jpg": "dataurl" }, write: false, minify: true, metafile: true,
+    plugins: [{ name: "mac-board", setup(b) {
+      b.onResolve({ filter: /^\.\/board-shortcuts\.mjs$/ }, () => ({ path: join(web, "board-shortcuts.mjs") }));
+      b.onLoad({ filter: /[/\\]src[/\\]web[/\\][^/\\]+\.js$/ }, ({ path }) => {
+        if (dirname(path) !== referenceWeb) return;
+        return { contents: readFileSync(join(web, basename(path)), "utf8") };
+      });
+    } }],
+  });
+  const inputs = Object.keys(metafile.inputs);
+  if (!inputs.some(file => file.endsWith("/board-shortcuts.mjs")))
+    throw Error("Mac shortcut hints missing from the browser bundle");
+  if (inputs.some(file => /@firebase\/|firebase-client|classroom-client/.test(file)))
+    throw Error("Unexpected Firebase service included in browser bundle");
+  // Reuse the existing offline PDF assets, HTML and styles without recompressing them.
+  const dist = join(board, "dist/index.html");
+  const html = readFileSync(dist, "utf8");
+  const pdf = html.indexOf("globalThis.MYPAD_PDF_DATA=");
+  const start = html.indexOf(";\n", pdf);
+  const end = html.indexOf("</script>", start);
+  if (pdf < 0 || start < 0 || end < start || !html.startsWith("(()=>{", start + 2))
+    throw Error("Review the reference board client boundary");
+  writeFileSync(dist, html.slice(0, start + 2) + outputFiles[0].text.replace(/<\/script/gi, "<\\/script") + html.slice(end));
+}

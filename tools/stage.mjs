@@ -3,6 +3,7 @@ import path from "node:path";
 import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { stageDriveResource } from "./drive-resource.mjs";
+import { stageBoardClient } from "./board-client.mjs";
 import { readDesktopClient } from "../src/drive-client.mjs";
 import { driveScheme } from "../src/drive-return.mjs";
 const source = path.resolve(".work/upstream"), app = path.resolve(".work/mac");
@@ -24,23 +25,22 @@ cpSync("src/drive-return.mjs",path.join(boardRoot,"src/server/drive-return.mjs")
 const teacherDrive=path.join(boardRoot,"src/server/teacher-drive.mjs");
 writeFileSync(teacherDrive,read(teacherDrive).replaceAll("Windows","Mac"));
 execFileSync("git",["apply","--directory=.work/mac","--ignore-space-change","tools/drive-return.patch"],{stdio:"inherit"});
-// The reference build has both the editable page and an already bundled (ASCII) client.
-const escaped=s=>s.replace(/[^\x00-\x7F]/g,c=>"\\u"+c.charCodeAt(0).toString(16).toUpperCase().padStart(4,"0"));
 const dist=path.join(boardRoot,"dist/index.html");
 for(const f of [path.join(boardRoot,"src/web/Index.html"),dist])
   writeFileSync(f,read(f).replaceAll("Windows 電腦","Mac"));
-for(const f of [path.join(boardRoot,"src/web/teacher-drive-client.js"),dist]){
-  const encode=f===dist ? escaped : s=>s;
+{
+  const f=path.join(boardRoot,"src/web/teacher-drive-client.js");
   let script=read(f);
   for(const msg of ["缺少 Drive 授權設定，請使用完整的 MyPad 安裝程式。","此安裝包尚未內建 Drive 設定，請聯絡維護者更新。老師不需要填寫 JSON。"]){
-    if(!script.includes(encode(msg))) throw Error("Review upstream Drive status message");
-    script=script.replace(encode(msg),encode("這台 Mac 缺少有效的 Drive 設定。請換裝含 Drive 的完整 Mac 版，仍可使用本機 ZIP。"));
+    if(!script.includes(msg)) throw Error("Review upstream Drive status message");
+    script=script.replace(msg,"這台 Mac 缺少有效的 Drive 設定。請換裝含 Drive 的完整 Mac 版，仍可使用本機 ZIP。");
   }
-  const returnText=encode("，再回到這個面板。");
+  const returnText="，再回到這個面板。";
   if(!script.includes(returnText)) throw Error("Review Google Drive consent instructions");
-  script=script.replace(returnText,encode("。若瀏覽器詢問，請選擇打開「MyPad」，再回到此面板核對帳號。若顯示連線不安全，請按「返回」。"));
+  script=script.replace(returnText,"。若瀏覽器詢問，請選擇打開「MyPad」，再回到此面板核對帳號。若顯示連線不安全，請按「返回」。");
   writeFileSync(f,script);
 }
+await stageBoardClient(path.join(source, ".local/board"), boardRoot);
 for (const name of ["local-backup","broker","integration","roles","address","classroom"])
   copy("pilot/"+name+".mjs");
 const product = read(source+"/pilot/product.mjs");
