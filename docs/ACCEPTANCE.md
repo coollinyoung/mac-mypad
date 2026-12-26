@@ -62,3 +62,19 @@ MAC-08 乾淨 Apple Silicon、Intel 首次安裝及原機升級、MDM、Keychain
 | windows-google-server | `43252dc3628813c734a58fb7e1b9e0aded173a02596c1cd1b87f4c72de8ed2df` |
 | windows-ntpc-pad | `8293cafb18c1f1add4f929750e1ad5609682221ca169fea23951ea5ef738a038` |
 | windows-ntpc-server | `34b35f383efbf475ada96267cad29a3714cc77c559e30706eafd189847a3e109` |
+
+## 正式發布與線上更新驗收
+
+2026-12-27（臺灣時間）已發布 [v1.0.63](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.63)，標籤提交 `97238d1d0b159c6bfc607a309ab1ec7da68d21ed`。本段為發布後回讀，離線包保留建置時的驗收紀錄。
+
+- MAC-11 換卡恢復與 MAC-16 啟動診斷均納入驗證。看板運作中改選網卡後，MyPad 會重新驗證並恢復連線。原卡離線時，只自動切換到本次執行中唯一已驗證且硬體相符的替代網卡。無法判定時，請按「重新偵測」再選卡。
+- 以未登入方式回讀 15 份發布檔案，提交後另核對這份紀錄。實際下載 4 個不同附件，共 541,076,029 位元組。下列檔案逐一比對大小與 SHA-256，離線包內 6 項也全部相符。另核對 Latest 的通用 DMG 與其校驗檔，不重複計數。
+- [發布後更新測試](https://github.com/coollinyoung/mac-mypad/actions/runs/51981876815) 在 Intel、Apple Silicon 皆通過。v1.0.62 能偵測並下載 v1.0.63，檢查 SHA-256、隔離屬性及 hdiutil 映像驗證。另測更新快取重用，v1.0.63 不重複提示。
+- 通用 DMG 維持臨時簽章，無 Developer ID，未經 Apple 公證。首次安裝請按說明核對來源與雜湊。真人登入、實機換卡與 DNS、受管 iPad、Safari Drive 授權、雲端備份及兩種 Mac 實機安裝升級仍待補測。未操作正式教室、學生帳號或正式資料。
+
+| 下載 | 位元組 | SHA-256 |
+| --- | ---: | --- |
+| [MyPad-macOS-1.0.63-universal.dmg](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.63/MyPad-macOS-1.0.63-universal.dmg) | 270500831 | `7fe621faed80108a30add3e8878a560b15c313a456ebf566f58ed3ccdacba8ef` |
+| [MyPad-macOS-1.0.63-universal.dmg.sha256](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.63/MyPad-macOS-1.0.63-universal.dmg.sha256) | 99 | `f382d685a39dd23417a7d88b7a4af7ed92f8a015156e9d9cda1db3da2bf301d1` |
+| [MyPad-macOS-Offline-v1.0.63.zip](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.63/MyPad-macOS-Offline-v1.0.63.zip) | 270575001 | `3f6a80f5ed3a8f2b24c3e8f5404a896dfbf825b19cc7233a65fb432938764386` |
+| [MyPad-macOS-Offline-v1.0.63.zip.sha256](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.63/MyPad-macOS-Offline-v1.0.63.zip.sha256) | 98 | `cb127a833584823c8a8696138361c87445bbbe79f98eb51ec935fe9589253f17` |
