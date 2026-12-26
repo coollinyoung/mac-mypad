@@ -1,55 +1,46 @@
-# MyPad macOS 免啟用碼版 v1.0.60
+# MyPad macOS 免啟用碼版 v1.0.61
 
-**修正斷線停板後仍顯示綠燈和上次等待秒數的問題。** 適用 Apple Silicon 與 Intel，最低系統設定為 macOS 13。
+**看板現在會依您手上的裝置顯示快捷鍵。** Apple Silicon 和 Intel 共用同一份通用安裝檔，最低系統設定為 macOS 13。
 
-啟動中顯示藍燈，等待 DNS 更新時顯示橘燈，取消等待後回到灰燈。若網卡或憑證異常導致停板，畫面會改為紅燈，清除舊秒數、班級代碼及 QR 碼。較晚抵達的啟動回覆不會把狀態改回綠燈。
+**未經 Apple 公證。** 本版採 ad hoc 簽章，未使用 Developer ID。首次開啟時可能出現「Apple 無法驗證 MyPad」。請先核對下載來源、SHA-256 及學校管理政策。檔案損毀、惡意軟體警告或管理政策阻擋時請停止安裝。請勿停用 Gatekeeper 或移除隔離標記。[Apple 安全提示說明](https://support.apple.com/zh-tw/102445)
 
-1. 看到「已停止，請重新偵測網路」時，先恢復網路，再按「重新偵測」。若沒有可用網卡，請先檢查 Wi-Fi 或網路線。
-2. 確認選到學生能連上的網卡，再手動啟動。等待秒數從 0 開始。真實 IP 和虛擬 IP 都沿用原專屬網址與 Let’s Encrypt 公開憑證。
-3. 待專屬網址通過驗證後，教師以原帳號開啟看板，學生重掃新邀請。遇到憑證警告時請停止登入。
+## 複製與畫筆快捷鍵
 
-**未經 Apple 公證。** MyPad v1.0.60 只有 ad hoc 簽章，未使用 Developer ID。第一次打開時，macOS 門禁（Gatekeeper）可能提示「Apple 無法驗證 MyPad」。請先核對來源與檔案，再決定是否開啟。
+若瀏覽器無法自動複製，AI 助手、簡報下載網址、分享邀請文字及看板連結會保留選取內容。依畫面提示完成複製即可。
 
-**遇到下列情況請停止。** 來源不明、校驗失敗、系統指出檔案已損壞、已偵測到惡意軟體或會損害電腦時，請勿強制打開。學校管理的 Mac 須先取得授權。若 MDM 或校方政策阻擋，請洽資訊人員。
+| 開啟看板的裝置 | 複製已選取的內容 | 畫筆復原 | 畫筆重做 |
+|---|---|---|---|
+| Mac | ⌘C | ⌘Z | ⇧⌘Z（Shift + Command + Z） |
+| Windows、Linux | Ctrl+C | Ctrl+Z | Ctrl+Y |
+| iPhone、iPad、Android | 長按選取內容，再點「複製」 | 點「復原」 | 點「重做」 |
 
-## v1.0.60 正式建置驗收
+更新後從啟動程式重新開啟看板。已開著舊版看板的裝置請先保存編輯，再重新整理頁面。原教室專屬網址、使用者、看板、教材和備份均沿用。
 
-[GitHub Actions 51923820403](https://github.com/coollinyoung/mac-mypad/actions/runs/51923820403) 四項工作均通過。[建置原始碼](https://github.com/coollinyoung/mac-mypad/tree/3349fbd132426867e5dbce1ddc35f59c88c7fb93)。固定 Windows 來源測試 12 項、Mac 測試 51 項、相容性測試 35 項全數通過。另完成五種 iPhone WebKit 設定共 25 次模擬。
+## v1.0.61 建置與驗收
 
-- MAC-12 在隔離環境模擬網路中斷通知，確認紅燈、舊秒數及邀請清除、延遲回覆不覆寫停板、重新偵測及再次啟動從 0 秒計時。保留原網址、授權及資料。
-- Apple Silicon 與 Intel 驗證同一份通用映像，涵蓋掛載、架構、ad hoc 簽章結構、啟動、重啟、還原、說明與瀏覽器開啟。MAC-14 保留 Google Drive 的 macOS 授權回傳，無須關閉 Safari 安全警告。建置時兩端的公開更新測試指向當時的 v1.0.59。
-- Windows 與 Mac 分別產生 Google 及新北測試資料的整機和單板備份，由另一平台還原，核對 8 份 ZIP。建置產物已對照 Actions 的 SHA-256 及 DMG 校驗檔。
-- 正式下載、離線包與新版線上更新的結果另載於[公開驗收紀錄](https://github.com/coollinyoung/mac-mypad/blob/main/docs/ACCEPTANCE.md)。
+[GitHub Actions 51946061584](https://github.com/coollinyoung/mac-mypad/actions/runs/51946061584) 四項工作通過。[建置提交](https://github.com/coollinyoung/mac-mypad/tree/ec6cbdbd8f654d939c5c74b467b199d1bb1d95a2)。固定 Windows 參考環境 12 項、Mac 55 項、相容性 35 項，共 102 項通過，0 失敗、0 略過。另以五種 iPhone WebKit 設定完成 25 次模擬。
+
+- MAC-15 測試組裝後的看板。模擬 Mac、Windows 和 iPad，檢查四種複製失敗提示、選取範圍、焦點與成功複製。畫筆測試涵蓋實際傳送鍵盤事件及模擬觸控操作。保留原本的啟動器快捷鍵及 MAC-12 斷線狀態處理。
+- Apple Silicon 與 Intel 驗證同一份通用 DMG 的 SHA-256、掛載、雙架構、ad hoc 簽章結構、版本、啟動、重啟、說明及模擬還原。MAC-14 保留由 macOS 接收 Google Drive 授權結果的流程。建置階段兩個架構下載檢查的當時正式版為 v1.0.60。
+- Windows 和 Mac 各用 Google 與新北合成帳號產生整機及單板備份，由另一平台驗證還原，共 8 份 ZIP。下載建置產物後逐一重算校驗值。
+- [公開驗收紀錄](https://github.com/coollinyoung/mac-mypad/blob/main/docs/ACCEPTANCE.md) 另記發布後的附件下載與線上更新結果。
 
 ## 另列真人與實機補測
 
-MAC-08、受管 iPad Safari 成人教師雙登入、校內實際斷網及換卡、實際簽發續期和 DNS、乾淨 Mac 首次安裝及原機升級、MDM、Keychain 跨重啟、Safari 真人 Drive 授權及撤銷、雲端備份上傳與下載還原仍待驗證。只用隔離測試教室，遇到安全警告請停止。未用正式教室或學生帳號驗收。
+MAC-08 乾淨 Apple Silicon、Intel 首次安裝及原機升級、MDM、Keychain 跨重啟、Safari 與 Chrome 的實體鍵盤及剪貼簿、受管 iPad Safari 成人教師 Google 和新北雙登入、校內換卡與斷網、DNS 更新與憑證簽發續期、Safari 真人授權與撤銷、雲端備份上傳及還原仍待驗證。只用隔離測試教室，不操作正式學生或原教室。
 
 ### 建置產物校驗
 
 | 檔案或測試來源 | SHA-256 |
 |---|---|
-| MyPad-macOS-1.0.60-universal.dmg | `46f5dbc3dd1e47520806d4977575e6e67443179d3471780d2a4e265fb2b0027e` |
-| MyPad-macOS-1.0.60-universal.dmg.sha256 | `10af7335131d803f1f3bf3a327595fab3f49f8f44ff704d63ddc7d588eca4775` |
-| Actions 通用映像 ZIP | `5cd257f91a8750d3d0fcec677cc348fa6a0370a181426d5c9ce4619c113f776f` |
-| mac-google-server | `5745311d967cc3aa9a3d19a5036d7c4c0afef47c2e1187d8258d4d328104a358` |
-| mac-google-pad | `be6bf91384d230367d4df7a24c2d1c01216d67ee77cae39dcf9b3c25133cac6f` |
-| mac-ntpc-server | `4f13bd75d0d7c686daf0a9eccf765bb5f40064f6604a941a7787bef9570106d5` |
-| mac-ntpc-pad | `700440547bca9818d5850ac0b8a3eec1c6ce5ea0697606f67b0c22552bc5c37f` |
-| windows-google-server | `ab878915629cd5530c6643d29851786e29340ca843308579c1612b1424232724` |
-| windows-google-pad | `24e3e4cbde69b58cec7add661b9426d8ed5f2b58acebb54e944f9e5e9dee094e` |
-| windows-ntpc-server | `ef107c1aa29c1ce0246879ff472aeea9ab2a85ed3315d9adf5b49bd3c9f02bba` |
-| windows-ntpc-pad | `5eeabb5f0ea5fb009f7c96d938519d8e1b8362892d152eda337702b542b5764b` |
-
-## 正式發布與線上更新驗收
-
-[GitHub Release v1.0.60](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.60) 已公開。確認 latest 指向本版，專案首頁與下載頁均標示未經 Apple 公證。9 項主線文件與程式公開回讀相符。完整下載 4 個不同的正式附件，並從 latest 另行下載 DMG 和校驗檔。每次都比對位元組及 SHA-256。離線 ZIP 內 6 項檔案逐一通過校驗，含同一份通用 DMG。
-
-| 正式附件 | 位元組 | SHA-256 |
-|---|---:|---|
-| [MyPad-macOS-1.0.60-universal.dmg](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.60/MyPad-macOS-1.0.60-universal.dmg) | 270,497,697 | `46f5dbc3dd1e47520806d4977575e6e67443179d3471780d2a4e265fb2b0027e` |
-| [MyPad-macOS-1.0.60-universal.dmg.sha256](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.60/MyPad-macOS-1.0.60-universal.dmg.sha256) | 99 | `10af7335131d803f1f3bf3a327595fab3f49f8f44ff704d63ddc7d588eca4775` |
-| [MyPad-macOS-Offline-v1.0.60.zip](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.60/MyPad-macOS-Offline-v1.0.60.zip) | 270,562,125 | `a2a1af6b5ff114892c0eb6b30e46cac9c0b9fdfa0bd5ec24fbbc0623f4365c20` |
-| [MyPad-macOS-Offline-v1.0.60.zip.sha256](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.60/MyPad-macOS-Offline-v1.0.60.zip.sha256) | 98 | `ee512d8cb0c181855339031619f8ff22e255690d20e375f078a0251e4ec88c3e` |
-
-[發布後 GitHub Actions 51925154192](https://github.com/coollinyoung/mac-mypad/actions/runs/51925154192) 的 Apple Silicon 與 Intel 工作均通過。v1.0.59 可取得 v1.0.60，下載後通過 SHA-256、隔離標記及 hdiutil 驗證，同版不重複提示。停板、開啟與退出順序以測試函式記錄。另用前版更新模組獨立下載，重啟更新模組後可沿用快取。未覆蓋教師主機，真人與實機項目仍待補測。
+| MyPad-macOS-1.0.61-universal.dmg | `7af06f7b0cea34a5a477e07610113befc49759123b98597c825162fa62c67386` |
+| MyPad-macOS-1.0.61-universal.dmg.sha256 | `4ab711b0113cf117afee0caedcb745b144227a0d7ef43ee18878bf458a9e3c93` |
+| Actions 通用映像 ZIP | `680716b4049395df57da4f862ae0b3764ba0bfff1641886031d7902113fd4820` |
+| mac-google-server | `7397bd78f6fdf68db310e889769b714fc02500bd5d2d17f0ba2196325a5e0f48` |
+| mac-google-pad | `d78e355bc903467d09d726444297934528930724443fae62ac72c039992be8ec` |
+| mac-ntpc-server | `489729400333a91d0d46bac285260a3721bb5161a890bd926ff113749080f09e` |
+| mac-ntpc-pad | `1d19d08dbbab20ca4450ce8c023c59e76d5e745ca7a7a6784c9fb66aedafed6f` |
+| windows-google-server | `d4a4b8724eb02a6494a6b9049bb72bcff388a237b1905735898f9084991eeab3` |
+| windows-google-pad | `c9709d421eecfb77392d7926fcadd188d5193910e7e4822146c1ef6d51f4235f` |
+| windows-ntpc-server | `68ec46bcd8ff3c9aef293948b47057e1d9548575cd7ddc56da0f6877b02a6575` |
+| windows-ntpc-pad | `9fde9f49f1bebfb4e56cc93e4971590c1e173417aebfaab9eace08e92c62a6be` |
