@@ -1,9 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { registerHooks } from "node:module";
+import { registerHooks, syncBuiltinESMExports } from "node:module";
 import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
-import { tmpdir } from "node:os";
+import os, { tmpdir } from "node:os";
 import { publicRoots, publicClassroom, requireDedicated } from "../.work/mac/desktop/public-https.mjs";
 
 const row = { name:"en0", ip:"192.168.40.55", bits:24 };
@@ -43,6 +43,13 @@ test("real controller migrates saved IP preferences, refuses legacy IPC and neve
   // Replace only OS discovery and the network boundary. No live network, Keychain or DNS.
   const dir=await mkdtemp(join(tmpdir(),"mac-public-only-"));
   t.after(()=>rm(dir,{recursive:true,force:true}));
+  // 模擬實際連線狀態與偵測清單。即使清單還有 en0，消失的網卡也不能送出網址請求。
+  let plugged = true;
+  const network = t.mock.method(os, "networkInterfaces", () => plugged ? {
+    en0:[{address:row.ip, family:"IPv4", cidr:row.ip+"/24", mac:"02:00:00:00:00:01"}],
+  } : {});
+  syncBuiltinESMExports();
+  t.after(() => {network.mock.restore();syncBuiltinESMExports();});
   const hooks=registerHooks({load(url,context,next){
     if(url.endsWith("/desktop/network.mjs"))return {format:"module",shortCircuit:true,source:
       'export async function interfacesOnMac(){return {active:new Set(["en0"]),rows:{en0:[{address:"192.168.40.55",family:"IPv4",cidr:"192.168.40.55/24"}]}}}'};
@@ -85,6 +92,9 @@ test("real controller migrates saved IP preferences, refuses legacy IPC and neve
   assert.equal("lanAccepted" in await next.scan(),false);
   assert.equal((await readdir(dir)).includes("lan-consent.bin"),false);
   await assert.rejects(next.start(row,"",false,"dynv6"),/專屬網址/);
+  assert.equal(plans,2);
+  plugged = false;
+  await assert.rejects(next.start(row,"",false,"dynv6"),/網卡已變動/);
   assert.equal(plans,2);
   assert.deepEqual(await readFile(join(dir,"host.bin")),id);
   assert.equal((await readdir(dir)).some(n=>n.endsWith(".cer")||n.startsWith("tls-")),false);

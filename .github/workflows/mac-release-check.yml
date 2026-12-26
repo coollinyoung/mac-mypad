@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   check:
-    if: github.event_name == 'workflow_dispatch' || github.event.release.tag_name == 'v1.0.62'
+    if: github.event_name == 'workflow_dispatch' || github.event.release.tag_name == 'v1.0.63'
     strategy:
       fail-fast: false
       matrix:
@@ -21,7 +21,7 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
           node-version: '24'
-      - name: Verify v1.0.61 upgrade and same-version behavior
+      - name: Verify v1.0.62 upgrade and same-version behavior
         env:
-          MYPAD_VERIFY_RELEASE: '1.0.62'
+          MYPAD_VERIFY_RELEASE: '1.0.63'
         run: node tools/mac-download.mjs

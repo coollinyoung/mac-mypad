@@ -1,0 +1,307 @@
+--- a/desktop/service.mjs
++++ b/desktop/service.mjs
+@@ -1,3 +1,4 @@
++import { networkInterfaces } from "node:os";
+ import path from "node:path";
+ import { pathToFileURL } from "node:url";
+ import {
+@@ -159,6 +160,20 @@
+   if (!dnsReady) throw Error("專屬網址尚未指向這張網卡，請稍後重試並確認校園 DNS。");
+   throw Error("看板服務暫時無法連線。請確認網卡仍連線，再重試開啟看板。");
+ }
++// 僅在本次執行記住已成功開板的實體網卡，硬體位址不送到畫面或診斷。
++function hardware(row, adapters) {
++  const mac = adapters[row.name]?.find(n => !n.internal && n.address === row.ip && n.cidr === row.ip + "/" + row.bits)?.mac;
++  return mac && mac !== "00:00:00:00:00:00" ? mac : undefined;
++}
++export function replacement(rows, previous, verified, adapters = networkInterfaces()) {
++  if (!previous || rows.some(row => row.ip === previous.ip)) return;
++  const matches = rows.filter(row => {
++    const saved = verified.get(row.ip);
++    return !row.hotspot && !row.restricted && saved?.mac && saved.name === row.name &&
++      saved.bits === row.bits && hardware(row, adapters) === saved.mac;
++  });
++  if (matches.length === 1) return matches[0];
++}
+ export function controller({
+   directory,
+   crypto,
+@@ -170,6 +185,8 @@
+   // 控制器的生命週期跟著桌面程式，active 只代表本次執行的教室。停止服務不等於刪除教室資料。
+   const secret = vault(directory, crypto);
+   let active = null, restoring = false, driveTasks = 0, pendingDNS;
++  const verified = new Map();
++  let closing, lostAdapter, classroomName;
+   const host = (create = false) =>
+     simulate && simulate !== "fresh"
+       ? {
+@@ -230,6 +247,7 @@
+     }
+   }
+   async function scan() {
++    if (closing) await closing;
+     const h = host();
+     const settings = secret.read("mode.bin");
+     const { rows, blocked } = await networks(h);
+@@ -243,11 +261,13 @@
+       accessMode: "dynv6",
+       limitedIP: settings?.limitedIP || "",
+       preferred: settings?.preferred,
++      reconnect: replacement(rows, lostAdapter, verified),
+       blocked,
+       rows,
+     };
+   }
+   async function stop() {
++    lostAdapter = undefined;
+     const a = active;
+     if (!a) return;
+     active = null;
+@@ -290,6 +310,7 @@
+   }
+   async function start(selection, ipad, managed = false, accessMode = simulate ? "original" : undefined) {
+     // 網卡清單可能已過期，啟動前重新取得介面並核對選項。確認位址後才建立該 IP 的 HTTPS 端點。
++    if (closing) await closing;
+     if (restoring) throw Error("還原中，請稍候。");
+     if (active) throw Error("請先停止目前看板。");
+     const progress = (stage, seconds) => {
+@@ -298,7 +319,14 @@
+     progress("adapter");
+     const { rows, extraIP } = await networks(host());
+     const row = selectedInterface(rows, selection);
++    // 自動換卡也要重新偵測，不能以過期的清單、索引或同 IP 的另一張卡啟動。
++    const previous = lostAdapter;
++    lostAdapter = undefined;
++    if (selection.automatic && replacement(rows, previous, verified) !== row)
++      throw Error("可用網卡已變更，請重新偵測並選擇網卡。");
+     const { ip, name, bits } = row;
++    const mac = !simulate && hardware(row, networkInterfaces());
++    const presentOnAdapter = () => connected(row) && (!mac || hardware(row, networkInterfaces()) === mac);
+     // The only non-public listener is the isolated, fixed loopback self-test.
+     if (simulate) {
+       if (ip !== "127.0.0.1" || accessMode !== "original" || managed)
+@@ -319,12 +347,17 @@
+     // 專屬網址由部署方統一管理，不替個別教師建立同意紀錄。
+     const ipBroker = new Broker({ ...h, origin:ipOrigin });
+     let lan = null;
++    if (!simulate && !presentOnAdapter()) {
++      progress("adapter");
++      throw Error("網卡已變動，請重新偵測。");
++    }
+     if (!simulate) {
+       const controller = new AbortController();
+       try {
+         lan = await prepareLan({
+           broker:ipBroker, ip, secret, signal:controller.signal,
+           previousIP:secret.read("mode.bin")?.preferred?.ip,
++          expectedName:classroomName,
+           progress(stage, seconds) {
+             pendingDNS = stage === "waiting" ? controller : undefined;
+             progress(stage, seconds);
+@@ -355,7 +388,7 @@
+       }
+       info = {...inspect(fixture, ip), serverCert:fixture.cert, simulated:true};
+     }
+-    if (!simulate && !connected(row)) {
++    if (!simulate && !presentOnAdapter()) {
+       progress("adapter");
+       throw Error("位址已變動，請重新偵測。");
+     }
+@@ -397,7 +430,7 @@
+       if (simulate) version = await checkHealth(ipOrigin, fixture.ca);
+       else {
+         version = await readyClassroom(info, ip, {progress});
+-        const present = connected(row);
++        const present = presentOnAdapter();
+         if (!present || Date.now() >= info.expiry) {
+           progress(present ? "certificate" : "adapter");
+           throw Error("網卡或公開憑證已變動，請重新偵測。");
+@@ -431,12 +464,12 @@
+       // 非同步檢查可能在重新啟動後才返回。停止前要確認 active.app 仍是當時檢查的實例。
+       const watch = setInterval(async () => {
+         let offline =
+-          (!simulate && !connected(row)) || Date.now() >= info.expiry;
++          (!simulate && !presentOnAdapter()) || Date.now() >= info.expiry;
+         // 長時間授課不換班級邀請。只在驗證完整新鏈後替換未來連線的 SNI 憑證。
+         if (!offline && lan && Date.now() >= nextRenewal && active?.app === app) {
+           nextRenewal=Date.now()+12*3600000;
+           try {
+-            const next = await prepareLan({broker:ipBroker,ip,secret});
++            const next = await prepareLan({broker:ipBroker,ip,secret,expectedName:classroomName});
+             if(active?.app !== app) return;
+             transport.replace(next);
+             if (next.warning) nextRenewal=Date.now()+3600000;
+@@ -449,11 +482,21 @@
+         }
+         if (Date.now() >= info.expiry) offline = true;
+         if (offline && active?.app === app) {
+-          void stop().catch(() => {});
+-          notify({ offline: true, restricted: row.restricted });
++          // 先清除舊邀請，再等舊服務完全關閉。不因憑證到期或還原而換卡。
++          const adapterLost = !simulate && !restoring && !driveTasks && !!lan &&
++            info.expiry > Date.now() && !presentOnAdapter();
++          closing = stop();
++          if (adapterLost) lostAdapter = row;
++          closing.catch(() => { lostAdapter = undefined; }).finally(() => { closing = undefined; });
++          notify({ offline: true, restricted: row.restricted, adapterLost });
+         }
+       }, 5000);
+       info.ip = ip;
++      if (lan && !simulate) {
++        classroomName = info.name;
++        if (mac) verified.set(ip, {name, bits, mac});
++        else verified.delete(ip);
++      }
+       active = {
+         app,
+         driveActions: driveUI && desktopActions(app, driveUI.shell, driveUI.pickZip),
+--- a/desktop/ui.js
++++ b/desktop/ui.js
+@@ -57,6 +57,8 @@
+       ? "本機已保存 " + data.boardCount + " 個看板"
+       : "暫時無法讀取看板數量";
+ }
++// 切換前有開啟教師瀏覽器才重開，僅供掃碼的看板維持原操作方式。
++let switching = false, teacherBrowser;
+ const selectedRow = () =>
+   snapshot?.rows.find(
+     (r) =>
+@@ -98,6 +100,7 @@
+       resetStartup("等待啟動");
+       hint.textContent = prompt;
+       input();
++      if (switching && !$("start").disabled) execute("start", "switch");
+     });
+     address.textContent = row.ip;
+     detail.textContent = [
+@@ -280,12 +283,15 @@
+ async function execute(cmd, value) {
+   if (busy) return;
+   const id = ++commandId;
+-  const openAfterStart = cmd === "launch";
++  const resuming = cmd === "start" && (value === "switch" || value === "automatic");
++  const openAfterStart = cmd === "launch" || (resuming && !!teacherBrowser);
++  const browser = resuming ? teacherBrowser : undefined;
+   if (openAfterStart) cmd = "start";
+   if (cmd === "start") {
++    switching = false;
+     diagnosis.start();
+     beginWait();
+-    state("正在啟動看板…");
++    state(resuming ? "換卡後正在恢復連線…" : "正在啟動看板…");
+   }
+   if (cmd === "scan") resetStartup("偵測中…", "working");
+   if (cmd === "stop") resetStartup("停止中…", "working");
+@@ -318,12 +324,13 @@
+       $("browserHint").hidden = true;
+       diagnosis.start("browser");
+       const result = await invoke("openBoard", value);
++      teacherBrowser = ["safari", "chrome"].includes(value) ? value : "default";
+       if (diagnosis.result === "running") diagnosis.show("browser", "pending");
+       return result;
+     }
+     const row = selectedRow();
+     let r = cmd === "start"
+-      ? await invoke("start", row, $("ipad").value.trim(), false, "dynv6")
++      ? await invoke("start", value === "automatic" ? {...row, automatic:true} : row, $("ipad").value.trim(), false, "dynv6")
+       : await invoke(cmd);
+     if (cmd === "copyUrl") {
+       clearTimeout(copyTimer);
+@@ -340,18 +347,31 @@
+       }
+     }
+     if (cmd === "stop") {
++      switching = value === "switch";
+       view(false);
+       r = await invoke("scan");
+     }
+     if (r.rows) setup(r);
+-    if (cmd === "stop" && value === "switch") {
+-      notice(
+-        "看板已停止。請選擇網卡再啟動。重啟後請重掃專屬網址的 QR Code。",
+-      );
++    if (cmd === "scan" && value === "lost") {
++      const next = r.rows.find(row => row.ip === r.reconnect?.ip &&
++        row.name === r.reconnect.name && row.bits === r.reconnect.bits);
++      if (next && !next.restricted && !next.hotspot) {
++        choice = next;
++        showNetworks(r);
++        setBusy(false);
++        return execute("start", "automatic");
++      }
++      resetStartup("已停止，請重新偵測網路", "error");
++      diagnosis.show("adapter", "failed");
++      switching = true;
++    }
++    if (switching && r.rows) {
++      notice("看板已停止。選擇另一張網卡後會自動恢復連線。學生請重掃新 QR 碼。");
+       $("ip").querySelector("input:checked, input")?.focus();
+     }
+     if (cmd === "start") {
+       if (!r.publicTLS || !r.classroom) throw Error("未取得專屬網址，請重新啟動。");
++      teacherBrowser = openAfterStart ? browser || "default" : undefined;
+       view(true);
+       firstTeacher(r.firstTeacher);
+       roles.setTime(r.studentFrom);
+@@ -377,11 +397,12 @@
+       if (openAfterStart) {
+         state("開啟瀏覽器…");
+         diagnosis.show("browser");
+-        await invoke("openBoard");
++        await invoke("openBoard", browser === "default" ? undefined : browser);
+         if (diagnosis.result === "running") diagnosis.show("browser", "pending");
+       } else diagnosis.show("https", "ready");
+       endWait("ready");
+       state("看板運作中");
++      if (resuming && !r.warning) notice("已恢復連線。教師請使用原帳號，學生請重掃本次 QR 碼。");
+     }
+   } catch (e) {
+     if (id !== commandId) return;
+@@ -436,11 +457,18 @@
+   }
+   if (Number.isInteger(m.macPercent)) showMacProgress(m.macPercent);
+   if (m.offline) {
++    const recover = m.adapterLost && live && !busy && !m.restricted;
++    switching = false;
+     ++commandId;
+     view(false);
+     setBusy(false);
+     notice();
+     resetStartup("已停止，請重新偵測網路", "error");
++    if (recover) {
++      $("confirm").close();
++      void execute("scan", "lost");
++      return;
++    }
+     error(
+       m.restricted
+         ? "公網授權、網路或憑證無法核對，看板已停止，請重新偵測。"
+@@ -485,7 +513,7 @@
+   const dialog = $("confirm");
+   $("confirmTitle").textContent = "切換連線網卡";
+   $("confirmBody").textContent =
+-    "切換前會停止目前看板，中斷已連線的裝置。重新啟動後請重掃專屬網址的 QR Code。";
++    "切換會中斷目前連線。選擇另一張網卡後將自動驗證並恢復看板，學生須重掃新 QR 碼。";
+   $("confirmYes").textContent = "停止並選擇網卡";
+   dialog.returnValue = "";
+   dialog.onclose = () => {
+--- a/desktop/lan-https.mjs
++++ b/desktop/lan-https.mjs
+@@ -152,6 +152,7 @@
+     pause = wait,
+     now = Date.now,
+     previousIP,
++    expectedName,
+     progress = () => {},
+     signal,
+   },
+@@ -162,7 +163,8 @@
+     if (onlyCertificate ? ip !== undefined : !(privateIP(ip) || classroomPublic(ip))) throw Error();
+     progress("plan");
+     const { name } = await broker.lan("plan");
+-    if (!trialName(name)) throw Error();
++    // 換卡只更新位址。若回傳了不同教室，須在寫入 DNS 或申請憑證之前停止。
++    if (!trialName(name) || (expectedName && name !== expectedName)) throw Error();
+     const file = "lan-" + name + ".bin",
+       pending = "txt-" + name + ".bin";
+     const update = (action, value) => broker.lan(action, name, value);

@@ -239,7 +239,7 @@ test("Mac network switching retains the dedicated hostname, rotates the invitati
   assert.equal(await page.inputValue("#connectionUrl"),"");
   assert.ok(await page.isDisabled("#start"));
   await page.check("#ip input");
-  await page.click("#start");
+  // 改選後自動重連，不再按第二次啟動。
   await page.waitForSelector("#shareQr:visible");
   assert.ok(url!==invitation && url.startsWith(origin+"/class#"));
   assert.match(await page.innerText("#network"),/en1/);
