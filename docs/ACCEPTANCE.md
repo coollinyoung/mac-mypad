@@ -53,3 +53,20 @@ MAC-08 乾淨 Apple Silicon、Intel 首次安裝及原機升級、MDM、Keychain
 | windows-google-server | `d8ffc077ffe80b2a0b15aea4e216bc604fd17ba4d8f7717e52bcd11a42653b94` |
 | windows-ntpc-pad | `6e1296c01157952730fd80bd81a876c42f05040ef4fb3d089664357457678c1c` |
 | windows-ntpc-server | `cf197b27868e09c2f7f7ababc6adb0301af4d889f7a80d245c0e53bfeefbf934` |
+
+## 正式發布與線上更新驗收
+
+2026-12-26 發布 [v1.0.62 正式版](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.62)，標籤提交為 [f9acdbea25](https://github.com/coollinyoung/mac-mypad/tree/f9acdbea25c9858784062368671110d404bf0c83)。原網址與資料位置沿用。首次安裝與更新均維持 ad hoc 簽章，無 Developer ID、未經 Apple 公證。
+
+從固定公開網址重新下載 4 個附件，共 541,088,859 位元組，檔案長度與 SHA-256 都符合建置產物。完整離線包另核對外部校驗檔、包內 6 項校驗及內附 DMG。發布前後比對 14 項公開程式與文件，提交後另回讀本紀錄。重複下載不另計附件數。
+
+| 正式下載 | 位元組 | SHA-256 |
+|---|---:|---|
+| [MyPad-macOS-1.0.62-universal.dmg](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.62/MyPad-macOS-1.0.62-universal.dmg) | 270508958 | `2ec4be0b393b1ca7fd3e2cc6e0b5c4261e3b63845071545711584e627e2a24ca` |
+| [MyPad-macOS-1.0.62-universal.dmg.sha256](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.62/MyPad-macOS-1.0.62-universal.dmg.sha256) | 99 | `ba25ec22a06fb2da4c3d6d9026da5165ca83cb40ac2168b5b4ab85db1e44c250` |
+| [MyPad-macOS-Offline-v1.0.62.zip](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.62/MyPad-macOS-Offline-v1.0.62.zip) | 270579704 | `6711c68e84ecba2a55554370cb638aadc2d1f61e3715fcbd2e38a4c879cb6b08` |
+| [MyPad-macOS-Offline-v1.0.62.zip.sha256](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.62/MyPad-macOS-Offline-v1.0.62.zip.sha256) | 98 | `eced66ae053dda86a6617a71782e617cfbcc144b0be79f7788174edc8af9cca3` |
+
+[發布後 GitHub Actions 51965417114](https://github.com/coollinyoung/mac-mypad/actions/runs/51965417114) 的 Intel 與 Apple Silicon 兩項工作均通過。兩種架構均從 v1.0.61 偵測 v1.0.62，下載正式 DMG，核對 SHA-256、隔離標記與 hdiutil 驗證，同版不再提示。另由舊版更新模組核對下載與快取重用，最新下載入口和固定版本的 DMG 與校驗檔一致。
+
+本次驗收未覆蓋使用者的應用程式。真人與實機項目依上方 MAC-08 另列補測。
