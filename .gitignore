@@ -20,3 +20,5 @@
 !/tools/teacher-network.patch
 !/tools/start-status.patch
 !/tools/drive-return.patch
+!/tools/start-diagnostics.patch
+!/src/startup-diagnostics.js
