@@ -40,6 +40,7 @@ for(const f of [path.join(boardRoot,"src/web/Index.html"),dist])
   script=script.replace(returnText,"。若瀏覽器詢問，請選擇打開「MyPad」，再回到此面板核對帳號。若顯示連線不安全，請按「返回」。");
   writeFileSync(f,script);
 }
+execFileSync("git", ["apply", "--no-index", "--directory=.work/mac/base/board", "--ignore-space-change", "tools/board-unsaved.patch"], {stdio:"inherit"});
 await stageBoardClient(path.join(source, ".local/board"), boardRoot);
 for (const name of ["local-backup","broker","integration","roles","address","classroom"])
   copy("pilot/"+name+".mjs");

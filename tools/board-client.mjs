@@ -6,6 +6,7 @@ import { basename, dirname, join } from "node:path";
 // the client once so the packaged page uses the same hints and Drive messages.
 export async function stageBoardClient(upstream, board) {
   const web = join(board, "src/web"), referenceWeb = join(upstream, "src/web");
+  copyFileSync("src/unsaved-changes.js", join(web, "unsaved-changes.js"));
   copyFileSync("src/board-shortcuts.mjs", join(web, "board-shortcuts.mjs"));
   const edits = {
     "ai-client.js": [["'已選取，請按 Ctrl+C 複製。'", "boardHints.ai"]],
@@ -36,6 +37,7 @@ export async function stageBoardClient(upstream, board) {
     bundle: true, format: "iife", platform: "browser", target: "es2022",
     loader: { ".jpg": "dataurl" }, write: false, minify: true, metafile: true,
     plugins: [{ name: "mac-board", setup(b) {
+      b.onResolve({ filter: /^\.\/unsaved-changes\.js$/ }, () => ({ path: join(web, "unsaved-changes.js") }));
       b.onResolve({ filter: /^\.\/board-shortcuts\.mjs$/ }, () => ({ path: join(web, "board-shortcuts.mjs") }));
       b.onLoad({ filter: /[/\\]src[/\\]web[/\\][^/\\]+\.js$/ }, ({ path }) => {
         if (dirname(path) !== referenceWeb) return;

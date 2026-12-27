@@ -23,3 +23,5 @@
 !/tools/start-diagnostics.patch
 !/src/startup-diagnostics.js
 !/tools/adapter-recovery.patch
+!/tools/board-unsaved.patch
+!/src/unsaved-changes.js
