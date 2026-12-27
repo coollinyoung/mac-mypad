@@ -53,9 +53,16 @@ export async function stageBoardClient(upstream, board) {
     throw Error("Mac shortcut hints missing from the browser bundle");
   if (inputs.some(file => /@firebase\/|firebase-client|classroom-client/.test(file)))
     throw Error("Unexpected Firebase service included in browser bundle");
-  // Reuse the existing offline PDF assets, HTML and styles without recompressing them.
+  // INK-01: the pinned page already embeds its CSS. Keep both copies in sync.
+  const fullHeight = (source) => {
+    const rule = "body:has(> #board.has-ink:not([hidden])) { min-height: var(--ink-page-height, 0px); }";
+    if (source.split(rule).length !== 2) throw Error("Review upstream ink height rule");
+    return source.replace(rule, "body:has(> #board.has-ink:not([hidden])) { min-height: max(100vh, var(--ink-page-height, 0px)); }");
+  };
+  const css = join(web, "styles.css");
+  writeFileSync(css, fullHeight(readFileSync(css, "utf8")));
   const dist = join(board, "dist/index.html");
-  const html = readFileSync(dist, "utf8");
+  const html = fullHeight(readFileSync(dist, "utf8"));
   const pdf = html.indexOf("globalThis.MYPAD_PDF_DATA=");
   const start = html.indexOf(";\n", pdf);
   const end = html.indexOf("</script>", start);
