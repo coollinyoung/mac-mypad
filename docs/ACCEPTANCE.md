@@ -45,3 +45,16 @@ MAC-08 乾淨 Apple Silicon、Intel 首次安裝及原機升級、MDM、Keychain
 | mac-google-pad | `83c53f5fb7ed1302ae148eba257297d53a1e77d5b97e3b5ea0d9683dfd5b97e4` |
 | mac-ntpc-server | `f084470a03454a4bcc334cef024b6f24b158b7750bfbb0bad98d3688395622d7` |
 | mac-ntpc-pad | `1810a6879b014627ddc1a434b92e2650085a99b1622c6eda1e7a0e67840c7410` |
+
+## 正式發布後的公開下載及更新驗收
+
+公開回讀 12 個異動檔案。透過公開網址下載 [v1.0.69](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.69) 的 4 個附件，共 542,963,895 位元組。逐檔比對大小及 SHA-256，核對固定與 latest 的 DMG 及校驗檔，完整離線包內 11 份檔案相符。
+
+[發布後驗收 52138330626](https://github.com/coollinyoung/mac-mypad/actions/runs/52138330626) 在 Apple Silicon 與 Intel 均檢查 v1.0.68 → v1.0.69、同版不重複提示、公開下載、SHA-256、隔離標記及映像檔驗證。另在隔離目錄測過下載及快取。未經 Apple 公證，真人和實機另列補測。
+
+| 檔案 | 位元組 | SHA-256 |
+|---|---:|---|
+| [MyPad-macOS-1.0.69-universal.dmg](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.69/MyPad-macOS-1.0.69-universal.dmg) | 270542814 | `aa3a66cc63730b4419dc42443500831526a0accec33b3c181f08a464c8b9fef8` |
+| [MyPad-macOS-1.0.69-universal.dmg.sha256](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.69/MyPad-macOS-1.0.69-universal.dmg.sha256) | 99 | `e3062028a41f12228a1cc1614670c13052051c302c95af9cd02b4d90470c34a2` |
+| [MyPad-macOS-Offline-v1.0.69.zip](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.69/MyPad-macOS-Offline-v1.0.69.zip) | 272420884 | `93376548a352f1a2c51c0108074a39eeb6e0cd911cc6cc2ba8b72930165b6f7d` |
+| [MyPad-macOS-Offline-v1.0.69.zip.sha256](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.69/MyPad-macOS-Offline-v1.0.69.zip.sha256) | 98 | `3ec02d7cc433e4983d017f44d4d42215d7f4e5f4a55e413958ab76abbdeb3920` |
