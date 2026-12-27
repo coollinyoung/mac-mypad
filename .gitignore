@@ -35,3 +35,8 @@
 !/src/learning-rules.js
 !/src/learning-client.js
 !/src/learning-style.js
+
+!/tools/board-model-key.patch
+!/src/model-key.js
+!/docs/MyPad-AI-API.html
+!/docs/MyPad-AI-API.pdf
