@@ -25,3 +25,8 @@
 !/tools/adapter-recovery.patch
 !/tools/board-unsaved.patch
 !/src/unsaved-changes.js
+!/tools/board-participation.patch
+!/src/participation.js
+!/src/participation-data.js
+!/src/participation-client.js
+!/src/participation-style.js
