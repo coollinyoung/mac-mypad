@@ -37,6 +37,7 @@ export async function stageBoardClient(upstream, board) {
     bundle: true, format: "iife", platform: "browser", target: "es2022",
     loader: { ".jpg": "dataurl" }, write: false, minify: true, metafile: true,
     plugins: [{ name: "mac-board", setup(b) {
+      b.onResolve({ filter: /^\.\/learning(?:-client|-rules|-style)?\.js$/ }, ({path}) => ({path:join(referenceWeb,basename(path))}));
       b.onResolve({ filter: /^\.\/participation(?:-client|-data|-style)?\.js$/ }, ({path}) => ({path:join(referenceWeb,basename(path))}));
       b.onResolve({ filter: /^\.\/unsaved-changes\.js$/ }, () => ({ path: join(web, "unsaved-changes.js") }));
       b.onResolve({ filter: /^\.\/board-shortcuts\.mjs$/ }, () => ({ path: join(web, "board-shortcuts.mjs") }));

@@ -30,3 +30,8 @@
 !/src/participation-data.js
 !/src/participation-client.js
 !/src/participation-style.js
+!/tools/board-learning.patch
+!/src/learning.js
+!/src/learning-rules.js
+!/src/learning-client.js
+!/src/learning-style.js
