@@ -1,0 +1,133 @@
+--- a/desktop/service.mjs
++++ b/desktop/service.mjs
+@@ -341,7 +341,11 @@
+       : row.restricted ? null : restrict(row, ipad);
+     // 專屬網址由部署方統一管理，不替個別教師建立同意紀錄。
+     const ipBroker = new Broker({ ...h, origin:ipOrigin });
+-    const previousIP = !simulate && secret.read("mode.bin")?.preferred?.ip;
++    const preferred = !simulate && secret.read("mode.bin")?.preferred;
++    const previousIP = preferred?.ip;
++    const switched = !simulate && !!(selection.automatic || secret.read("lan-switch.bin")?.pending ||
++      (previousIP && (previousIP !== ip || (preferred.name && preferred.name !== name) ||
++        (preferred.bits != null && preferred.bits !== bits))));
+     let lan = null;
+     if (!simulate && !presentOnAdapter()) {
+       progress("adapter");
+@@ -367,7 +371,7 @@
+           retry, sameAdapter: mac ? presentOnAdapter : undefined,
+           progress(stage, seconds) {
+             pendingDNS = (stage === "waiting" || stage === "addressReconnect") ? controller : undefined;
+-            progress(stage, seconds);
++            notify({startup:stage, seconds, switched});
+           },
+         });
+       } finally {
+@@ -382,6 +386,7 @@
+       : publicClassroom(createClassroom(origin, {localIP:ip, legacy, single:!!ipad}),lan.info, () => {
+           if (active?.url !== url) return;
+           clearTimeout(active.browserTimer);
++          active.switched = false;
+           notify({browserConnected:true});
+         });
+     const url = classroom?.url ?? boardURL(ip);
+@@ -438,7 +443,7 @@
+       else {
+         version = await checkConnection(info, ip, {
+           progress, valid:presentOnAdapter,
+-          switched:!!((previousIP && previousIP !== ip) || secret.read("lan-switch.bin")?.pending),
++          switched,
+         });
+         const present = presentOnAdapter();
+         if (!present || Date.now() >= info.expiry) {
+@@ -512,7 +517,7 @@
+         else verified.delete(ip);
+       }
+       active = {
+-        app, presentOnAdapter,
++        app, presentOnAdapter, switched,
+         driveActions: driveUI && desktopActions(app, driveUI.shell, driveUI.pickZip),
+         info,
+         broker,
+@@ -565,6 +570,7 @@
+         if (a === active) notify({openingStage: stage});
+       };
+       await checkConnection(a.info, a.ip, {
++        switched:a.switched,
+         progress, valid:() => a === active && a.presentOnAdapter(),
+       });
+       progress("browser");
+@@ -572,7 +578,7 @@
+       // 作業系統接受網址不代表 Chrome 已連上。只提示重開，避免自動開出重複分頁。
+       a.browserTimer = setTimeout(() => {
+         if (a === active) notify({browserConnected:false});
+-      }, 8000);
++      }, a.switched ? 40000 : 8000);
+       return () => clearTimeout(a.browserTimer);
+     },
+     async drive(command, email, arg, checksum) {
+--- a/desktop/ui.js
++++ b/desktop/ui.js
+@@ -194,7 +194,10 @@
+   refused: "看板服務拒絕連線",
+   timeout: "HTTPS 連線逾時",
+ };
++const switchMessage = "換網卡重新連線，自動嘗試3次，可以按取消。第一次連接成功後，往後可加快速度，請耐心等待...";
++let switchingConnection = false;
+ $("cancelDNS").onclick = async () => {
++  if ($("switchText")) $("switchText").textContent = "正在取消等待…";
+   $("cancelDNS").disabled = true;
+   state("正在取消等待…");
+   await window.pilot.call("cancelDNS");
+@@ -282,6 +285,8 @@
+   if (!pending) {
+     $("cancelDNS").hidden = true;
+     $("startup").append($("cancelDNS"));
++    switchingConnection = false;
++    $("switchStatus")?.remove();
+     $("cancelDNS").textContent = "取消等待";
+     input();
+   }
+@@ -434,6 +439,30 @@
+ }
+ window.pilot.change((m) => {
+   if (busy && Number.isInteger(m.attempt) && Number.isInteger(m.total)) {
++    if (m.total === 3) {
++      switchingConnection = true;
++      const text = switchMessage + "（第 " + m.attempt + "／3 次）";
++      if (live) {
++        if (!$("switchStatus")) {
++          const box = document.createElement("div");
++          box.id = "switchStatus";
++          box.className = "connection-status";
++          const label = document.createElement("span");
++          label.id = "switchText";
++          label.className = "phase";
++          label.setAttribute("role", "status");
++          box.append(label, $("cancelDNS"));
++          $("live").prepend(box);
++        }
++        $("switchText").textContent = text;
++      } else {
++        $("startup").dataset.phase = "waiting";
++        state(text);
++      }
++      $("cancelDNS").hidden = false;
++      $("cancelDNS").disabled = false;
++      return;
++    }
+     const label = m.confirming ? "換卡後再次確認連線" : "正在重試 DNS 與 HTTPS";
+     const text = label + "（第 " + m.attempt + "／" + m.total + " 次）";
+     if (live) $("startupDiagnostics").append($("cancelDNS"));
+@@ -444,10 +473,11 @@
+   }
+   if (waitStart !== undefined && !live && diagnosis.knows(m.startup)) {
+     diagnosis.show(m.startup);
++    if (switchingConnection && ["verifyDNS", "https"].includes(m.startup)) return;
+     if (!Object.hasOwn(startupText, m.startup)) return;
+     const waiting = m.startup === "waiting" || m.startup === "addressReconnect";
+     $("startup").dataset.phase = waiting ? "waiting" : "working";
+-    state(m.startup === "waiting" && Number.isFinite(m.seconds)
++    state(waiting && m.switched ? switchMessage : m.startup === "waiting" && Number.isFinite(m.seconds)
+       ? "等待 DNS 更新… 最多再等 " + m.seconds + " 秒"
+       : startupText[m.startup]);
+     $("cancelDNS").hidden = !waiting;
