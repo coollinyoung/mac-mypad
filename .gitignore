@@ -38,5 +38,7 @@
 
 !/tools/board-model-key.patch
 !/src/model-key.js
+!/src/ai-provider.js
+!/src/ai-schema.js
 !/docs/MyPad-AI-API.html
 !/docs/MyPad-AI-API.pdf

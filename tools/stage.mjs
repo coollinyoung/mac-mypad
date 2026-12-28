@@ -44,7 +44,7 @@ execFileSync("git", ["apply", "--no-index", "--directory=.work/mac/base/board", 
 execFileSync("git", ["apply", "--no-index", "--directory=.work/mac/base/board", "--ignore-space-change", "tools/board-participation.patch"], {stdio:"inherit"});
 execFileSync("git", ["apply", "--no-index", "--directory=.work/mac/base/board", "--ignore-space-change", "tools/board-learning.patch"], {stdio:"inherit"});
 execFileSync("git", ["apply", "--no-index", "--directory=.work/mac/base/board", "--ignore-space-change", "tools/board-model-key.patch"], {stdio:"inherit"});
-for (const file of ["participation.js", "participation-client.js", "participation-data.js", "participation-style.js", "learning-rules.js", "learning.js", "learning-client.js", "learning-style.js", "model-key.js"])
+for (const file of ["participation.js", "participation-client.js", "participation-data.js", "participation-style.js", "learning-rules.js", "learning.js", "learning-client.js", "learning-style.js", "model-key.js", "ai-provider.js", "ai-schema.js"])
   cpSync(path.join("src", file), path.join(boardRoot, "src/web", file));
 await stageBoardClient(path.join(source, ".local/board"), boardRoot);
 for (const name of ["local-backup","broker","integration","roles","address","classroom"])
