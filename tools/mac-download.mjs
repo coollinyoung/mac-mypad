@@ -11,7 +11,7 @@ try {
   const expected=process.env.MYPAD_VERIFY_RELEASE;
   const events = [];
   const command = macUpdates({
-    current:expected ? "1.0.70" : "1.0.49", cache, progress:()=>{},
+    current:expected ? "1.0.71" : "1.0.49", cache, progress:()=>{},
     confirm:async () => true,
     stop:async () => events.push("stop"),
     open:async file => {

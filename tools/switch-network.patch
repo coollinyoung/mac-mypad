@@ -1,0 +1,77 @@
+--- a/pilot/broker.mjs
++++ b/pilot/broker.mjs
+@@ -1,4 +1,4 @@
+-import { AddressError, addressRejection, connectionFailure } from "./address-update.mjs";
++import { freshAddressRequest, AddressError, addressRejection, connectionFailure } from "./address-update.mjs";
+ import { request as httpsRequest } from "node:https";
+ import { setTimeout as pause } from "node:timers/promises";
+
+@@ -78,7 +78,7 @@
+     let received = false;
+     try {
+       const send = address && classroomPublic(data.value) && this.#request === fetch
+-        ? (url, args) => boundAddressRequest(url, args, data.value) : this.#request;
++        ? (url, args) => boundAddressRequest(url, args, data.value) : address && this.#request === fetch ? freshAddressRequest : this.#request;
+       const res = await send(this.site + "/v2/" + method, {
+         method: "POST",
+         redirect: "error",
+--- a/desktop/lan-https.mjs
++++ b/desktop/lan-https.mjs
+@@ -62,30 +62,50 @@
+   const changed = previousIP && previousIP !== ip;
+   if (!fresh && !classroomPublic(ip) && !changed && await addressMatches(name, ip, resolve, 2500, signal)) return;
+   const resume = !!retry?.resume && retry.resume === name && privateIP(ip) && !!sameAdapter;
+-  if (sameAdapter && !sameAdapter()) {
++  if (sameAdapter && !await sameAdapter()) {
+     progress("adapter");
+     throw Error(message.adapter);
+   }
+   if (!resume) await publishAddress({ip, update, progress, signal, pause, sameAdapter});
+   const started = clock();
+-  let slept = 0, reason = "waiting";
+-  const left = () => dnsBudget - Math.max(clock() - started, slept);
++  let slept = 0, reason = "waiting", budget = dnsBudget;
++  const left = () => budget - Math.max(clock() - started, slept);
+   for (let attempt = 0; ; attempt++) {
+     const remaining = left();
+-    if (remaining <= 0) break;
++    if (remaining <= 0) {
++      // 只有已完成更新的換卡流程遇到舊值或混合結果才續查，絕不補寫 A 紀錄。
++      if (budget !== dnsBudget || !changed || !sameAdapter ||
++          !["dnsDifferent", "dnsMixed"].includes(reason)) break;
++      signal?.throwIfAborted();
++      if (!await sameAdapter()) {
++        progress("adapter");
++        throw Error(message.adapter);
++      }
++      signal?.throwIfAborted();
++      budget += 45000;
++      continue;
++    }
+     progress("waiting", Math.ceil(remaining / 1000));
+     // 少數校園解析器回覆較慢。保留原本的總上限，最後一次短查詢不覆蓋已取得的有效診斷。
+     const limit = reason === "dnsSlow" ? 6500 : 2500;
+     const result = await addressResult(name, ip, resolve, Math.min(limit, remaining), signal);
+-    if (result === "match" && left() > 0) return;
++    signal?.throwIfAborted();
++    if (result === "match" && left() > 0) {
++      if (changed && sameAdapter && !await sameAdapter()) {
++        progress("adapter");
++        throw Error(message.adapter);
++      }
++      signal?.throwIfAborted();
++      if (left() > 0) return;
++    }
+     if (result !== "match" && (result !== "dnsSlow" || remaining >= limit)) reason = result;
+     const delay = Math.min(250 * 2 ** attempt, 3000, left());
+-    if (delay <= 0) break;
++    if (delay <= 0) continue;
+     await pause(delay, undefined, {signal});
+     slept += delay;
+   }
+   signal?.throwIfAborted();
+-  if (!resume && privateIP(ip) && retry && sameAdapter?.()) retry.remember(name);
++  if (!resume && privateIP(ip) && retry && await sameAdapter?.() && !signal?.aborted) retry.remember(name);
+   if (reason !== "waiting") progress(reason);
+   throw Error(message.waiting);
+ }

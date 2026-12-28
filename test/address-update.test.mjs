@@ -1,3 +1,4 @@
+import { freshAddressRequest } from "../.work/mac/pilot/address-update.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import os from "node:os";
@@ -83,7 +84,7 @@ test("短暫重連期間取消或換卡時停止，反覆連不上也不循環",
   }
 });
 
-test("等滿 75 秒分辨另一個位址、混合、查無與逾時，手動再查不重寫",async()=>{
+test("等滿 75 或 120 秒分辨另一個位址、混合、查無與逾時，手動再查不重寫",async()=>{
   for (const [answer,expected] of [[old,"dnsDifferent"],[[...old,...good],"dnsMixed"],[[],"dnsEmpty"],[null,"dnsSlow"]]) {
     let elapsed=0, saved, writes=0;
     const stages=[];
@@ -92,7 +93,7 @@ test("等滿 75 秒分辨另一個位址、混合、查無與逾時，手動再�
       retry:{remember:domain=>{saved=domain;}},resolve:()=>answer || lostDNS()};
     function lostDNS() {throw Object.assign(Error("PRIVATE"),{code:"ETIMEDOUT"});}
     await assert.rejects(syncAddress(opts),/DNS/);
-    assert.equal(elapsed,75000);
+    assert.equal(elapsed,["dnsMixed","dnsDifferent"].includes(expected)?120000:75000);
     assert.equal(stages.at(-1),expected);
     assert.equal(saved,name);
     let reads=0;
@@ -182,4 +183,33 @@ test("控制器重新核對主機與網卡，僅同一位址兩分鐘內可手�
   activeName="mp-"+"a".repeat(24)+".mypad.dns.army";
   await fails(5,/專屬網址/);
   assert.equal(plans,7);
+});
+
+test("切換網卡後舊值延遲 90 秒才更新，只送一次，延長期間仍能取消",async()=>{
+  for(const mode of ["success","cancel","stale","changed","empty","same","mixed"]) {
+    let t=0, writes=0;
+    const ctrl=new AbortController();
+    const run=syncAddress({name,ip,previousIP:mode==="same"?ip:previousIP,fresh:true,signal:ctrl.signal,
+      update:async()=>writes++,clock:()=>t,sameAdapter:()=>mode!=="changed"||t<75000,
+      pause:async ms=>{t+=ms;if(mode==="cancel"&&t>75000)ctrl.abort();},
+      resolve:()=>mode==="empty"?[]:mode==="mixed"?[...old,...good]:
+        (mode==="success"&&t>=90000)?good:old});
+    if(mode==="success"){await run;assert(t>=90000&&t<=120000);}
+    else if(mode==="cancel"){await assert.rejects(run,/abort/i);assert(t>75000&&t<120000);}
+    else if(mode==="changed"){await assert.rejects(run,/網卡/);assert.equal(t,75000);}
+    else{await assert.rejects(run,/DNS/);assert.equal(t,["stale","mixed"].includes(mode)?120000:75000);}
+    assert.equal(writes,1);
+  }
+});
+test("私有位址更新獨立連線，只送往固定服務，拒絕其他目的地與公網位址",async()=>{
+  const args={body:new URLSearchParams({action:"address",value:ip}),headers:{}};
+  const url="https://mypad-login-lab.pages.dev/v2/lan";
+  assert.throws(()=>freshAddressRequest("https://example.invalid/",args,assert.fail));
+  await assert.rejects(freshAddressRequest(url,args,(_,options)=>{
+    assert.equal(options.agent,false);
+    assert.equal(options.localAddress,undefined);
+    return {on(event,fn){this.fail=fn;},end(){this.fail({code:"ECONNREFUSED"});}};
+  }),e=>e.stage==="addressConnect");
+  args.body.set("value","163.20.25.11");
+  assert.throws(()=>freshAddressRequest(url,args,assert.fail));
 });

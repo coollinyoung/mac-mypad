@@ -1,3 +1,4 @@
+import { request as httpsRequest } from "node:https";
 import { privateIP } from "./address.mjs";
 
 // 僅將固定分類交給啟動器。不要傳遞網址、請求內容、服務訊息或例外原文。
@@ -54,10 +55,36 @@ export async function publishAddress({ip, update, progress, signal, pause, sameA
       progress("addressReconnect");
       await pause(800, undefined, {signal});
       signal?.throwIfAborted();
-      if (!sameAdapter()) {
+      if (!await sameAdapter()) {
         progress("adapter");
         throw new Error("網卡已變動，請重新偵測。");
       }
     }
   }
+}
+
+// 不沿用上張網卡的連線池。私有位址仍由系統選擇對外路由，僅允許原登入服務。
+export function freshAddressRequest(url, options, send = httpsRequest) {
+  if (url !== "https://mypad-login-lab.pages.dev/v2/lan" ||
+      options.body.get("action") !== "address" || !privateIP(options.body.get("value")))
+    throw new AddressError();
+  return new Promise((resolve, reject) => {
+    const req = send(url, {
+      method:"POST", agent:false, signal:options.signal,
+      headers:{...options.headers, "Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"}
+    }, res => {
+      let data = "";
+      res.setEncoding("utf8");
+      res.on("error", () => reject(new AddressError()));
+      res.on("data", chunk => {
+        data += chunk;
+        if (data.length > 4096) res.destroy(new AddressError());
+      });
+      res.on("end", () => resolve({ok:res.statusCode === 200, status:res.statusCode,
+        json:async()=>JSON.parse(data)}));
+    });
+    // 僅確定在建立連線前失敗才允許一次重連。讀取、寫入、TLS 與中途斷線不重送。
+    req.on("error", error => reject(connectionFailure({cause:error})));
+    req.end(options.body.toString());
+  });
 }

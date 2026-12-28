@@ -333,6 +333,7 @@ execFileSync("git",["apply","--directory=.work/mac","--ignore-space-change","too
 execFileSync("git",["apply","--directory=.work/mac","--ignore-space-change","tools/adapter-recovery.patch"],{stdio:"inherit"});
 cpSync("src/address-update.mjs", app+"/pilot/address-update.mjs");
 execFileSync("git",["apply","--directory=.work/mac","--ignore-space-change","tools/address-update.patch"],{stdio:"inherit"});
+execFileSync("git",["apply","--directory=.work/mac","--ignore-space-change","tools/switch-network.patch"],{stdio:"inherit"});
 cpSync("src/startup-diagnostics.js", app+"/desktop/startup-diagnostics.js");
 for(const file of ["main.mjs","ui.js","drive-ui.js","startup-diagnostics.js"]) execFileSync(process.execPath,["--check",app+"/desktop/"+file]);
 await import("../.work/mac/desktop/service.mjs");
