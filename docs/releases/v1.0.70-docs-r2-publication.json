@@ -1,0 +1,104 @@
+{
+  "schema": 2,
+  "product": "macOS 免啟用碼版",
+  "version": "1.0.70",
+  "revision": 2,
+  "installerRebuilt": false,
+  "updateMetadataChanged": false,
+  "release": "https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.70",
+  "programReleaseAudit": "https://github.com/coollinyoung/mac-mypad/blob/main/docs/ACCEPTANCE.md",
+  "lesson": {
+    "title": "校園裡，哪裡最涼快？",
+    "requirement": "ACT-08",
+    "editableSlides": 29,
+    "lessonRange": [
+      14,
+      27
+    ],
+    "htmlPages": 14,
+    "itemsPerColumn": [
+      2,
+      2,
+      2
+    ],
+    "mockProviders": [
+      "OpenAI",
+      "Gemini"
+    ],
+    "liveApiTested": false,
+    "teacherWorkshop": "https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.70/MyPad-Teacher-Workshop.pptx",
+    "guide": "https://github.com/coollinyoung/mac-mypad/blob/main/docs/AI-LESSON.md",
+    "html": [
+      "https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.70/MyPad-AI-Lesson.html",
+      "https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.70/MyPad-AI-Lesson-forest.html"
+    ],
+    "offline": "https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.70/MyPad-macOS-Offline-v1.0.70.zip",
+    "checksum": "https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.70/MyPad-macOS-Offline-v1.0.70.zip.sha256"
+  },
+  "scope": "文件修訂 2。原安裝程式及程式更新驗收另見 programReleaseAudit。",
+  "checks": {
+    "localChecks": "passed",
+    "publicChecks": "in progress",
+    "assetCount": 9,
+    "assetBytes": 546882339,
+    "publishedFilesRead": 0,
+    "deferred": "真實 API 金鑰、模型權限、費用與生成品質、成人教師真人登入、校內受管 iPad、實機安裝升級、跨裝置同步、雲端備份及還原另列補測。"
+  },
+  "assets": [
+    {
+      "name": "MyPad-macOS-1.0.70-universal.dmg",
+      "url": "https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.70/MyPad-macOS-1.0.70-universal.dmg",
+      "bytes": 270558120,
+      "sha256": "0df73258887baef7e6789d4239b51ac92b85d07b5d6b044f916b7f51c4014c7f"
+    },
+    {
+      "name": "MyPad-macOS-1.0.70-universal.dmg.sha256",
+      "url": "https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.70/MyPad-macOS-1.0.70-universal.dmg.sha256",
+      "bytes": 99,
+      "sha256": "a37a22d80d4212797771fa54bbecf09fb4d1416fc90ef29213cad78a029168f1"
+    },
+    {
+      "name": "MyPad-macOS-Offline-v1.0.70.zip",
+      "url": "https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.70/MyPad-macOS-Offline-v1.0.70.zip",
+      "bytes": 274094248,
+      "sha256": "ae9ff727f10b19f70eb0692733e179869c1cf9958fd6cbd12817459aeaff790d"
+    },
+    {
+      "name": "MyPad-macOS-Offline-v1.0.70.zip.sha256",
+      "url": "https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.70/MyPad-macOS-Offline-v1.0.70.zip.sha256",
+      "bytes": 98,
+      "sha256": "f2d9214675202b23ec11d41abd39f34fb3f09593c03022d86fae08d90b72c696"
+    },
+    {
+      "name": "MyPad-AI-Lesson-forest.html",
+      "url": "https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.70/MyPad-AI-Lesson-forest.html",
+      "bytes": 570042,
+      "sha256": "6ab382909b7848f9763d5068fd0fa32a500710eff2e0165724d1237070e2fa3a"
+    },
+    {
+      "name": "MyPad-AI-Lesson.html",
+      "url": "https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.70/MyPad-AI-Lesson.html",
+      "bytes": 570020,
+      "sha256": "06223ead016a5144d968bdc3ceda0cb73aa6680c65b40f2e537c775b53ad8c41"
+    },
+    {
+      "name": "MyPad-Teacher-Workshop.pptx",
+      "url": "https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.70/MyPad-Teacher-Workshop.pptx",
+      "bytes": 1088834,
+      "sha256": "99f251207fbef83763654c96220456857c64e628cc1a786ab30ff6b8046b0304"
+    },
+    {
+      "name": "MyPad-Teacher-Workshop.pptx.sha256",
+      "url": "https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.70/MyPad-Teacher-Workshop.pptx.sha256",
+      "bytes": 94,
+      "sha256": "6108f459ffef15a813f5fae7e7d559f2d4e591c8960e16b6f230202b635fe912"
+    },
+    {
+      "name": "SHA256SUMS.txt",
+      "url": "https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.70/SHA256SUMS.txt",
+      "bytes": 784,
+      "sha256": "591fc1752cc4f7cfe442d323a0d2b3b98c40ee8880798979cfb1747a990f9695"
+    }
+  ],
+  "publicFiles": []
+}

@@ -1,5 +1,21 @@
 # MyPad macOS 教師研習｜模型金鑰與教學實作
 
+## 教師研習｜校園裡，哪裡最涼快？
+
+五年級自然課比較樹下與操場的氣溫。教師選用 OpenAI 或 Gemini，從設定金鑰、預覽三欄六篇，到改寫第一題並核對發布紀錄。沒有金鑰也能匯入範例練習。
+
+[下載 PowerPoint](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.70/MyPad-Teacher-Workshop.pptx) · [三欄六篇操作說明](https://github.com/coollinyoung/mac-mypad/blob/main/docs/AI-LESSON.md) · [霧藍簡報](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.70/MyPad-AI-Lesson.html) · [森林綠簡報](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.70/MyPad-AI-Lesson-forest.html) · [完整離線部署包](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.70/MyPad-macOS-Offline-v1.0.70.zip) · [部署包 SHA-256](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.70/MyPad-macOS-Offline-v1.0.70.zip.sha256)
+
+PowerPoint 第 14～27 頁是五版共用課例。前 13 頁示範 Windows 免啟用碼版的登入操作。文件修訂 2 沿用原安裝檔、程式版本、網址與資料。研習請使用成人教師練習板，範例畫面採模擬回覆。真實 API 可能收費。
+
+## AI 助教課例「校園裡，哪裡最涼快？」
+
+[播放 14 頁課例](MyPad-AI-Lesson.html)　[複製教學需求](MyPad-AI-Lesson.html#5)　[沒金鑰也能匯入練習](MyPad-AI-Lesson.html#7)
+
+在校方核准的成人練習板選用 OpenAI 或 Gemini，暫停投影後套用金鑰。開啟「AI 助教」，選「生成貼文」中的「欄位與貼文」，欄位數填 3，貼文總篇數填 6。貼入五年級自然課的教學需求，按「生成並預覽」。核對「先猜一猜」「實地測量」「用證據回答」各兩篇，將第一題改成填空句，確認後才發布。回到看板核對各欄，再到「紀錄」確認這次操作。
+
+課例使用模擬回覆。請勿輸入學生個資。金鑰申請、實際生成及登入需要網路。請遵守各服務的年齡與使用限制。
+
 ## OpenAI 與 Gemini 生成及預覽修正
 
 在「看板工具 → AI 共用金鑰」選擇服務並套用金鑰。「已設定」只代表本分頁已暫存金鑰。開啟「AI 助教 → 生成貼文」，先試一篇不含個資的題目，按「生成並預覽」，核對後再發布。

@@ -52,7 +52,12 @@ MAC-08 乾淨 Apple Silicon、Intel 首次安裝及原機升級、MDM、Keychain
 | mac-ntpc-server | `9396b81fb351281b327771b55dd0d0b955c7b196c9ba8ca5057456c30bf080f5` |
 | mac-ntpc-pad | `e58096d6c50dc93fe70b906d53ac1aa54452535ddf0c63ddcb23c4c155c70309` |
 
-## 正式發布後的公開下載及更新驗收
+## 教師研習文件修訂 2
+
+本次只更新文件與完整離線部署包。請核對 [本版 ZIP 校驗檔](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.70/MyPad-macOS-Offline-v1.0.70.zip.sha256)，解壓後依 SHA256SUMS.txt 比對各檔案。開啟霧藍或森林綠課例，確認第 5 頁教學需求、第 7 頁 JSON 與 PowerPoint 第 14～27 頁的三欄六篇相符。DMG 沿用原檔，未經 Apple 公證。原版線上更新與本次文件驗收分開記錄。
+
+## 程式正式發布當日的公開下載及更新驗收（文件修訂 1）
+
 
 公開回讀 23 個異動檔案。透過公開網址下載 [v1.0.70](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.70) 的 4 個附件，共 542,998,688 位元組。逐一比對檔案大小和 SHA-256，並核對完整離線部署包內的 11 個檔案。
 
@@ -62,5 +67,3 @@ MAC-08 乾淨 Apple Silicon、Intel 首次安裝及原機升級、MDM、Keychain
 | --- | --- |
 | [MyPad-macOS-1.0.70-universal.dmg](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.70/MyPad-macOS-1.0.70-universal.dmg) | `0df73258887baef7e6789d4239b51ac92b85d07b5d6b044f916b7f51c4014c7f` |
 | [MyPad-macOS-1.0.70-universal.dmg.sha256](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.70/MyPad-macOS-1.0.70-universal.dmg.sha256) | `a37a22d80d4212797771fa54bbecf09fb4d1416fc90ef29213cad78a029168f1` |
-| [MyPad-macOS-Offline-v1.0.70.zip](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.70/MyPad-macOS-Offline-v1.0.70.zip) | `9482d88f1626f28eac9441e4a09d9b13bc027936952a5ea28987a4e16c88d95f` |
-| [MyPad-macOS-Offline-v1.0.70.zip.sha256](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.70/MyPad-macOS-Offline-v1.0.70.zip.sha256) | `e78ec6569847943d3870b1303af4b5b32a27d4de7dc423e2a205e45b36eb561e` |

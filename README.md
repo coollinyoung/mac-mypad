@@ -1,5 +1,15 @@
 # MyPad macOS 免啟用碼版 v1.0.70
 
+[文件修訂 2 附件與校驗紀錄](docs/releases/v1.0.70-docs-r2-publication.json)
+
+## 教師研習｜校園裡，哪裡最涼快？
+
+五年級自然課比較樹下與操場的氣溫。教師選用 OpenAI 或 Gemini，從設定金鑰、預覽三欄六篇，到改寫第一題並核對發布紀錄。沒有金鑰也能匯入範例練習。
+
+[下載 PowerPoint](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.70/MyPad-Teacher-Workshop.pptx) · [三欄六篇操作說明](https://github.com/coollinyoung/mac-mypad/blob/main/docs/AI-LESSON.md) · [霧藍簡報](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.70/MyPad-AI-Lesson.html) · [森林綠簡報](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.70/MyPad-AI-Lesson-forest.html) · [完整離線部署包](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.70/MyPad-macOS-Offline-v1.0.70.zip) · [部署包 SHA-256](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.70/MyPad-macOS-Offline-v1.0.70.zip.sha256)
+
+PowerPoint 第 14～27 頁是五版共用課例。前 13 頁示範 Windows 免啟用碼版的登入操作。文件修訂 2 沿用原安裝檔、程式版本、網址與資料。研習請使用成人教師練習板，範例畫面採模擬回覆。真實 API 可能收費。
+
 [教師研習｜Gemini 與 ChatGPT（OpenAI API）金鑰取得、套用與試評](docs/WORKSHOP.md)　·　[PDF 圖解](docs/MyPad-AI-API.pdf)
 
 **OpenAI 與 Gemini 生成及預覽修正。** Apple Silicon 和 Intel 共用同一份通用安裝檔，最低系統設定為 macOS 13。
@@ -32,7 +42,7 @@
 
 「即時學習引導」預設為課後分析。可改為溫和提醒或提醒並列入教師檢視。送出前只用裝置上的規則提醒，不外送草稿，學生可修改或照常送出。標記供教師覆核，請勿直接用來處分學生。
 
-[教師操作說明](https://github.com/coollinyoung/mac-mypad/blob/v1.0.70/docs/AI-LEARNING.md)
+[教師操作說明](https://github.com/coollinyoung/mac-mypad/blob/main/docs/AI-LEARNING.md)
 
 ## 學生參與統計
 
@@ -145,7 +155,7 @@ shasum -a 256 MyPad-macOS-1.0.70-universal.dmg
 
 [Apple 安全提示說明](https://support.apple.com/zh-tw/102445) · [Apple 單一 App 例外操作](https://support.apple.com/zh-tw/guide/mac-help/mh40617/mac)
 
-[需求與驗收條件](https://github.com/coollinyoung/mac-mypad/blob/v1.0.70/docs/SDD.md) · [測試紀錄與待驗清單](https://github.com/coollinyoung/mac-mypad/blob/main/docs/ACCEPTANCE.md) · [正式建置](https://github.com/coollinyoung/mac-mypad/actions/runs/52219726138)
+[需求與驗收條件](https://github.com/coollinyoung/mac-mypad/blob/main/docs/SDD.md) · [測試紀錄與待驗清單](https://github.com/coollinyoung/mac-mypad/blob/main/docs/ACCEPTANCE.md) · [正式建置](https://github.com/coollinyoung/mac-mypad/actions/runs/52219726138)
 
 這是獨立的 macOS 教師主機。教師在 Mac 開啟教室，師生從瀏覽器登入，教材保存在教師的 Mac。使用 [Windows 免啟用碼版 v1.0.49](https://github.com/coollinyoung/cloudlogin-mypad/tree/5d3704f7c862cd5fb40ef415528fca5d57dac45b) 的看板與備份格式。共用登入服務維持原狀。
 
