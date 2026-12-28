@@ -131,5 +131,16 @@
     "教師真人登入及受管 iPad 入班，原發行其他補測項目維持不變"
   ],
   "notarized": false,
-  "installation": "macOS 13 以上，沿用原通用 DMG，未經 Apple 公證。核對來源、校驗值與校方政策，禁止停用系統防護。"
+  "installation": "macOS 13 以上，沿用原通用 DMG，未經 Apple 公證。核對來源、校驗值與校方政策，禁止停用系統防護。",
+  "publicDownloads": {
+    "anonymous": true,
+    "attachments": 9,
+    "bytes": 546961774,
+    "allSHA256Matched": true,
+    "originalURLsKept": 9,
+    "newFilenames": [],
+    "installerAssetIdUnchanged": true,
+    "releaseIdUnchanged": true,
+    "updateManifest": "未升版，沿用原發行升級測試"
+  }
 }
