@@ -1,69 +1,43 @@
-# MyPad macOS 免啟用碼版 v1.0.70
+# MyPad macOS 免啟用碼版 v1.0.71
 
-## OpenAI 與 Gemini 生成及預覽修正
+## MAC-10、MAC-16 建置與驗收
 
-在「看板工具 → AI 共用金鑰」選擇服務並套用金鑰。「已設定」只代表本分頁已暫存金鑰。開啟「AI 助教 → 生成貼文」，先試一篇不含個資的題目，按「生成並預覽」，核對後再發布。
+[GitHub Actions 52246079630](https://github.com/coollinyoung/mac-mypad/actions/runs/52246079630) 的 windows-source、mac、windows-restore、intel 四項工作均通過。[建置提交](https://github.com/coollinyoung/mac-mypad/tree/5ea0bfca4160718821bc30ffc25dedc98f730488)。
 
-展開「指定模型」，留白使用預設值。OpenAI 改用 gpt-6.1-terra，Gemini 使用 gemini-4-hydrogen。若專案無權使用，請改選可用型號。費率依模型而異。失敗會保留題目，請依提示核對權限、額度或服務狀態後再手動重試。
+本機 168 項自動測試通過（Mac 108、相容性 35、看板 25），0 失敗、0 略過。另以五種 iPhone WebKit 配置各模擬 5 次，共 25 次。Actions 驗證通用 DMG、Apple Silicon 及 Intel 執行與 Windows ↔ Mac 合成備份雙向還原。人工安裝及校內連線另測。
 
-## 畫筆、步驟與蓋章後，背景維持滿版
-
-在內容較少的看板開啟「畫筆」，畫第一筆、放置步驟編號或蓋章時，背景會持續覆蓋整個視窗。按「復原」「重做」或「完成」後，底部也不會露出底色。
-
-若筆跡超出視窗，仍可用「移動」捲動查看。既有背景、貼文及畫記都會保留，無須重新設定。更新完成後，請先儲存工作再重新整理原看板。
-
-## AI 共用金鑰新增「查看 API 金鑰申請圖解」
-
-教師開啟「功能與設定 → 看板工具 → AI 共用金鑰」，選 Gemini 或 OpenAI，按「查看 API 金鑰申請圖解」另開教學分頁。Gemini 從第 2 頁開始，OpenAI 從第 4 頁開始。切回原分頁即可繼續填寫或套用，已設定後也能查看。在同一分頁、同一看板與同一教師帳號下，AI 助教和 AI 學習評量共用這個設定。
-
-兩個工具的「設定共用金鑰」都開啟同一個遮蔽欄位。金鑰只暫存在記憶體，切換服務或重新整理後須重新設定。請勿把金鑰貼到貼文、投影或傳給他人。設定時不呼叫模型，使用前請確認校方規範、預覽內容和費用。
-
-[API 串接圖解 PDF](https://github.com/coollinyoung/mac-mypad/blob/v1.0.70/docs/MyPad-AI-API.pdf) · [操作說明](https://github.com/coollinyoung/mac-mypad/blob/v1.0.70/docs/AI-LEARNING.md) · [需求與驗收](https://github.com/coollinyoung/mac-mypad/blob/v1.0.70/docs/SDD.md)
-
-## v1.0.70 建置與驗收
-
-[GitHub Actions 52219726138](https://github.com/coollinyoung/mac-mypad/actions/runs/52219726138) 的 windows-source、mac、windows-restore、intel 四項工作均通過。[建置提交](https://github.com/coollinyoung/mac-mypad/tree/eca811f28326fcaf7ea85300d9a0adb9e888784a)。
-
-本版通過 159 項自動測試，0 失敗、0 略過。另通過五組 iPhone WebKit 共 25 次模擬。通用 DMG、雙架構及 Windows 與 Mac 雙向還原由 GitHub Actions 驗證。ACT-08 在 Chrome 及行動版 WebKit 驗證生成操作。另以模擬方式核對兩項服務共 20 次請求及 4 次評量格式檢查，未使用真實金鑰。
-
-另列真實 Gemini 與 OpenAI API 授權、評量與費用、成人教師真人登入、校內受管 iPad、實機安裝與升級、Excel 開檔、跨裝置同步、Drive 真人授權及雲端備份還原。只用隔離教室，不測正式學生或既有部署。另測校內換卡、DNS 與公開憑證。另測 Safari 授權、Apple Silicon 和 Intel 實機首次開啟與更新。
+針對私有網卡連線建立前失敗、回覆不確定、公網來源核對、更新被拒、服務限流、舊值與混合位址、空回覆、慢速解析、同卡手動重查、取消及換卡失效分別做隔離測試。未更新任何正式 DNS 或簽發憑證。未完成驗證不得顯示可用邀請。
 
 **未經 Apple 公證。** 本版僅採 ad hoc 簽章，未使用 Developer ID。macOS 13 以上的 Apple Silicon 與 Intel Mac 共用同一個 DMG。首次開啟可能出現「Apple 無法驗證 MyPad」。請先從本頁下載安裝檔與對應 .sha256，用 shasum -a 256 -c 核對。僅在來源可信、校驗相符且符合學校政策時，將 MyPad 拖到「應用程式」並嘗試開啟。若只出現未驗證開發者警告，按「完成」，再到「系統設定 → 隱私權與安全性 → 安全性」核對 MyPad，選「強制打開」。若提示惡意軟體、檔案損毀或管理限制，請停止。不要停用 Gatekeeper。
 
-## 另列真人與實機補測
+## 校園 Wi-Fi 開板失敗時怎麼做
 
-另測 Safari 與 Chrome 實體裝置關閉分頁、重新整理、取消與附件保留。
+先在 Safari 確認能上網並完成校園 Wi-Fi 認證。回到 MyPad，按「重新偵測」，選擇學生可以連到的實體網卡。展開「啟動診斷」，依第一個未通過的項目處理。
 
-MAC-08 乾淨 Apple Silicon、Intel 首次安裝及原機升級、MDM、Keychain 跨重啟、Safari 與 Chrome 的實體鍵盤及剪貼簿、受管 iPad Safari 成人教師 Google 和新北雙登入、校內換卡與斷網、DNS 更新與憑證簽發續期、Safari 真人授權與撤銷、雲端備份上傳及還原仍待驗證。只用隔離測試教室，不操作正式學生或原教室。
+- **專屬網址更新未確認**　先看是否為服務忙碌、更新受限或網路未連上。若顯示限制，請稍後再試，避免反覆按啟動。確認仍是相同私有網卡且尚未建立連線時，程式最多自動重連一次。送出結果不明時不會自動重送。
+- **DNS 解析未通過**　更新已送出，但 Mac 可能查到舊位址、多個不同位址、空回覆，或查詢逾時。單次查詢最多 6.5 秒，整段 DNS 等待上限仍為 75 秒。等候時可取消。若等滿仍未通過，請保持 MyPad 開啟，約一分鐘後再按一次啟動。同一專屬網址、相同私有 IP、網卡與網段下，兩分鐘內首次手動重試可只重查 DNS，省去再次寫入。換卡、取消或使用公網 IP 時不沿用這次結果。
+- **仍無法解析**　按「複製診斷結果」，請資訊組確認校園 DNS 能解析到所選網卡，也請維護人員比對權威 DNS 是否一致。多台 DNS 同步的時間由服務端及校園網路決定。請勿刪除原教室、改用裸 IP 或略過憑證警告。所有回覆須符合所選位址，且憑證及 HTTPS 都通過後才可開板並分享當次 QR 碼。
 
-### 建置產物校驗
+## 建置產物校驗
 
 |檔案|SHA-256|
 |---|---|
-| MyPad-macOS-1.0.70-universal.dmg | `0df73258887baef7e6789d4239b51ac92b85d07b5d6b044f916b7f51c4014c7f` |
-| MyPad-macOS-1.0.70-universal.dmg.sha256 | `a37a22d80d4212797771fa54bbecf09fb4d1416fc90ef29213cad78a029168f1` |
-| actions | `6350c5e4266ba9983be9998d625e8c4e1ac780b83c2f05d57de7fd34c4f39cf1` |
-| windows-google-server | `d001b4a6d79a3e9265e20c4cbf21e8b0e0d3b75ebd094b134f92960ba6829590` |
-| windows-google-pad | `811b9487d9e6f1fc4ef4def307e9dc66b47d16b48b554346f188ca8c3a52042e` |
-| windows-ntpc-server | `06598454d518507ce3f2311a27ccc4cf78cf7d25e6c9ddfaf84708a4c2ddbc08` |
-| windows-ntpc-pad | `f3a0b5c80709d0b3761805e3416867abcf90ac824d52e1582c42856450d1f3d1` |
-| mac-google-server | `306da7b2df99dbaf94ad06c8424bcd2a419e933f97db4d45f4af4adb1244b0b1` |
-| mac-google-pad | `0a68322e58a6420b60e8d880f96e8ad88698e37f90a3eb90a5f76cf2fbdc3dc1` |
-| mac-ntpc-server | `9396b81fb351281b327771b55dd0d0b955c7b196c9ba8ca5057456c30bf080f5` |
-| mac-ntpc-pad | `e58096d6c50dc93fe70b906d53ac1aa54452535ddf0c63ddcb23c4c155c70309` |
+| MyPad-macOS-1.0.71-universal.dmg | `2db88ade296fa57b86af66188f76e8fdf9167dbdc451a86e5c3778d564f58816` |
+| MyPad-macOS-1.0.71-universal.dmg.sha256 | `571c028200c777bea991a520a4486e5696c70a9fbc0908231d46b5651872230b` |
+| actions | `cf8214324c95d57106dc324d820e7d46ef9350ce9fb171b7c442b7fa4b78ce4a` |
+| windows-google-server | `db4f13e70cb8c0336898070fa93188747c80c6c686bfb764c90c18d10ee3ca3a` |
+| windows-google-pad | `51040140a4c7e372219ab6a9701b3410ad3d0ecb06e20d34ab344e4077c5c293` |
+| windows-ntpc-server | `e7d61933460d093475b31d581f1cb36ed019181acea61030023fa13c99abf492` |
+| windows-ntpc-pad | `b3af698d3cdcde154e248662a96bbc7c66a17f9111aa8b20198d544161aefb5f` |
+| mac-google-server | `b6eb086e10827c1b8252b5b0aa1fd609b74754d015fdc47ca326fb584a95234b` |
+| mac-google-pad | `374484842f5ea02001b971833ce2787426be4ea95ca88ae71ea6f16f83ef0b67` |
+| mac-ntpc-server | `33b565123d15fa71f9faa99177a566f06856bcd6a30ceb412837a39f975050aa` |
+| mac-ntpc-pad | `e589fd7bb4bcd7831baefb4d5e7d4de3fab69fbc3866bb6bfcc838e3f70c73d5` |
 
-## 教師研習文件修訂 2
+actions 表示 Actions 的通用 DMG 產物 ZIP。另八項為雙向還原用合成測試檔。離線包本身請用 [正式發行頁](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.71) 的同名 .sha256 核對。[發布後驗收](https://github.com/coollinyoung/mac-mypad/blob/main/docs/ACCEPTANCE.md) 與 [前版紀錄](https://github.com/coollinyoung/mac-mypad/blob/3b54621898cee4ac765c6befbe15d81a8aa72ec2/docs/ACCEPTANCE.md) 分開保留。
 
-本次只更新文件與完整離線部署包。請核對 [本版 ZIP 校驗檔](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.70/MyPad-macOS-Offline-v1.0.70.zip.sha256)，解壓後依 SHA256SUMS.txt 比對各檔案。開啟霧藍或森林綠課例，確認第 5 頁教學需求、第 7 頁 JSON 與 PowerPoint 第 14～27 頁的三欄六篇相符。DMG 沿用原檔，未經 Apple 公證。原版線上更新與本次文件驗收分開記錄。
+## 另列真人與實機補測
 
-## 程式正式發布當日的公開下載及更新驗收（文件修訂 1）
+請用隔離測試教室與成人測試帳號。校內 MacBook 在原 Wi-Fi、換卡、斷網重連、校園 DNS 快取舊值與恢復、取消及重試、公開憑證簽發續期、Safari 和 Chrome 開板、受管 iPad Safari 的 Google 與新北雙登入及 QR 入班仍需實測。不得用正式學生或既有教室測試。
 
-
-公開回讀 23 個異動檔案。透過公開網址下載 [v1.0.70](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.70) 的 4 個附件，共 542,998,688 位元組。逐一比對檔案大小和 SHA-256，並核對完整離線部署包內的 11 個檔案。
-
-[發布後驗收 52221847654](https://github.com/coollinyoung/mac-mypad/actions/runs/52221847654) 在 Apple Silicon 與 Intel 上均通過 v1.0.69 → v1.0.70、同版不重複提示、公開下載、SHA-256、隔離標記和映像驗證。另驗證下載快取。未經 Apple 公證，未覆蓋使用中的安裝。真實模型、真人及實機另列補測。
-
-| 附件 | SHA-256 |
-| --- | --- |
-| [MyPad-macOS-1.0.70-universal.dmg](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.70/MyPad-macOS-1.0.70-universal.dmg) | `0df73258887baef7e6789d4239b51ac92b85d07b5d6b044f916b7f51c4014c7f` |
-| [MyPad-macOS-1.0.70-universal.dmg.sha256](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.70/MyPad-macOS-1.0.70-universal.dmg.sha256) | `a37a22d80d4212797771fa54bbecf09fb4d1416fc90ef29213cad78a029168f1` |
+MAC-08 的 Apple Silicon 和 Intel 實機首次安裝、更新及還原、MDM、鑰匙圈跨重啟、實體鍵盤、剪貼簿、離開提醒與附件保留亦待補測。保留 Drive 真人授權、撤銷、雲端備份還原、跨裝置同步、Excel 開檔、Gemini 與 OpenAI 真實授權、評量和費用等原測試限制。
