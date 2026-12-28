@@ -1,6 +1,14 @@
 # MyPad macOS 教師研習｜模型金鑰與教學實作
 
-## 換網卡後約 8 秒就顯示「DNS 位址更新未通過」
+## 換網卡首次連線提示與 DNS 更新重試
+
+換卡按下啟動就顯示完整提示。DNS 位址更新暫時失敗時倒數 10 秒再試，含首次最多 3 次，成功即停，可按「取消等待」。首次連線即顯示「換網卡重新連線，自動嘗試3次，可以按取消。第一次連接成功後，往後可加快速度，請耐心等待...」下方另列次數或倒數。例如第 25 秒遇到暫時失敗，約第 35 秒進行第 2 次。若網卡變動、限流、遭拒或結果不明，請依診斷處理。更新確認後等待 DNS 解析通常最多 75 秒，仍查到舊位址時可延至 120 秒。
+
+同一台教師電腦、同一瀏覽器成功載入新版入口後，支援 Service Worker 的瀏覽器可在原分頁重試入口連線，含首次最多 3 次，每次失敗後等 10 秒。已交給瀏覽器時可停止載入或關閉分頁。若仍遭拒，請先核對網卡再按「開啟我的看板」。不必刪除教室，遇到憑證警告請停止登入。
+
+保留原專屬網址、教師帳號、教材、附件及備份。真實 IP、虛擬 IP 均使用 Let’s Encrypt 公開憑證。學生請重掃當次新碼。
+
+## 先前登入站修正紀錄 · 換網卡後約 8 秒就顯示「DNS 位址更新未通過」
 
 2026-12-28 共用登入站已修正。沿用原程式、網址、帳號和教室資料，不需重裝。
 
@@ -17,7 +25,7 @@
 
 五年級自然課比較樹下與操場的氣溫。教師選用 OpenAI 或 Gemini，從設定金鑰、預覽三欄六篇，到改寫第一題並核對發布紀錄。沒有金鑰也能匯入範例練習。
 
-[下載 PowerPoint](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.74/MyPad-Teacher-Workshop.pptx) · [三欄六篇操作說明](https://github.com/coollinyoung/mac-mypad/blob/main/docs/AI-LESSON.md) · [霧藍簡報](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.74/MyPad-AI-Lesson.html) · [森林綠簡報](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.74/MyPad-AI-Lesson-forest.html) · [完整離線部署包](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.74/MyPad-macOS-Offline-v1.0.74.zip) · [部署包 SHA-256](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.74/MyPad-macOS-Offline-v1.0.74.zip.sha256)
+[下載 PowerPoint](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.75/MyPad-Teacher-Workshop.pptx) · [三欄六篇操作說明](https://github.com/coollinyoung/mac-mypad/blob/main/docs/AI-LESSON.md) · [霧藍簡報](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.75/MyPad-AI-Lesson.html) · [森林綠簡報](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.75/MyPad-AI-Lesson-forest.html) · [完整離線部署包](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.75/MyPad-macOS-Offline-v1.0.75.zip) · [部署包 SHA-256](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.75/MyPad-macOS-Offline-v1.0.75.zip.sha256)
 
 PowerPoint 第 14～27 頁是五版共用課例。前 13 頁示範 Windows 免啟用碼版的登入操作。Mac 請依本版操作說明安裝並沿用原教室。研習請使用成人教師練習板，範例畫面採模擬回覆。真實 API 可能收費。
 
