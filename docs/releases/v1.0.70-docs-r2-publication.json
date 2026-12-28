@@ -38,10 +38,10 @@
   "scope": "文件修訂 2。原安裝程式及程式更新驗收另見 programReleaseAudit。",
   "checks": {
     "localChecks": "passed",
-    "publicChecks": "in progress",
+    "publicChecks": "passed",
     "assetCount": 9,
     "assetBytes": 546882339,
-    "publishedFilesRead": 0,
+    "publishedFilesRead": 12,
     "deferred": "真實 API 金鑰、模型權限、費用與生成品質、成人教師真人登入、校內受管 iPad、實機安裝升級、跨裝置同步、雲端備份及還原另列補測。"
   },
   "assets": [
@@ -49,56 +49,213 @@
       "name": "MyPad-macOS-1.0.70-universal.dmg",
       "url": "https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.70/MyPad-macOS-1.0.70-universal.dmg",
       "bytes": 270558120,
-      "sha256": "0df73258887baef7e6789d4239b51ac92b85d07b5d6b044f916b7f51c4014c7f"
+      "sha256": "0df73258887baef7e6789d4239b51ac92b85d07b5d6b044f916b7f51c4014c7f",
+      "status": 206,
+      "checkedAt": "2026-12-28T06:20:00.869164+00:00",
+      "verification": "HTTP 206 ranges reassembled",
+      "sha256Verified": true
     },
     {
       "name": "MyPad-macOS-1.0.70-universal.dmg.sha256",
       "url": "https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.70/MyPad-macOS-1.0.70-universal.dmg.sha256",
       "bytes": 99,
-      "sha256": "a37a22d80d4212797771fa54bbecf09fb4d1416fc90ef29213cad78a029168f1"
+      "sha256": "a37a22d80d4212797771fa54bbecf09fb4d1416fc90ef29213cad78a029168f1",
+      "status": 200,
+      "checkedAt": "2026-12-28T06:05:15.189Z",
+      "verification": "HTTP 200",
+      "sha256Verified": true
     },
     {
       "name": "MyPad-macOS-Offline-v1.0.70.zip",
       "url": "https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.70/MyPad-macOS-Offline-v1.0.70.zip",
       "bytes": 274094248,
-      "sha256": "ae9ff727f10b19f70eb0692733e179869c1cf9958fd6cbd12817459aeaff790d"
+      "sha256": "ae9ff727f10b19f70eb0692733e179869c1cf9958fd6cbd12817459aeaff790d",
+      "status": 206,
+      "checkedAt": "2026-12-28T06:20:01.379976+00:00",
+      "verification": "HTTP 206 ranges reassembled",
+      "sha256Verified": true
     },
     {
       "name": "MyPad-macOS-Offline-v1.0.70.zip.sha256",
       "url": "https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.70/MyPad-macOS-Offline-v1.0.70.zip.sha256",
       "bytes": 98,
-      "sha256": "f2d9214675202b23ec11d41abd39f34fb3f09593c03022d86fae08d90b72c696"
+      "sha256": "f2d9214675202b23ec11d41abd39f34fb3f09593c03022d86fae08d90b72c696",
+      "status": 200,
+      "checkedAt": "2026-12-28T06:05:15.284Z",
+      "verification": "HTTP 200",
+      "sha256Verified": true
     },
     {
       "name": "MyPad-AI-Lesson-forest.html",
       "url": "https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.70/MyPad-AI-Lesson-forest.html",
       "bytes": 570042,
-      "sha256": "6ab382909b7848f9763d5068fd0fa32a500710eff2e0165724d1237070e2fa3a"
+      "sha256": "6ab382909b7848f9763d5068fd0fa32a500710eff2e0165724d1237070e2fa3a",
+      "status": 200,
+      "checkedAt": "2026-12-28T06:05:24.116Z",
+      "verification": "HTTP 200",
+      "sha256Verified": true
     },
     {
       "name": "MyPad-AI-Lesson.html",
       "url": "https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.70/MyPad-AI-Lesson.html",
       "bytes": 570020,
-      "sha256": "06223ead016a5144d968bdc3ceda0cb73aa6680c65b40f2e537c775b53ad8c41"
+      "sha256": "06223ead016a5144d968bdc3ceda0cb73aa6680c65b40f2e537c775b53ad8c41",
+      "status": 200,
+      "checkedAt": "2026-12-28T06:05:21.764Z",
+      "verification": "HTTP 200",
+      "sha256Verified": true
     },
     {
       "name": "MyPad-Teacher-Workshop.pptx",
       "url": "https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.70/MyPad-Teacher-Workshop.pptx",
       "bytes": 1088834,
-      "sha256": "99f251207fbef83763654c96220456857c64e628cc1a786ab30ff6b8046b0304"
+      "sha256": "99f251207fbef83763654c96220456857c64e628cc1a786ab30ff6b8046b0304",
+      "status": 200,
+      "checkedAt": "2026-12-28T06:05:17.030Z",
+      "verification": "HTTP 200",
+      "sha256Verified": true
     },
     {
       "name": "MyPad-Teacher-Workshop.pptx.sha256",
       "url": "https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.70/MyPad-Teacher-Workshop.pptx.sha256",
       "bytes": 94,
-      "sha256": "6108f459ffef15a813f5fae7e7d559f2d4e591c8960e16b6f230202b635fe912"
+      "sha256": "6108f459ffef15a813f5fae7e7d559f2d4e591c8960e16b6f230202b635fe912",
+      "status": 200,
+      "checkedAt": "2026-12-28T06:05:15.148Z",
+      "verification": "HTTP 200",
+      "sha256Verified": true
     },
     {
       "name": "SHA256SUMS.txt",
       "url": "https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.70/SHA256SUMS.txt",
       "bytes": 784,
-      "sha256": "591fc1752cc4f7cfe442d323a0d2b3b98c40ee8880798979cfb1747a990f9695"
+      "sha256": "591fc1752cc4f7cfe442d323a0d2b3b98c40ee8880798979cfb1747a990f9695",
+      "status": 200,
+      "checkedAt": "2026-12-28T06:05:16.197Z",
+      "verification": "HTTP 200",
+      "sha256Verified": true
     }
   ],
-  "publicFiles": []
+  "publicFiles": [
+    {
+      "name": "README.md",
+      "url": "https://raw.githubusercontent.com/coollinyoung/mac-mypad/ee86de988bf35383e22fe115c2eaa12bb96c5128/README.md",
+      "bytes": 26009,
+      "sha256": "58ab0fe2452cb7d64dce0def89b6f19a80cd1eb5c1170a391bd7b325ab0930a6",
+      "status": 200,
+      "checkedAt": "2026-12-28T06:03:58.039Z",
+      "verification": "HTTP 200",
+      "sha256Verified": true
+    },
+    {
+      "name": "docs/ACCEPTANCE.md",
+      "url": "https://raw.githubusercontent.com/coollinyoung/mac-mypad/ee86de988bf35383e22fe115c2eaa12bb96c5128/docs/ACCEPTANCE.md",
+      "bytes": 7076,
+      "sha256": "de91410d1d75be973291a914af7ef031c887af41788fde13c90016764791bcac",
+      "status": 200,
+      "checkedAt": "2026-12-28T06:03:58.099Z",
+      "verification": "HTTP 200",
+      "sha256Verified": true
+    },
+    {
+      "name": "docs/AI-LEARNING.md",
+      "url": "https://raw.githubusercontent.com/coollinyoung/mac-mypad/ee86de988bf35383e22fe115c2eaa12bb96c5128/docs/AI-LEARNING.md",
+      "bytes": 8660,
+      "sha256": "17f814074cb3de9c08156f1a64e3d5f108db1f01467bfdf2263a37c24b4a6902",
+      "status": 200,
+      "checkedAt": "2026-12-28T06:03:58.266Z",
+      "verification": "HTTP 200",
+      "sha256Verified": true
+    },
+    {
+      "name": "docs/AI-LESSON.md",
+      "url": "https://raw.githubusercontent.com/coollinyoung/mac-mypad/ee86de988bf35383e22fe115c2eaa12bb96c5128/docs/AI-LESSON.md",
+      "bytes": 3324,
+      "sha256": "1fcb063bfd1d03f28804283802bf76711ef1bb33bd27a007a1f26db8e39c3df2",
+      "status": 200,
+      "checkedAt": "2026-12-28T06:03:58.360Z",
+      "verification": "HTTP 200",
+      "sha256Verified": true
+    },
+    {
+      "name": "docs/MyPad-AI-Lesson-forest.html",
+      "url": "https://raw.githubusercontent.com/coollinyoung/mac-mypad/ee86de988bf35383e22fe115c2eaa12bb96c5128/docs/MyPad-AI-Lesson-forest.html",
+      "bytes": 570042,
+      "sha256": "6ab382909b7848f9763d5068fd0fa32a500710eff2e0165724d1237070e2fa3a",
+      "status": 200,
+      "checkedAt": "2026-12-28T06:03:58.472Z",
+      "verification": "HTTP 200",
+      "sha256Verified": true
+    },
+    {
+      "name": "docs/SDD.md",
+      "url": "https://raw.githubusercontent.com/coollinyoung/mac-mypad/ee86de988bf35383e22fe115c2eaa12bb96c5128/docs/SDD.md",
+      "bytes": 46137,
+      "sha256": "545b7c7af686deb9347e03b50e6b22ce3447e10df1ae93cf5481f3b09253765c",
+      "status": 200,
+      "checkedAt": "2026-12-28T06:03:58.606Z",
+      "verification": "HTTP 200",
+      "sha256Verified": true
+    },
+    {
+      "name": "docs/MyPad-Teacher-Workshop.pptx",
+      "url": "https://raw.githubusercontent.com/coollinyoung/mac-mypad/ee86de988bf35383e22fe115c2eaa12bb96c5128/docs/MyPad-Teacher-Workshop.pptx",
+      "bytes": 1088834,
+      "sha256": "99f251207fbef83763654c96220456857c64e628cc1a786ab30ff6b8046b0304",
+      "status": 200,
+      "checkedAt": "2026-12-28T06:03:58.623Z",
+      "verification": "HTTP 200",
+      "sha256Verified": true
+    },
+    {
+      "name": "docs/MyPad-AI-Lesson.html",
+      "url": "https://raw.githubusercontent.com/coollinyoung/mac-mypad/ee86de988bf35383e22fe115c2eaa12bb96c5128/docs/MyPad-AI-Lesson.html",
+      "bytes": 570020,
+      "sha256": "06223ead016a5144d968bdc3ceda0cb73aa6680c65b40f2e537c775b53ad8c41",
+      "status": 200,
+      "checkedAt": "2026-12-28T06:03:58.644Z",
+      "verification": "HTTP 200",
+      "sha256Verified": true
+    },
+    {
+      "name": "docs/課例範例.json",
+      "url": "https://raw.githubusercontent.com/coollinyoung/mac-mypad/ee86de988bf35383e22fe115c2eaa12bb96c5128/docs/%E8%AA%B2%E4%BE%8B%E7%AF%84%E4%BE%8B.json",
+      "bytes": 1311,
+      "sha256": "cc434bc9dbd9824b4214f717e2b4a6d3589a6575a4ac39376cba06817a1b39c5",
+      "status": 200,
+      "checkedAt": "2026-12-28T06:03:58.679Z",
+      "verification": "HTTP 200",
+      "sha256Verified": true
+    },
+    {
+      "name": "docs/WORKSHOP.md",
+      "url": "https://raw.githubusercontent.com/coollinyoung/mac-mypad/ee86de988bf35383e22fe115c2eaa12bb96c5128/docs/WORKSHOP.md",
+      "bytes": 4013,
+      "sha256": "d7aed803136ef25ebe45bdb2ecae7dabf38c95ae1597cb489b510689d2377114",
+      "status": 200,
+      "checkedAt": "2026-12-28T06:03:58.682Z",
+      "verification": "HTTP 200",
+      "sha256Verified": true
+    },
+    {
+      "name": "docs/MyPad-AI-API.html",
+      "url": "https://raw.githubusercontent.com/coollinyoung/mac-mypad/ee86de988bf35383e22fe115c2eaa12bb96c5128/docs/MyPad-AI-API.html",
+      "bytes": 754178,
+      "sha256": "a89f3aa4ac741b53f3a906fa8ecc832d66968209003506963d7859f46c98cdc2",
+      "status": 200,
+      "checkedAt": "2026-12-28T06:03:58.899Z",
+      "verification": "HTTP 200",
+      "sha256Verified": true
+    },
+    {
+      "name": "docs/MyPad-AI-API.pdf",
+      "url": "https://raw.githubusercontent.com/coollinyoung/mac-mypad/ee86de988bf35383e22fe115c2eaa12bb96c5128/docs/MyPad-AI-API.pdf",
+      "bytes": 1019643,
+      "sha256": "41c05b44872a639060ea8ac5c0d7a88b8eecce575bb6199db99c333fd88eb8e7",
+      "status": 200,
+      "checkedAt": "2026-12-28T06:03:59.102Z",
+      "verification": "HTTP 200",
+      "sha256Verified": true
+    }
+  ]
 }
