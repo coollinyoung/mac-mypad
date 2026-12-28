@@ -1,5 +1,15 @@
 # MyPad macOS 免啟用碼版 v1.0.72
 
+## 正式發布後的公開驗收
+
+[正式版 v1.0.72](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.72) · [公開驗收明細](releases/v1.0.72-publication.json) · [雙架構更新驗收](https://github.com/coollinyoung/mac-mypad/actions/runs/52252883608)
+
+- 以未登入方式回讀 21 項（專案與發行頁、最新版本與標籤 API，以及 16 個標籤下的異動檔）。9 個正式附件全部下載，共 547,544,809 位元組。SHA-256 與建置檔及 GitHub 摘要一致。另下載 latest 通用 DMG 和校驗檔核對，未重複計入 9 個附件。另確認 v1.0.71 的 9 個原下載網址與摘要維持不變。
+- 核對 SHA256SUMS.txt 的 8 個項目、3 個獨立校驗檔、離線包內的 17 個項目及內附 DMG。離線包包含建置時的驗收紀錄，本段於正式發布後補登。
+- v1.0.71 原更新程式可偵測 v1.0.72、下載、核對與複用快取。macOS 15 的 Apple Silicon 與 Intel 執行器另驗證正式下載、SHA-256、隔離屬性、hdiutil 驗證與確認後開啟流程。同版本不重複提示。使用隔離目錄及模擬開啟事件，未替換使用者的 App。
+- 完整離線部署包 SHA-256 為 018d802efcdbf31b853a7c635a1fe5e7e255c540c57561d8c92ffb91404069db。
+- 離線部署包校驗檔本身的 SHA-256 為 f49158ae780b228e59acbcd5b3bf0c4830e37b5e072b220eb497c47622f659c8。
+
 ## MAC-10、MAC-16 建置與驗收
 
 [GitHub Actions 52250977368](https://github.com/coollinyoung/mac-mypad/actions/runs/52250977368) 的 windows-source、mac、windows-restore、intel 四項工作均通過。[建置提交](https://github.com/coollinyoung/mac-mypad/tree/e5a52af62c78ab273667e8f252029f50038786e7)。
