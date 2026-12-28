@@ -45,3 +45,4 @@
 !/docs/MyPad-AI-API.pdf
 !/tools/switch-network.patch
 !/tools/connection-retry.patch
+!/tools/address-recovery.patch

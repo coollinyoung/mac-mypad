@@ -1,0 +1,271 @@
+--- a/desktop/service.mjs
++++ b/desktop/service.mjs
+@@ -241,6 +241,7 @@
+       accessMode: "dynv6",
+       limitedIP: settings?.limitedIP || "",
+       preferred: settings?.preferred,
++      switchPending: !simulate && !!secret.read("lan-switch.bin")?.pending,
+       reconnect: replacement(rows, lostAdapter, verified),
+       blocked,
+       rows,
+@@ -301,7 +302,16 @@
+       until: published.expires * 1000,
+     };
+   }
+-  async function start(selection, ipad, managed = false, accessMode = simulate ? "original" : undefined) {
++  // 讓首次網卡偵測及登記期間的取消也能阻止後續位址更新。
++  async function start(...args) {
++    const controller = pendingDNS = new AbortController();
++    try {
++      return await startOnAdapter(controller, ...args);
++    } finally {
++      if (pendingDNS === controller) pendingDNS = undefined;
++    }
++  }
++  async function startOnAdapter(controller, selection, ipad, managed = false, accessMode = simulate ? "original" : undefined) {
+     // 網卡清單可能已過期，啟動前重新取得介面並核對選項。確認位址後才建立該 IP 的 HTTPS 端點。
+     if (closing) await closing;
+     if (restoring) throw Error("還原中，請稍候。");
+@@ -313,6 +323,7 @@
+     };
+     progress("adapter");
+     const { rows, extraIP } = await networks(host());
++    if (controller.signal.aborted) throw Error("已取消等待。");
+     const row = selectedInterface(rows, selection);
+     // 自動換卡也要重新偵測，不能以過期的清單、索引或同 IP 的另一張卡啟動。
+     const previous = lostAdapter;
+@@ -352,7 +363,7 @@
+       throw Error("網卡已變動，請重新偵測。");
+     }
+     if (!simulate) {
+-      const controller = new AbortController();
++      if (controller.signal.aborted) throw Error("已取消等待。");
+       // 僅限這台主機、同一實體網卡和同一個已獲確認的私人位址。每次嘗試先消耗舊狀態。
+       const canResume = previousRetry && previousRetry.host === h.id && previousRetry.mac === mac &&
+         previousRetry.ip === ip && previousRetry.name === name && previousRetry.bits === bits &&
+@@ -366,12 +377,15 @@
+       try {
+         lan = await prepareLan({
+           broker:ipBroker, ip, secret, signal:controller.signal,
+-          previousIP,
++          previousIP, switched,
+           expectedName:classroomName || retry?.resume,
+           retry, sameAdapter: mac ? presentOnAdapter : undefined,
+-          progress(stage, seconds) {
+-            pendingDNS = (stage === "waiting" || stage === "addressReconnect") ? controller : undefined;
+-            notify({startup:stage, seconds, switched});
++          progress(stage, seconds, addressAttempt) {
++            if (controller.signal.aborted) return;
++            const cancellable = stage === "waiting" || stage === "addressReconnect" ||
++              (switched && ["plan", "dns", "address"].includes(stage));
++            pendingDNS = cancellable ? controller : undefined;
++            notify({startup:stage, seconds, switched, addressAttempt, cancellable});
+           },
+         });
+       } finally {
+--- a/desktop/lan-https.mjs
++++ b/desktop/lan-https.mjs
+@@ -57,7 +57,7 @@
+
+ // 換卡先更新 A 紀錄，避免剛好在換卡前再將舊 IP 放進 macOS DNS 快取。
+ // 同卡私有位址且解析一致時直接通過。公網仍須每次核對來源。
+-export async function syncAddress({name, ip, previousIP, fresh = false, update, resolve, pause = wait,
++export async function syncAddress({name, ip, previousIP, switched = false, fresh = false, update, resolve, pause = wait,
+   progress = () => {}, signal, sameAdapter, retry, clock = Date.now}) {
+   const changed = previousIP && previousIP !== ip;
+   if (!fresh && !classroomPublic(ip) && !changed && await addressMatches(name, ip, resolve, 2500, signal)) return;
+@@ -66,7 +66,7 @@
+     progress("adapter");
+     throw Error(message.adapter);
+   }
+-  if (!resume) await publishAddress({ip, update, progress, signal, pause, sameAdapter});
++  if (!resume) await publishAddress({ip, update, progress, signal, pause, sameAdapter, switched:switched || !!changed});
+   const started = clock();
+   let slept = 0, reason = "waiting", budget = dnsBudget;
+   const left = () => budget - Math.max(clock() - started, slept);
+@@ -195,6 +195,7 @@
+     pause = wait,
+     now = Date.now,
+     previousIP,
++    switched: reconnecting = false,
+     sameAdapter,
+     retry: addressRetry,
+     expectedName,
+@@ -203,16 +204,19 @@
+   },
+   onlyCertificate,
+ ) {
+-  let phase = "plan";
++  let phase = "plan", lastAddressAttempt;
+   try {
+     if (onlyCertificate ? ip !== undefined : !(privateIP(ip) || classroomPublic(ip))) throw Error();
++    signal?.throwIfAborted();
+     progress("plan");
+     const { name } = await broker.lan("plan");
++    signal?.throwIfAborted();
+     // 換卡只更新位址。若回傳了不同教室，須在寫入 DNS 或申請憑證之前停止。
+     if (!trialName(name) || (expectedName && name !== expectedName)) throw Error();
+     const file = "lan-" + name + ".bin",
+       pending = "txt-" + name + ".bin";
+-    const update = (action, value) => broker.lan(action, name, value);
++    const update = (action, value) => action === "address" && signal
++      ? broker.lan(action, name, value, signal) : broker.lan(action, name, value);
+     async function cleanup() {
+       const previous = secret.read(pending);
+       if (!previous) return;
+@@ -222,6 +226,7 @@
+     }
+     phase = "cleanup";
+     await cleanup();
++    signal?.throwIfAborted();
+     phase = "issue";
+     const old = secret.read(file);
+     if (!onlyCertificate) {
+@@ -229,14 +234,16 @@
+       progress("dns");
+       // 在 A 紀錄送出後按取消，macOS 仍可能快取上一次成功的 IP。
+       // 下次選回舊網卡時也要先核對伺服器端指向，不能只相信本機快取。
+-      const switched = previousIP && previousIP !== ip;
++      const switched = reconnecting || (previousIP && previousIP !== ip);
+       const pendingSwitch = previousIP && secret.read("lan-switch.bin")?.pending;
+       if (switched && !pendingSwitch) secret.write("lan-switch.bin", {pending:true});
+-      await syncAddress({name, ip, previousIP, sameAdapter, retry:addressRetry, fresh:pendingSwitch || (!old && !previousIP), update, resolve, pause, signal,
+-        progress(stage, seconds) {
++      await syncAddress({name, ip, previousIP, sameAdapter, retry:addressRetry,
++        switched:!!(switched || pendingSwitch), fresh:pendingSwitch || (!old && !previousIP), update, resolve, pause, signal,
++        progress(stage, seconds, addressAttempt) {
++          if (stage === "address" && addressAttempt) lastAddressAttempt = addressAttempt;
+           if (stage.startsWith("address")) phase = "address";
+           if (stage === "waiting" || stage === "adapter") phase = stage;
+-          progress(stage, seconds);
++          progress(stage, seconds, addressAttempt);
+         },
+       });
+       signal?.throwIfAborted();
+@@ -323,6 +330,7 @@
+     }
+   } catch {
+     if (signal?.aborted) throw Error("已取消等待。重新選擇網卡後即可啟動，原教室與資料已保留。");
++    if ((phase === "address" || phase === "publicUpdate") && lastAddressAttempt === 3) throw Error(message[phase] + "換網卡連線已嘗試 3 次。");
+     throw Error(message[phase]);
+   }
+ }
+--- a/desktop/ui.js
++++ b/desktop/ui.js
+@@ -195,7 +195,13 @@
+   timeout: "HTTPS 連線逾時",
+ };
+ const switchMessage = "換網卡重新連線，自動嘗試3次，可以按取消。第一次連接成功後，往後可加快速度，請耐心等待...";
+-let switchingConnection = false;
++let switchingConnection = false, switchingAddress = false, addressAttempt;
++function showSwitch(stage, seconds) {
++  const detail = stage === "addressReconnect"
++    ? seconds + " 秒後進行第 " + addressAttempt + "／3 次連線"
++    : "第 " + addressAttempt + "／3 次 · " + startupText[stage];
++  state(switchMessage + "\n" + detail);
++}
+ $("cancelDNS").onclick = async () => {
+   if ($("switchText")) $("switchText").textContent = "正在取消等待…";
+   $("cancelDNS").disabled = true;
+@@ -285,7 +291,8 @@
+   if (!pending) {
+     $("cancelDNS").hidden = true;
+     $("startup").append($("cancelDNS"));
+-    switchingConnection = false;
++    switchingConnection = switchingAddress = false;
++    addressAttempt = undefined;
+     $("switchStatus")?.remove();
+     $("cancelDNS").textContent = "取消等待";
+     input();
+@@ -302,13 +309,21 @@
+     switching = false;
+     diagnosis.start();
+     beginWait();
+-    state(resuming ? "換卡後正在恢復連線…" : "正在啟動看板…");
++    const previous = snapshot?.preferred, row = selectedRow();
++    switchingAddress = !!(resuming || snapshot?.switchPending || (previous?.ip && row &&
++      (previous.ip !== row.ip || (previous.name && previous.name !== row.name) ||
++        (previous.bits != null && previous.bits !== row.bits))));
++    if (switchingAddress) {
++      addressAttempt = 1;
++      showSwitch("adapter");
++    } else state("正在啟動看板…");
+   }
+   if (cmd === "scan") resetStartup("偵測中…", "working");
+   if (cmd === "stop") resetStartup("停止中…", "working");
+   error("");
+   notice();
+   setBusy(true);
++  if (switchingAddress) $("cancelDNS").hidden = $("cancelDNS").disabled = false;
+   try {
+     const invoke = async (action, ...args) => {
+       const reply = await window.pilot.call(action, ...args);
+@@ -477,11 +492,20 @@
+     if (!Object.hasOwn(startupText, m.startup)) return;
+     const waiting = m.startup === "waiting" || m.startup === "addressReconnect";
+     $("startup").dataset.phase = waiting ? "waiting" : "working";
+-    state(waiting && m.switched ? switchMessage : m.startup === "waiting" && Number.isFinite(m.seconds)
+-      ? "等待 DNS 更新… 最多再等 " + m.seconds + " 秒"
+-      : startupText[m.startup]);
+-    $("cancelDNS").hidden = !waiting;
+-    $("cancelDNS").disabled = !waiting;
++    if (typeof m.switched === "boolean") switchingAddress = m.switched;
++    const showingSwitch = switchingAddress &&
++      ["adapter","registration","plan","dns","address","addressReconnect","waiting"].includes(m.startup);
++    if (showingSwitch) {
++      if (snapshot && m.startup === "address") snapshot.switchPending = true;
++      addressAttempt = m.addressAttempt ?? addressAttempt ?? 1;
++      showSwitch(m.startup, m.seconds);
++    } else {
++      state(m.startup === "waiting" && Number.isFinite(m.seconds)
++        ? "等待 DNS 更新… 最多再等 " + m.seconds + " 秒"
++        : startupText[m.startup]);
++    }
++    const cancellable = m.cancellable ?? (waiting || showingSwitch);
++    $("cancelDNS").hidden = $("cancelDNS").disabled = !cancellable;
+   }
+   if (live && busy && m.openingStage && diagnosis.result === "running")
+     diagnosis.show(m.openingStage);
+--- a/desktop/style.css
++++ b/desktop/style.css
+@@ -863,6 +863,7 @@
+   font-size: 16px;
+ }
+ .connection-status .phase {
++  white-space: pre-line;
+   display: flex;
+   flex: 1 1 240px;
+   align-items: center;
+--- a/pilot/broker.mjs
++++ b/pilot/broker.mjs
+@@ -73,7 +73,7 @@
+     this.school = schoolDisplay(host.school);
+     this.id = host.id;
+   }
+-  async #api(method, data, timeout = 10000, retry = false) {
++  async #api(method, data, timeout = 10000, retry = false, signal) {
+     const address = method === "lan" && data.action === "address";
+     let received = false;
+     try {
+@@ -82,7 +82,7 @@
+       const res = await send(this.site + "/v2/" + method, {
+         method: "POST",
+         redirect: "error",
+-        signal: AbortSignal.timeout(timeout),
++        signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(timeout)]) : AbortSignal.timeout(timeout),
+         headers: {
+           Authorization: "Bearer " + this.#host.key,
+           "X-MyPad-Host": this.id,
+@@ -117,10 +117,10 @@
+     }
+     deny("暫時無法連線到 Google 共用登入站。可以重試或改用新北市教育帳號。");
+   }
+-  async lan(action, name, value) {
++  async lan(action, name, value, signal) {
+     const fields = action === "plan" ? {action,terms:"1.8"} : {action, name, value};
+     const reply = action === "plan" ? await this.#api("lan", fields, 7000, true)
+-      : await this.#api("lan", fields, 30000);
++      : await this.#api("lan", fields, 30000, false, signal);
+     if (action !== "plan" && reply.ok !== true) deny();
+     return reply;
+   }
