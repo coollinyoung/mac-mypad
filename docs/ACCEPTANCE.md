@@ -1,20 +1,10 @@
-# MyPad macOS 免啟用碼版 v1.0.71
-
-## 正式發布後的公開驗收
-
-[正式版 v1.0.71](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.71) · [公開驗收明細](releases/v1.0.71-publication.json) · [雙架構更新驗收](https://github.com/coollinyoung/mac-mypad/actions/runs/52248537496)
-
-- 以未登入方式回讀 23 項（專案與發行頁、最新版本與標籤 API，以及 18 個標籤下的異動檔）。9 個正式附件全部下載，共 547,588,650 位元組。SHA-256 與建置檔及 GitHub 摘要一致。另下載 latest 通用 DMG 和校驗檔核對，未重複計入 9 個附件。另確認 v1.0.70 的 9 個原下載網址與摘要維持不變。
-- 核對 SHA256SUMS.txt 的 8 個項目、3 個獨立校驗檔、離線包內的 17 個項目及內附 DMG。離線包包含建置時的驗收紀錄，本段於正式發布後補登。
-- v1.0.70 原更新程式可偵測 v1.0.71、下載、核對與複用快取。macOS 15 的 Apple Silicon 與 Intel 執行器另驗證正式下載、SHA-256、隔離屬性、hdiutil 驗證與確認後開啟流程。同版本不重複提示。使用隔離目錄及模擬開啟事件，未替換使用者的 App。
-- 完整離線部署包 SHA-256 為 9caab1dc75a12ab232b45a3147939a91d041516180af6c87eece87b767bd6aef。
-- 離線部署包校驗檔本身的 SHA-256 為 8a5e07030d0ef10010d532e01475bc00eb70c8b5a11799ca52195db3ea471fba。
+# MyPad macOS 免啟用碼版 v1.0.72
 
 ## MAC-10、MAC-16 建置與驗收
 
-[GitHub Actions 52246079630](https://github.com/coollinyoung/mac-mypad/actions/runs/52246079630) 的 windows-source、mac、windows-restore、intel 四項工作均通過。[建置提交](https://github.com/coollinyoung/mac-mypad/tree/5ea0bfca4160718821bc30ffc25dedc98f730488)。
+[GitHub Actions 52250977368](https://github.com/coollinyoung/mac-mypad/actions/runs/52250977368) 的 windows-source、mac、windows-restore、intel 四項工作均通過。[建置提交](https://github.com/coollinyoung/mac-mypad/tree/e5a52af62c78ab273667e8f252029f50038786e7)。
 
-本機 168 項自動測試通過（Mac 108、相容性 35、看板 25），0 失敗、0 略過。另以五種 iPhone WebKit 配置各模擬 5 次，共 25 次。Actions 驗證通用 DMG、Apple Silicon 及 Intel 執行與 Windows ↔ Mac 合成備份雙向還原。人工安裝及校內連線另測。
+本機 170 項自動測試通過（Mac 110、相容性 35、看板 25），0 失敗、0 略過。另以五種 iPhone WebKit 配置各模擬 5 次，共 25 次。Actions 驗證通用 DMG、Apple Silicon 及 Intel 執行與 Windows ↔ Mac 合成備份雙向還原。人工安裝及校內連線另測。
 
 針對私有網卡連線建立前失敗、回覆不確定、公網來源核對、更新被拒、服務限流、舊值與混合位址、空回覆、慢速解析、同卡手動重查、取消及換卡失效分別做隔離測試。未更新任何正式 DNS 或簽發憑證。未完成驗證不得顯示可用邀請。
 
@@ -25,26 +15,26 @@
 先在 Safari 確認能上網並完成校園 Wi-Fi 認證。回到 MyPad，按「重新偵測」，選擇學生可以連到的實體網卡。展開「啟動診斷」，依第一個未通過的項目處理。
 
 - **專屬網址更新未確認**　先看是否為服務忙碌、更新受限或網路未連上。若顯示限制，請稍後再試，避免反覆按啟動。確認仍是相同私有網卡且尚未建立連線時，程式最多自動重連一次。送出結果不明時不會自動重送。
-- **DNS 解析未通過**　更新已送出，但 Mac 可能查到舊位址、多個不同位址、空回覆，或查詢逾時。單次查詢最多 6.5 秒，整段 DNS 等待上限仍為 75 秒。等候時可取消。若等滿仍未通過，請保持 MyPad 開啟，約一分鐘後再按一次啟動。同一專屬網址、相同私有 IP、網卡與網段下，兩分鐘內首次手動重試可只重查 DNS，省去再次寫入。換卡、取消或使用公網 IP 時不沿用這次結果。
+- **DNS 解析未通過**　更新已送出，但 Mac 可能查到舊位址、多個不同位址、空回覆，或查詢逾時。單次查詢最多 6.5 秒，一般最多等待 75 秒。換網卡後會用新連線更新位址，若已確認更新但仍解析到其他位址，會多查最多 45 秒，合計上限 120 秒。等候時可取消。若等滿仍未通過，請保持 MyPad 開啟，約一分鐘後再按一次啟動。同一專屬網址、相同私有 IP、網卡與網段下，兩分鐘內首次手動重試可只重查 DNS，省去再次寫入。換卡、取消或使用公網 IP 時不沿用這次結果。
 - **仍無法解析**　按「複製診斷結果」，請資訊組確認校園 DNS 能解析到所選網卡，也請維護人員比對權威 DNS 是否一致。多台 DNS 同步的時間由服務端及校園網路決定。請勿刪除原教室、改用裸 IP 或略過憑證警告。所有回覆須符合所選位址，且憑證及 HTTPS 都通過後才可開板並分享當次 QR 碼。
 
 ## 建置產物校驗
 
 |檔案|SHA-256|
 |---|---|
-| MyPad-macOS-1.0.71-universal.dmg | `2db88ade296fa57b86af66188f76e8fdf9167dbdc451a86e5c3778d564f58816` |
-| MyPad-macOS-1.0.71-universal.dmg.sha256 | `571c028200c777bea991a520a4486e5696c70a9fbc0908231d46b5651872230b` |
-| actions | `cf8214324c95d57106dc324d820e7d46ef9350ce9fb171b7c442b7fa4b78ce4a` |
-| windows-google-server | `db4f13e70cb8c0336898070fa93188747c80c6c686bfb764c90c18d10ee3ca3a` |
-| windows-google-pad | `51040140a4c7e372219ab6a9701b3410ad3d0ecb06e20d34ab344e4077c5c293` |
-| windows-ntpc-server | `e7d61933460d093475b31d581f1cb36ed019181acea61030023fa13c99abf492` |
-| windows-ntpc-pad | `b3af698d3cdcde154e248662a96bbc7c66a17f9111aa8b20198d544161aefb5f` |
-| mac-google-server | `b6eb086e10827c1b8252b5b0aa1fd609b74754d015fdc47ca326fb584a95234b` |
-| mac-google-pad | `374484842f5ea02001b971833ce2787426be4ea95ca88ae71ea6f16f83ef0b67` |
-| mac-ntpc-server | `33b565123d15fa71f9faa99177a566f06856bcd6a30ceb412837a39f975050aa` |
-| mac-ntpc-pad | `e589fd7bb4bcd7831baefb4d5e7d4de3fab69fbc3866bb6bfcc838e3f70c73d5` |
+| MyPad-macOS-1.0.72-universal.dmg | `2dd8755a68707e0fbee3b6c9f8b32038bed708ebd719796e279a501eedef4ada` |
+| MyPad-macOS-1.0.72-universal.dmg.sha256 | `3621475d2b1cef7b7c3cf7c53c41ba0972b6119464ee6570652feb5a887c3e4e` |
+| actions | `4590b1cefa7b2964f28aa78ce41ea46a8e72d663f7eac58daac999217840bf87` |
+| mac-google-server | `2ca70b87b5b60f2e82e93b27bc2057a5e6cb1c838e477fbd0a76f8373bd8d366` |
+| mac-google-pad | `598e28a7119d12cf63137a880761763f60870fae2651b119bb1a1263bf2ef66d` |
+| mac-ntpc-server | `617738f82c61dc64ac0b4fc0f8908bf3658e803775f056dd1c36ef88309b9be2` |
+| mac-ntpc-pad | `08b4926e75bdf424c067dc67165406a404e4b6b4281ba7e87fd6930dea1b85bb` |
+| windows-google-server | `c62f135f9d887c12470d6ca9d47ac5bdfdc845c636bd46886fbb4b654d319bee` |
+| windows-google-pad | `28ca00e148fbd2d0a9c91b5110bcff10d2bf6d733c947004523afbe6df49b4f0` |
+| windows-ntpc-server | `eee2c524813cb8cbed9b5a567d7606f7e3ee51371abdb1118dbdf090bd8ee1cf` |
+| windows-ntpc-pad | `067805d17acbd9f0c02599f62816b659c252b73b72c5d0fa7bc7e945e9558f87` |
 
-actions 表示 Actions 的通用 DMG 產物 ZIP。另八項為雙向還原用合成測試檔。離線包本身請用 [正式發行頁](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.71) 的同名 .sha256 核對。[發布後驗收](https://github.com/coollinyoung/mac-mypad/blob/main/docs/ACCEPTANCE.md) 與 [前版紀錄](https://github.com/coollinyoung/mac-mypad/blob/3b54621898cee4ac765c6befbe15d81a8aa72ec2/docs/ACCEPTANCE.md) 分開保留。
+actions 表示 Actions 的通用 DMG 產物 ZIP。另八項為雙向還原用合成測試檔。離線包本身請用 [正式發行頁](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.72) 的同名 .sha256 核對。[發布後驗收](https://github.com/coollinyoung/mac-mypad/blob/main/docs/ACCEPTANCE.md) 與 [前版紀錄](https://github.com/coollinyoung/mac-mypad/blob/40674f82c9a009ad5db6a22a54adca1360d0b55f/docs/ACCEPTANCE.md) 分開保留。
 
 ## 另列真人與實機補測
 
