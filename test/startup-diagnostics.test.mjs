@@ -70,6 +70,33 @@ test("每個啟動階段可定位失敗、複製去識別結果，重試時清�
   assert.ok(await p.isDisabled("#launch"));
 });
 
+test("校園 Wi-Fi 更新與解析分流，畫面、複製、取消與下次啟動一致", async t => {
+  const p = await launcher(t);
+  for (const [stage,label,advice] of [
+    ["addressProvider","DNS 位址更新","業者"],["addressLimit","DNS 位址更新","次數"],
+    ["addressDenied","DNS 位址更新","這台主機"],["dnsDifferent","DNS 解析","另一個位址"],
+    ["dnsEmpty","DNS 解析","查不到"],["dnsMixed","DNS 解析","不一致"],["dnsSlow","DNS 解析","逾時"],
+  ]) {
+    await p.click("#launch");
+    await p.evaluate(startup => {
+      window.signalStage({startup});
+      window.finishStart({error:"啟動未完成"});
+    },stage);
+    await p.waitForSelector("#launch:enabled");
+    assert.equal(await p.innerText("#diagnosticTitle"),"啟動診斷 · "+label+"未通過");
+    assert.ok((await p.innerText("#diagnosticSteps li:nth-child(4)")).includes(label));
+    await p.click("#copyDiagnostics");
+    const text=await p.evaluate(()=>window.copied);
+    assert.ok(text.includes(label+"未通過") && text.includes(advice));
+    assert.doesNotMatch(text,/公網|secret|10\.0\.0\.4|https:|@/);
+  }
+  await p.click("#launch");
+  await p.evaluate(()=>window.signalStage({startup:"addressReconnect"}));
+  await p.click("#cancelDNS");
+  await p.waitForSelector('#startupDiagnostics[data-result="cancelled"]');
+  assert.equal(await p.isHidden("#cancelDNS"),true);
+});
+
 test("等待時可複製、拒絕剪貼簿可手動複製，取消、QR 與瀏覽器回應分流", async t => {
   const p = await launcher(t);
   await p.click("#launch");
