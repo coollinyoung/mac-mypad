@@ -1,8 +1,23 @@
-# MyPad macOS 免啟用碼版 v1.0.72
+# MyPad macOS 免啟用碼版 v1.0.72 · 文件修訂 2
 
-[正式下載](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.72) · [操作說明](#首次安裝與強制打開) · [驗收紀錄](https://github.com/coollinyoung/mac-mypad/blob/main/docs/ACCEPTANCE.md) · [前版 v1.0.70 研習附件紀錄](docs/releases/v1.0.70-docs-r2-publication.json)
+[正式下載](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.72) · [安裝限制](#首次安裝與強制打開) · [完整操作說明](https://github.com/coollinyoung/mac-mypad/blob/main/docs/MyPad-Mac.html) · [驗收紀錄](https://github.com/coollinyoung/mac-mypad/blob/main/docs/ACCEPTANCE.md) · [前版 v1.0.70 研習附件紀錄](docs/releases/v1.0.70-docs-r2-publication.json)
 
 **macOS 13 以上通用版，未經 Apple 公證。** 下課後先備份、校驗 DMG，再依下方步驟更新。原專屬網址、主機識別及教材沿用。
+
+## 換網卡後約 8 秒就顯示「DNS 位址更新未通過」
+
+2026-12-28 共用登入站已修正。沿用原程式、網址、帳號和教室資料，不需重裝。
+
+先前登入站向 DNS 業者查詢或寫入時，每次請求最多等 8 秒。業者即使已寫入，回覆較慢也可能顯示失敗。現在整段位址更新共用 25 秒上限，成功就往下進行。寫入結果不明時只讀回核對，不重送寫入。服務拒絕或限流仍可能提早結束。
+
+1. 完成校園 Wi-Fi 認證並確認能上網。按「重新偵測」，選學生能連到的網卡，再按「啟動並開啟我的看板」。
+2. 若「DNS 位址更新」未通過，展開「啟動診斷」，依提示稍後重試。持續失敗請複製診斷結果給維護人員，避免連續按啟動或刪除教室。
+3. 若已進入「等待 DNS 更新」，這是另一個解析階段，通常最多 75 秒。換卡後仍查到舊位址時，最多等到 120 秒，可取消。持續失敗請資訊組檢查校內 DNS。
+4. 保留真實 IP、虛擬 IP 與 Let’s Encrypt 公開憑證。請勿略過安全警告。確認 HTTPS 通過後，再讓學生掃描當次新碼。
+
+四版相關自動測試 189 項全部通過（共用服務及 Windows 免啟用碼版 129、本機版 21、板橋國小版 21、macOS 版 18）。原登入站 8 項線上檢查在部署後兩輪均符合預期。校內實機、正式 DNS 寫入與同步、真人登入及受管 iPad 另列補測。
+
+[文件修訂 2 驗收](https://github.com/coollinyoung/mac-mypad/blob/main/docs/releases/v1.0.72-docs-r2-publication.json) · [完整離線部署包](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.72/MyPad-macOS-Offline-v1.0.72.zip) · [校驗檔](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.72/MyPad-macOS-Offline-v1.0.72.zip.sha256)
 
 ## 校園 Wi-Fi 開板失敗時怎麼做
 
