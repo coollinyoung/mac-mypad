@@ -1,4 +1,10 @@
-# MyPad macOS 免啟用碼版 v1.0.69
+# MyPad macOS 免啟用碼版 v1.0.70
+
+## OpenAI 與 Gemini 生成及預覽修正
+
+在「看板工具 → AI 共用金鑰」選擇服務並套用金鑰。「已設定」只代表本分頁已暫存金鑰。開啟「AI 助教 → 生成貼文」，先試一篇不含個資的題目，按「生成並預覽」，核對後再發布。
+
+展開「指定模型」，留白使用預設值。OpenAI 改用 gpt-6.1-terra，Gemini 使用 gemini-4-hydrogen。若專案無權使用，請改選可用型號。費率依模型而異。失敗會保留題目，請依提示核對權限、額度或服務狀態後再手動重試。
 
 ## 畫筆、步驟與蓋章後，背景維持滿版
 
@@ -12,13 +18,13 @@
 
 兩個工具的「設定共用金鑰」都開啟同一個遮蔽欄位。金鑰只暫存在記憶體，切換服務或重新整理後須重新設定。請勿把金鑰貼到貼文、投影或傳給他人。設定時不呼叫模型，使用前請確認校方規範、預覽內容和費用。
 
-[API 串接圖解 PDF](https://github.com/coollinyoung/mac-mypad/blob/v1.0.69/docs/MyPad-AI-API.pdf) · [操作說明](https://github.com/coollinyoung/mac-mypad/blob/v1.0.69/docs/AI-LEARNING.md) · [需求與驗收](https://github.com/coollinyoung/mac-mypad/blob/v1.0.69/docs/SDD.md)
+[API 串接圖解 PDF](https://github.com/coollinyoung/mac-mypad/blob/v1.0.70/docs/MyPad-AI-API.pdf) · [操作說明](https://github.com/coollinyoung/mac-mypad/blob/v1.0.70/docs/AI-LEARNING.md) · [需求與驗收](https://github.com/coollinyoung/mac-mypad/blob/v1.0.70/docs/SDD.md)
 
-## v1.0.69 建置與驗收
+## v1.0.70 建置與驗收
 
-[GitHub Actions 52136551028](https://github.com/coollinyoung/mac-mypad/actions/runs/52136551028) 的 windows-source、mac、windows-restore、intel 四項工作均通過。[建置提交](https://github.com/coollinyoung/mac-mypad/tree/c6ddcc0c3a65a7a13bf6642dc2a715f2edeee2f6)。
+[GitHub Actions 52219726138](https://github.com/coollinyoung/mac-mypad/actions/runs/52219726138) 的 windows-source、mac、windows-restore、intel 四項工作均通過。[建置提交](https://github.com/coollinyoung/mac-mypad/tree/eca811f28326fcaf7ea85300d9a0adb9e888784a)。
 
-本版通過 151 項自動測試，0 失敗、0 略過。另通過五組 iPhone WebKit 共 25 次模擬。通用 DMG、雙架構及 Windows 與 Mac 雙向還原由 GitHub Actions 驗證。INK-01 使用空白「向陽草丘」看板，核對首筆、步驟與蓋章。Chrome 和 WebKit 在 1080 像素高的視窗中維持滿版，並檢查底部像素、復原、重做、縮放視窗與捲動。另以觸控模擬檢查背景，儲存後從隔離資料重新載入確認畫記仍在。
+本版通過 159 項自動測試，0 失敗、0 略過。另通過五組 iPhone WebKit 共 25 次模擬。通用 DMG、雙架構及 Windows 與 Mac 雙向還原由 GitHub Actions 驗證。ACT-08 在 Chrome 及行動版 WebKit 驗證生成操作。另以模擬方式核對兩項服務共 20 次請求及 4 次評量格式檢查，未使用真實金鑰。
 
 另列真實 Gemini 與 OpenAI API 授權、評量與費用、成人教師真人登入、校內受管 iPad、實機安裝與升級、Excel 開檔、跨裝置同步、Drive 真人授權及雲端備份還原。只用隔離教室，不測正式學生或既有部署。另測校內換卡、DNS 與公開憑證。另測 Safari 授權、Apple Silicon 和 Intel 實機首次開啟與更新。
 
@@ -34,27 +40,14 @@ MAC-08 乾淨 Apple Silicon、Intel 首次安裝及原機升級、MDM、Keychain
 
 |檔案|SHA-256|
 |---|---|
-| MyPad-macOS-1.0.69-universal.dmg | `aa3a66cc63730b4419dc42443500831526a0accec33b3c181f08a464c8b9fef8` |
-| MyPad-macOS-1.0.69-universal.dmg.sha256 | `e3062028a41f12228a1cc1614670c13052051c302c95af9cd02b4d90470c34a2` |
-| actions | `5b41e3dc917a4175d4442642c830240a51574f9af2e82c4f79fcc452b412a0ee` |
-| windows-google-server | `9aef5ee28d36f605ba3688e4afa1df1827cf311b4ab34f87a05cbdfbe2f08b1a` |
-| windows-google-pad | `c415b741384b754f3c915d49071fa35651651c81a5266e8a96c8ea01d70e8be3` |
-| windows-ntpc-server | `50e874b3d8d48c597aa2201058c41ba943a59711302bd038dd359578bbbcfaf8` |
-| windows-ntpc-pad | `7a2c31343304d9e21d70eebfed1c3e39d8221554c8e3d7eff47c58b8c1c873da` |
-| mac-google-server | `b7df3bb99b0e766caacbb2cb2b46c5d8a608af03825e0ae469bc13f6d9292768` |
-| mac-google-pad | `83c53f5fb7ed1302ae148eba257297d53a1e77d5b97e3b5ea0d9683dfd5b97e4` |
-| mac-ntpc-server | `f084470a03454a4bcc334cef024b6f24b158b7750bfbb0bad98d3688395622d7` |
-| mac-ntpc-pad | `1810a6879b014627ddc1a434b92e2650085a99b1622c6eda1e7a0e67840c7410` |
-
-## 正式發布後的公開下載及更新驗收
-
-公開回讀 12 個異動檔案。透過公開網址下載 [v1.0.69](https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.69) 的 4 個附件，共 542,963,895 位元組。逐檔比對大小及 SHA-256，核對固定與 latest 的 DMG 及校驗檔，完整離線包內 11 份檔案相符。
-
-[發布後驗收 52138330626](https://github.com/coollinyoung/mac-mypad/actions/runs/52138330626) 在 Apple Silicon 與 Intel 均檢查 v1.0.68 → v1.0.69、同版不重複提示、公開下載、SHA-256、隔離標記及映像檔驗證。另在隔離目錄測過下載及快取。未經 Apple 公證，真人和實機另列補測。
-
-| 檔案 | 位元組 | SHA-256 |
-|---|---:|---|
-| [MyPad-macOS-1.0.69-universal.dmg](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.69/MyPad-macOS-1.0.69-universal.dmg) | 270542814 | `aa3a66cc63730b4419dc42443500831526a0accec33b3c181f08a464c8b9fef8` |
-| [MyPad-macOS-1.0.69-universal.dmg.sha256](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.69/MyPad-macOS-1.0.69-universal.dmg.sha256) | 99 | `e3062028a41f12228a1cc1614670c13052051c302c95af9cd02b4d90470c34a2` |
-| [MyPad-macOS-Offline-v1.0.69.zip](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.69/MyPad-macOS-Offline-v1.0.69.zip) | 272420884 | `93376548a352f1a2c51c0108074a39eeb6e0cd911cc6cc2ba8b72930165b6f7d` |
-| [MyPad-macOS-Offline-v1.0.69.zip.sha256](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.69/MyPad-macOS-Offline-v1.0.69.zip.sha256) | 98 | `3ec02d7cc433e4983d017f44d4d42215d7f4e5f4a55e413958ab76abbdeb3920` |
+| MyPad-macOS-1.0.70-universal.dmg | `0df73258887baef7e6789d4239b51ac92b85d07b5d6b044f916b7f51c4014c7f` |
+| MyPad-macOS-1.0.70-universal.dmg.sha256 | `a37a22d80d4212797771fa54bbecf09fb4d1416fc90ef29213cad78a029168f1` |
+| actions | `6350c5e4266ba9983be9998d625e8c4e1ac780b83c2f05d57de7fd34c4f39cf1` |
+| windows-google-server | `d001b4a6d79a3e9265e20c4cbf21e8b0e0d3b75ebd094b134f92960ba6829590` |
+| windows-google-pad | `811b9487d9e6f1fc4ef4def307e9dc66b47d16b48b554346f188ca8c3a52042e` |
+| windows-ntpc-server | `06598454d518507ce3f2311a27ccc4cf78cf7d25e6c9ddfaf84708a4c2ddbc08` |
+| windows-ntpc-pad | `f3a0b5c80709d0b3761805e3416867abcf90ac824d52e1582c42856450d1f3d1` |
+| mac-google-server | `306da7b2df99dbaf94ad06c8424bcd2a419e933f97db4d45f4af4adb1244b0b1` |
+| mac-google-pad | `0a68322e58a6420b60e8d880f96e8ad88698e37f90a3eb90a5f76cf2fbdc3dc1` |
+| mac-ntpc-server | `9396b81fb351281b327771b55dd0d0b955c7b196c9ba8ca5057456c30bf080f5` |
+| mac-ntpc-pad | `e58096d6c50dc93fe70b906d53ac1aa54452535ddf0c63ddcb23c4c155c70309` |
