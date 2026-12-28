@@ -1,0 +1,287 @@
+{
+  "retryVerification": "隔離環境實際停止本機 TCP 服務，Chrome 13 秒、WebKit 2.2 秒後復原。兩者皆在原分頁接續教師入口，片段保留且沒有產生快取。此項為額外複驗，未重複計入自動測試總數。",
+  "version": "1.0.75",
+  "edition": "MyPad macOS 免啟用碼版",
+  "requirements": [
+    "MAC-10",
+    "MAC-16"
+  ],
+  "released": "2026-12-28T10:58:17Z",
+  "verified": "2026-12-28T10:59:27.438175+00:00",
+  "url": "https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.75",
+  "releaseCommit": "d7d72b612b5d2543e4d5ad770bba51f1145d8271",
+  "previousRelease": {
+    "version": "1.0.74",
+    "verifiedExistingAssets": 9,
+    "sameURLsAndDigests": true
+  },
+  "macOS": "13+",
+  "architectures": [
+    "arm64",
+    "x64"
+  ],
+  "signing": "ad hoc",
+  "notarized": false,
+  "build": {
+    "url": "https://github.com/coollinyoung/mac-mypad/actions/runs/52278626915",
+    "commit": "33d57e896f41400d121cd685f3eddca91c627b22",
+    "result": "success",
+    "jobs": {
+      "windows-source": "success",
+      "mac": "success",
+      "intel": "success",
+      "windows-restore": "success"
+    }
+  },
+  "releaseCheck": {
+    "url": "https://github.com/coollinyoung/mac-mypad/actions/runs/52280609944",
+    "commit": "d7d72b612b5d2543e4d5ad770bba51f1145d8271",
+    "result": "success",
+    "jobs": {
+      "check (macos-15-intel)": "success",
+      "check (macos-15)": "success"
+    }
+  },
+  "localTests": {
+    "mac": 125,
+    "reference": 35,
+    "board": 25,
+    "passed": 185,
+    "failed": 0,
+    "skipped": 0,
+    "additionalIPhoneWebKit": 25
+  },
+  "publicReadbacks": 23,
+  "downloadCount": 9,
+  "downloadBytes": 547620262,
+  "latestAliasDownloads": 2,
+  "publicChecks": {
+    "https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.75/MyPad-Teacher-Workshop.pptx.sha256": {
+      "sha256": "6108f459ffef15a813f5fae7e7d559f2d4e591c8960e16b6f230202b635fe912",
+      "bytes": 94
+    },
+    "https://github.com/coollinyoung/mac-mypad/releases/latest": {
+      "status": 200,
+      "verified": true
+    },
+    "https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.75": {
+      "status": 200,
+      "verified": true
+    },
+    "https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.75/MyPad-macOS-Offline-v1.0.75.zip.sha256": {
+      "sha256": "3b436fd0d9556e0a800b13fea0197ea87a650f2950735e25b723be9252dccc44",
+      "bytes": 98
+    },
+    "https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.75/MyPad-macOS-1.0.75-universal.dmg.sha256": {
+      "sha256": "cbc50fa21b9ab134f5a3a0a29471cbadb3158f722e60479284289fce8ab16a32",
+      "bytes": 99
+    },
+    "https://github.com/coollinyoung/mac-mypad": {
+      "status": 200,
+      "verified": true
+    },
+    "https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.75/SHA256SUMS.txt": {
+      "sha256": "821016dee1435305025c778b6b0adbe21774f447280cc9a86edbed673ce8234a",
+      "bytes": 784
+    },
+    "https://api.github.com/repos/coollinyoung/mac-mypad/releases/latest": {
+      "status": 200,
+      "verified": true
+    },
+    "https://api.github.com/repos/coollinyoung/mac-mypad/releases/tags/v1.0.75": {
+      "status": 200,
+      "verified": true
+    },
+    "https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.75/MyPad-AI-Lesson.html": {
+      "sha256": "06223ead016a5144d968bdc3ceda0cb73aa6680c65b40f2e537c775b53ad8c41",
+      "bytes": 570020
+    },
+    "https://raw.githubusercontent.com/coollinyoung/mac-mypad/v1.0.75/docs/ACCEPTANCE.md": {
+      "sha256": "b1a698b0606e16d044ef4660735de43b2fb1f51813bb925274e1374a60c91d4a",
+      "bytes": 5474
+    },
+    "https://raw.githubusercontent.com/coollinyoung/mac-mypad/v1.0.75/.gitignore": {
+      "sha256": "34cc3f58b4fca2a14e2b2a8af4a2b843f5fbaa02e8564409fd151a671fe8f1b7",
+      "bytes": 1012
+    },
+    "https://raw.githubusercontent.com/coollinyoung/mac-mypad/v1.0.75/.github/workflows/mac-release-check.yml": {
+      "sha256": "aca6b70ad756c220e0ad5de0ea4a5a41e595dc333f53539030a6950990525671",
+      "bytes": 794
+    },
+    "https://raw.githubusercontent.com/coollinyoung/mac-mypad/v1.0.75/README.md": {
+      "sha256": "b8fa6be2afb154ee4a8fc664afea5199863272f15425f195e48da4d633e13d32",
+      "bytes": 30013
+    },
+    "https://raw.githubusercontent.com/coollinyoung/mac-mypad/v1.0.75/docs/AI-LEARNING.md": {
+      "sha256": "e7d614e68ce8ab1e614e31cf61a841d20548f0c90ca0fe53c222cd79cddf8eba",
+      "bytes": 8646
+    },
+    "https://raw.githubusercontent.com/coollinyoung/mac-mypad/v1.0.75/docs/MyPad-Mac.html": {
+      "sha256": "5373488135c567dd7a38f4120550e3268dd4a9f062cf3e26bb59d7b47fba90f2",
+      "bytes": 19949
+    },
+    "https://raw.githubusercontent.com/coollinyoung/mac-mypad/v1.0.75/docs/SDD.md": {
+      "sha256": "679c3c1d9ce5abd485488723f48215bc3d780f6b7a4cc0d2d0810b9760104bac",
+      "bytes": 54820
+    },
+    "https://raw.githubusercontent.com/coollinyoung/mac-mypad/v1.0.75/docs/WORKSHOP.md": {
+      "sha256": "a83c2b3d3b2720cdce0f34308ba02e785448353ee58d3c598f862a2526778402",
+      "bytes": 6671
+    },
+    "https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.75/MyPad-AI-Lesson-forest.html": {
+      "sha256": "6ab382909b7848f9763d5068fd0fa32a500710eff2e0165724d1237070e2fa3a",
+      "bytes": 570042
+    },
+    "https://raw.githubusercontent.com/coollinyoung/mac-mypad/v1.0.75/package.json": {
+      "sha256": "492fe390fd5fc409a7d012c1302ea55da63b8498f6e4e78e6f45344446db75b6",
+      "bytes": 333
+    },
+    "https://raw.githubusercontent.com/coollinyoung/mac-mypad/v1.0.75/src/address-update.mjs": {
+      "sha256": "46fde32fa8d0ef5ce116a79bcbca69b6832abe1c43da423ac042b313698edb33",
+      "bytes": 4835
+    },
+    "https://raw.githubusercontent.com/coollinyoung/mac-mypad/v1.0.75/src/help.html": {
+      "sha256": "5373488135c567dd7a38f4120550e3268dd4a9f062cf3e26bb59d7b47fba90f2",
+      "bytes": 19949
+    },
+    "https://raw.githubusercontent.com/coollinyoung/mac-mypad/v1.0.75/src/update-panel.html": {
+      "sha256": "a9b62a0df90dadfc742d4bdc90ebe3a7e799cc255facb426999667ae69a64e92",
+      "bytes": 5845
+    },
+    "https://raw.githubusercontent.com/coollinyoung/mac-mypad/v1.0.75/test/address-update.test.mjs": {
+      "sha256": "1ac53bd6474f94f6205ddfe5ba31826de6d0898dd39626866818f017e9c18dc6",
+      "bytes": 14530
+    },
+    "https://raw.githubusercontent.com/coollinyoung/mac-mypad/v1.0.75/test/mac.test.mjs": {
+      "sha256": "dc15260557aa87155fd77be1d9ab6ffb24c32f366b0a90237d9fdcf3b26a0b93",
+      "bytes": 11174
+    },
+    "https://raw.githubusercontent.com/coollinyoung/mac-mypad/v1.0.75/test/startup-diagnostics.test.mjs": {
+      "sha256": "ae2c89681553e0b3fbbffdb2c0f1416b00e3a385d006890bc4882e9eedcbdfad",
+      "bytes": 11649
+    },
+    "https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.75/MyPad-Teacher-Workshop.pptx": {
+      "sha256": "99f251207fbef83763654c96220456857c64e628cc1a786ab30ff6b8046b0304",
+      "bytes": 1088834
+    },
+    "https://raw.githubusercontent.com/coollinyoung/mac-mypad/v1.0.75/tools/address-recovery.patch": {
+      "sha256": "6ef2d98408a99829c6bf2bfeb398cf79d91c7337f42d1762d3f0867e03cc763d",
+      "bytes": 12467
+    },
+    "https://raw.githubusercontent.com/coollinyoung/mac-mypad/v1.0.75/tools/mac-download.mjs": {
+      "sha256": "cdc7b75af54c3029f893ee6a3c7661564f3f95ed1568e27c4c896edf994a4688",
+      "bytes": 1840
+    },
+    "https://raw.githubusercontent.com/coollinyoung/mac-mypad/v1.0.75/tools/stage.mjs": {
+      "sha256": "d543e39873a6ef2b3d6e833e3ae1d907ef7d06829eb01b377ce8df9a4a4ddd94",
+      "bytes": 28304
+    },
+    "https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.75/MyPad-macOS-1.0.75-universal.dmg": {
+      "sha256": "427fa2bbc669739a3bb24726dbd65876a67d81e891c4a058607156e0f82776e5",
+      "bytes": 270624132
+    },
+    "https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.75/MyPad-macOS-Offline-v1.0.75.zip": {
+      "sha256": "f337f7346c9e4347dec358fc2e3a464e01a00a328cdd5b84a143c8a9de38bb42",
+      "bytes": 274766159
+    },
+    "https://github.com/coollinyoung/mac-mypad/releases/latest/download/MyPad-macOS-1.0.75-universal.dmg.sha256": {
+      "sha256": "cbc50fa21b9ab134f5a3a0a29471cbadb3158f722e60479284289fce8ab16a32",
+      "bytes": 99
+    },
+    "https://github.com/coollinyoung/mac-mypad/releases/latest/download/MyPad-macOS-1.0.75-universal.dmg": {
+      "sha256": "427fa2bbc669739a3bb24726dbd65876a67d81e891c4a058607156e0f82776e5",
+      "bytes": 270624132
+    }
+  },
+  "sha256": {
+    "mac-google-server": "46523fb237b1f4c71b1b650802de6d5751b5cdedd1b766e9a1135402346c0130",
+    "mac-google-pad": "b8a44470d8e455d1f0e88cc8ccc1c265551e627465fd708a42e373e8ff0a5d62",
+    "mac-ntpc-server": "992f992312cf20b0f180e2655436911c414215c13578ac8476049e0a8c0571c0",
+    "mac-ntpc-pad": "37f166d39587bfb040daf8416865c656a0e04bbe4fb3947f39831f232b8f9aa0",
+    "MyPad-macOS-1.0.75-universal.dmg": "427fa2bbc669739a3bb24726dbd65876a67d81e891c4a058607156e0f82776e5",
+    "MyPad-macOS-1.0.75-universal.dmg.sha256": "cbc50fa21b9ab134f5a3a0a29471cbadb3158f722e60479284289fce8ab16a32",
+    "actions": "106c3dd8fd38bd6b82c628a964307f06f427c36296cc128de5835a7265a54134",
+    "windows-google-server": "933a885be8bbaf67edf501b8729c9c048bce252542941d7d8be571895d11bbba",
+    "windows-google-pad": "7e424f5ae8902d304b52a5768c4109226b6b5d55a00014242d52ce03c3bbb50b",
+    "windows-ntpc-server": "9e4e99c9d8fd535612f000d08d07bd52b81b4276486bd4883251f518327ce614",
+    "windows-ntpc-pad": "e5a1621af28ad07fd56d14e62b73b7e9c612b43f77d01e669f8083ee40a527ad",
+    "MyPad-macOS-Offline-v1.0.75.zip": "f337f7346c9e4347dec358fc2e3a464e01a00a328cdd5b84a143c8a9de38bb42",
+    "MyPad-macOS-Offline-v1.0.75.zip.sha256": "3b436fd0d9556e0a800b13fea0197ea87a650f2950735e25b723be9252dccc44"
+  },
+  "offlineManifest": {
+    "MyPad-macOS-1.0.75-universal.dmg": "427fa2bbc669739a3bb24726dbd65876a67d81e891c4a058607156e0f82776e5",
+    "MyPad-macOS-1.0.75-universal.dmg.sha256": "cbc50fa21b9ab134f5a3a0a29471cbadb3158f722e60479284289fce8ab16a32",
+    "MyPad-AI-API.html": "a89f3aa4ac741b53f3a906fa8ecc832d66968209003506963d7859f46c98cdc2",
+    "MyPad-AI-API.pdf": "41c05b44872a639060ea8ac5c0d7a88b8eecce575bb6199db99c333fd88eb8e7",
+    "WORKSHOP.md": "a83c2b3d3b2720cdce0f34308ba02e785448353ee58d3c598f862a2526778402",
+    "MyPad-Teacher-Workshop.pptx": "99f251207fbef83763654c96220456857c64e628cc1a786ab30ff6b8046b0304",
+    "MyPad-AI-Lesson.html": "06223ead016a5144d968bdc3ceda0cb73aa6680c65b40f2e537c775b53ad8c41",
+    "MyPad-AI-Lesson-forest.html": "6ab382909b7848f9763d5068fd0fa32a500710eff2e0165724d1237070e2fa3a",
+    "AI-LESSON.md": "1fcb063bfd1d03f28804283802bf76711ef1bb33bd27a007a1f26db8e39c3df2",
+    "課例範例.json": "cc434bc9dbd9824b4214f717e2b4a6d3589a6575a4ac39376cba06817a1b39c5",
+    "AI-LEARNING.md": "e7d614e68ce8ab1e614e31cf61a841d20548f0c90ca0fe53c222cd79cddf8eba",
+    "STUDENT-PARTICIPATION.md": "632961bba1f996498400d341d946b605a7d00a6925a476f599dcd796e3517e51",
+    "README.md": "e5441a7e5ac9f3fd808a6b8655c07a627d77e30821d830129ec715dfca7b850b",
+    "SDD.md": "679c3c1d9ce5abd485488723f48215bc3d780f6b7a4cc0d2d0810b9760104bac",
+    "ACCEPTANCE.md": "b1a698b0606e16d044ef4660735de43b2fb1f51813bb925274e1374a60c91d4a",
+    "MyPad-Mac.html": "5373488135c567dd7a38f4120550e3268dd4a9f062cf3e26bb59d7b47fba90f2",
+    "開始閱讀.txt": "fc2746b1db650358674d3c6ad92b80b573049d4c4c15bfcde707d0c3681a26a6"
+  },
+  "update": {
+    "previous": "1.0.74",
+    "latest": "1.0.75",
+    "detected": true,
+    "downloadVerified": true,
+    "cachedCopyVerified": true,
+    "sameVersionOffered": false,
+    "macOSVerification": [
+      "quarantine",
+      "hdiutil"
+    ],
+    "finderReplacementTested": false,
+    "retestNote": "另以兩組隔離目錄驗證下載校驗與快取重用。"
+  },
+  "pending": [
+    "校內 MacBook Wi-Fi、換卡、DNS 與憑證簽發續期",
+    "Apple Silicon 及 Intel 實機、Finder 升級與管理限制",
+    "受管 iPad、真人雙登入、Drive 授權與備份還原、真實 API 等原補測"
+  ],
+  "dnsAddressUpdate": {
+    "maxAttempts": 3,
+    "intervalMs": 10000,
+    "simulatedFirstFailureMs": 25000,
+    "measuredDelayAfterFailureMs": 10006.51,
+    "secondRequestMs": 35011.1,
+    "simulatedLoginService": true,
+    "productionDNSChanged": false,
+    "firstAttemptNotice": "換網卡重新連線，自動嘗試3次，可以按取消。第一次連接成功後，往後可加快速度，請耐心等待...",
+    "persistentFailureAttempts": 3,
+    "intervalsMs": [
+      10014,
+      10013
+    ],
+    "attemptsIfCancelledDuringFirstWait": 1,
+    "isolated": true
+  },
+  "switchRetry": {
+    "maxAttempts": 3,
+    "intervalMs": 10000,
+    "elapsedAfterFailureMs": [
+      10004,
+      10010
+    ],
+    "attemptsOnPersistentRefusal": 3,
+    "attemptsIfCancelledDuringFirstWait": 1,
+    "scope": "isolated teacher host",
+    "browserRecoveryAfterTcpOutage": {
+      "Chrome": {
+        "outageMs": 13000,
+        "attempt": 3
+      },
+      "WebKit": {
+        "outageMs": 2200,
+        "attempt": 2
+      }
+    }
+  }
+}
