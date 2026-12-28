@@ -1,0 +1,204 @@
+--- a/desktop/service.mjs
++++ b/desktop/service.mjs
+@@ -26,5 +26,5 @@
+ import { boardURL, approved, PORT, classroomPublic, privateIP } from "../pilot/address.mjs";
+ import { requireDedicated, publicTLS, publicClassroom } from "./public-https.mjs";
+-import { setTimeout as wait } from "node:timers/promises";
++import { verifyConnection } from "../pilot/connection-retry.mjs";
+ import { prepareLan, addressMatches } from "./lan-https.mjs";
+ import { issue, inspect } from "./tls.mjs";
+@@ -100,9 +100,10 @@
+   return { read, write };
+ }
+-export async function checkHealth(origin, ca, expected) {
++export async function checkHealth(origin, ca, expected, signal) {
+   return new Promise((resolve, reject) => {
+     const req = get(
+       origin + "/health",
+-      { ca, agent: false, rejectUnauthorized: true, signal: AbortSignal.timeout(4000),
++      { ca, agent: false, rejectUnauthorized: true,
++        signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(4000)]) : AbortSignal.timeout(4000),
+         // 解析結果已逐一核對。連線期間不再查第二次 DNS；仍以專屬名稱進行 TLS 及 Host 驗證。
+         ...(expected ? { family:4, lookup: (_name, _opts, done) => done(null, expected.ip, 4) } : {}),
+@@ -134,30 +135,9 @@
+ // 系統剛切換網址時可能短暫拒絕連線。只有暫時性失敗可以重試，
+ // 信任鏈、指紋、版本或回應內容錯誤一律停止。
+-export async function readyClassroom(info, ip, {matches = addressMatches, probe = checkHealth, pause = wait, progress = () => {}} = {}) {
+-  let lastFailure;
+-  let dnsReady = false;
+-  for (const delay of [0, 300, 900]) {
+-    if (delay) await pause(delay);
+-    if (Date.now() >= info.expiry) {
+-      progress("certificate");
+-      throw Error("公開憑證已過期，請重新啟動看板。");
+-    }
+-    lastFailure = undefined;
+-    progress("verifyDNS");
+-    dnsReady = await matches(info.name, ip, undefined, delay === 900 ? 6500 : 2500);
+-    if (!dnsReady) continue;
+-    progress("https");
+-    try {
+-      return await probe(info.origin, undefined, {ip, fingerprint:info.fingerprint});
+-    } catch (err) {
+-      lastFailure = err.code;
+-      if (!["ECONNREFUSED","ECONNRESET","ETIMEDOUT","ABORT_ERR"].includes(err.code))
+-        throw Error("專屬網址或看板安全核對失敗。請確認憑證與系統時間，請勿略過安全警告。");
+-    }
+-  }
+-  if (lastFailure === "ECONNREFUSED") progress("refused");
+-  if (lastFailure === "ETIMEDOUT" || lastFailure === "ABORT_ERR") progress("timeout");
+-  if (!dnsReady) throw Error("專屬網址尚未指向這張網卡，請稍後重試並確認校園 DNS。");
+-  throw Error("看板服務暫時無法連線。請確認網卡仍連線，再重試開啟看板。");
++export async function readyClassroom(info, ip, {matches = addressMatches, probe = checkHealth, ...options} = {}) {
++  return verifyConnection(info, ip, {
++    ...options, matches,
++    probe: signal => probe(info.origin, undefined, {ip, fingerprint:info.fingerprint}, signal),
++  });
+ }
+ // 僅在本次執行記住已成功開板的實體網卡，硬體位址不送到畫面或診斷。
+@@ -267,5 +247,17 @@
+     };
+   }
++  async function checkConnection(info, ip, options) {
++    const controller = pendingDNS = new AbortController();
++    try {
++      return await readyClassroom(info, ip, {
++        ...options, signal:controller.signal,
++        onRetry: (attempt, total, confirming) => notify({attempt, total, confirming}),
++      });
++    } finally {
++      if (pendingDNS === controller) pendingDNS = undefined;
++    }
++  }
+   async function stop() {
++    pendingDNS?.abort();
+     dnsRetry = undefined;
+     lostAdapter = undefined;
+@@ -350,4 +342,5 @@
+     // 專屬網址由部署方統一管理，不替個別教師建立同意紀錄。
+     const ipBroker = new Broker({ ...h, origin:ipOrigin });
++    const previousIP = !simulate && secret.read("mode.bin")?.preferred?.ip;
+     let lan = null;
+     if (!simulate && !presentOnAdapter()) {
+@@ -370,5 +363,5 @@
+         lan = await prepareLan({
+           broker:ipBroker, ip, secret, signal:controller.signal,
+-          previousIP:secret.read("mode.bin")?.preferred?.ip,
++          previousIP,
+           expectedName:classroomName || retry?.resume,
+           retry, sameAdapter: mac ? presentOnAdapter : undefined,
+@@ -444,5 +437,8 @@
+       if (simulate) version = await checkHealth(ipOrigin, fixture.ca);
+       else {
+-        version = await readyClassroom(info, ip, {progress});
++        version = await checkConnection(info, ip, {
++          progress, valid:presentOnAdapter,
++          switched:!!((previousIP && previousIP !== ip) || secret.read("lan-switch.bin")?.pending),
++        });
+         const present = presentOnAdapter();
+         if (!present || Date.now() >= info.expiry) {
+@@ -470,4 +466,8 @@
+         canExport: !simulate && !lan,
+       };
++      if (!simulate && (!presentOnAdapter() || Date.now() >= info.expiry)) {
++        progress(Date.now() >= info.expiry ? "certificate" : "adapter");
++        throw Error("網卡或公開憑證已變動，請重新偵測。");
++      }
+       if (!simulate && !row.restricted) {
+         secret.write("mode.bin", { managed, accessMode, limitedIP: accessMode === "original" ? "" : ipad, preferred: { name, ip, bits } });
+@@ -513,5 +513,5 @@
+       }
+       active = {
+-        app,
++        app, presentOnAdapter,
+         driveActions: driveUI && desktopActions(app, driveUI.shell, driveUI.pickZip),
+         info,
+@@ -565,5 +565,7 @@
+         if (a === active) notify({openingStage: stage});
+       };
+-      await readyClassroom(a.info, a.ip, {progress});
++      await checkConnection(a.info, a.ip, {
++        progress, valid:() => a === active && a.presentOnAdapter(),
++      });
+       progress("browser");
+       if (a !== active || a.url !== connectionURL()) throw Error("連線已變更，請重新啟動看板。");
+--- a/pilot/classroom.mjs
++++ b/pilot/classroom.mjs
+@@ -1,2 +1,3 @@
++import { registerEntryRetry, serveEntryRetry } from "./connection-retry.mjs";
+ import { privateIP, classroomPublic } from "./address.mjs";
+ import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+@@ -75,4 +76,5 @@
+     const desktop = localIP && target.hostname !== localIP && req.socket.encrypted &&
+       remote === localIP && req.socket.localAddress?.replace(/^::ffff:/, "") === localIP;
++    if (desktop && serveEntryRetry(req, res)) return;
+     if (req.originalUrl === "/class") {
+       if (req.method === "GET") {
+@@ -80,5 +82,5 @@
+         res.set(
+           "Content-Security-Policy",
+-          `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'`,
++          `default-src 'none'; worker-src ${desktop ? "'self'" : "'none'"}; script-src 'nonce-${nonce}'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'`,
+         );
+         return res.type("html")
+@@ -89,4 +91,5 @@
+ <noscript>請使用允許 JavaScript 的 Safari 開啟班級入口。</noscript>\n<script nonce="${nonce}">
+ // 同一個 Safari 分頁掃完失效的碼再掃新碼時，可能只改變片段而不重新載入頁面。
++${desktop ? registerEntryRetry : ""}
+ let attempt=0;
+ async function enter(){
+@@ -109,5 +112,8 @@
+   const reply=await fetch('/class',{method:'POST',headers:{'X-MyPad-Class':key},redirect:'error',signal:controller.signal})
+     .finally(()=>clearTimeout(timer));
+-  if(current===attempt && reply.status===204) return location.replace(target.href);
++  if(current===attempt && reply.status===204) {
++  ${desktop ? "await entryRetryReady;" : ""}
++  if(current===attempt) return location.replace(target.href);
++ }
+  } catch {}
+  if(current!==attempt) return;
+--- a/desktop/ui.js
++++ b/desktop/ui.js
+@@ -280,5 +280,10 @@
+   for (const b of document.querySelectorAll("button:not(#drivePanel button, .backupGrid button, #Updates button),input,select:not(#drivePanel select)"))
+     if (b.id !== "copyDiagnostics") b.disabled = pending;
+-  if (!pending) input();
++  if (!pending) {
++    $("cancelDNS").hidden = true;
++    $("startup").append($("cancelDNS"));
++    $("cancelDNS").textContent = "取消等待";
++    input();
++  }
+ }
+ async function execute(cmd, value) {
+@@ -416,5 +421,6 @@
+       state(live ? "看板運作中" : cancelled ? "已取消等待，可重新啟動" : "啟動未完成，請查看上方提示");
+     } else if (cmd === "openBoard") {
+-      diagnosis.fail();
++      if (message.includes("取消")) diagnosis.show("browser", "cancelled");
++      else diagnosis.fail();
+     } else if (cmd === "scan" || cmd === "stop") {
+       resetStartup(live ? "看板運作中" : "偵測未完成，請重新偵測", live ? "ready" : "error");
+@@ -428,4 +434,13 @@
+ }
+ window.pilot.change((m) => {
++  if (busy && Number.isInteger(m.attempt) && Number.isInteger(m.total)) {
++    const label = m.confirming ? "換卡後再次確認連線" : "正在重試 DNS 與 HTTPS";
++    const text = label + "（第 " + m.attempt + "／" + m.total + " 次）";
++    if (live) $("startupDiagnostics").append($("cancelDNS"));
++    else state(text);
++    $("cancelDNS").textContent = live ? text + " · 取消等待" : "取消等待";
++    $("cancelDNS").hidden = false;
++    $("cancelDNS").disabled = false;
++  }
+   if (waitStart !== undefined && !live && diagnosis.knows(m.startup)) {
+     diagnosis.show(m.startup);
+--- a/desktop/index.html
++++ b/desktop/index.html
+@@ -128,5 +128,5 @@
+                 <button id="openChrome" class="secondary small">用 Google Chrome 開啟</button></div>
+               </details>
+-              <p id="browserHint" class="hint" role="status" hidden>看板已啟動，但尚未收到這台電腦的瀏覽器連線。若顯示「拒絕連線」，請稍候重新載入，或按「開啟我的看板」。不用停板。遇到憑證警告請停止登入。</p>
++              <p id="browserHint" class="hint" role="status" hidden>看板已啟動，但尚未收到這台電腦的瀏覽器連線。若分頁正在載入，請等候自動重試。若已顯示「拒絕連線」，請重新載入或按「開啟我的看板」。不用停板。遇到憑證警告請停止登入。</p>
+             </div>
+             <div id="firstTeacher" hidden role="status">

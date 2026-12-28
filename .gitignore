@@ -44,3 +44,4 @@
 !/docs/MyPad-AI-API.html
 !/docs/MyPad-AI-API.pdf
 !/tools/switch-network.patch
+!/tools/connection-retry.patch
