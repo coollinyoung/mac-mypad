@@ -1,18 +1,22 @@
 # MyPad macOS 教師研習｜模型金鑰與教學實作
 
-## 課堂操作 B01–B06
+## 第三階段課堂教學與學習回饋
 
-[教師研習實作講義](WORKSHOP-B.html)
+[教師研習實作講義](WORKSHOP-C.html)
 
-[安裝檔](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.77/MyPad-macOS-1.0.77-universal.dmg) · [完整離線部署包](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.77/MyPad-macOS-Offline-v1.0.77.zip) · [校驗檔](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.77/MyPad-macOS-Offline-v1.0.77.zip.sha256)
+[安裝檔](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.78/MyPad-macOS-1.0.78-universal.dmg) · [完整離線部署包](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.78/MyPad-macOS-Offline-v1.0.78.zip) · [校驗檔](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.78/MyPad-macOS-Offline-v1.0.78.zip.sha256)
 
-- 備課時開啟「齒輪 → 看板工具 → 上課前檢查」。用另一台裝置掃碼進入教室，再發給全班。複製診斷結果時會移除識別資訊。
-- 匯入備份前核對看板、貼文、留言和附件。單板匯入會新增副本，教師完整課程 ZIP 不含 AI 評量紀錄。整機還原會取代目前資料，確認前請先另存備份。
-- 協同教師可各自復原筆畫。若斷線，請保留原分頁，重連後等筆畫儲存完成再離開。
-- 在「AI 共用金鑰」選擇模型，按「測試 API 連線」。確認後才會傳送不含學生資料的短文，服務商可能計費。全班評量前請核對預估請求次數。
-- 在「看板工具」選擇基礎、教學或進階模式，以星號收藏，再拖曳或按上下移動排序。偏好依教師和看板分開保存。
+1. **備課**　建立「我的觀察」「小組推論」「我想再問」三欄。在「教學階段」選「課前準備」。若要分組，先在學生分組中指定組員及對應討論欄。
+2. **獨立作答**　選「學生作答」，再到「作品公開與分組」設定「我的觀察」。選「同欄先交再看」，學生交出通過審核的作品後才能看該欄其他學生的內容。教師教材仍可見。若原本有審核、隱藏或時間限制，仍然有效。定時公開使用臺北時間。
+3. **設倒數**　在「課堂倒數」選「投稿」，按「3 分鐘」。也能選留言與按讚、投票、白板、同儕互評或離堂回饋。剩 30 秒會變色，提示音依裝置播放權限而定。到期後先保留草稿。老師可延長 1 分鐘或按「解除倒數限制」。暫停倒數時仍可作答。
+4. **追蹤進度**　在「全班進度」點選欄位，查看完成率、待審及未交學生。點座號欄可填寫，點作品標題可定位，按「提醒未完成者」會在學生看板顯示提醒。投影時選「匿名投影」，結束投影後可匯出 Excel。近期連線反映兩分鐘內看板回應，不能作為出缺席證明。
+5. **小組與分享**　選「小組討論」，確認受限欄位已指定組別。學生可看自己的討論欄及共用欄。「公開各組成果」解除小組閱讀限制，原有分組投稿規則仍保留。若要評閱同學作品，先建立互評任務，在「教學階段」選擇任務再按「同儕互評」。
+6. **退回與重交**　選學生作品，填寫退回原因與具體建議，按「私下退回給作者」。學生按「修改並重交」，在原欄編輯後送出。老師可對照文字及時間，視需要先核准，開啟「AI 重新評量」，最後確認 1 至 10 分。原先未保存的舊稿無法回溯。
+7. **收課**　開啟匿名或記名「離堂回饋」。學生填寫所學、疑惑、理解程度及提問。匿名模式分開保存完成名單和無署名答案，仍應提醒學生不要在回答中填入個資。教師可檢視歷次回饋。使用「AI 下堂課建議」前，請先設定本分頁共用金鑰並自行摘要概念。確認後才會把摘要和理解度統計送到所選服務，可能產生費用。最後選「課程結束」並備份。
 
 通用 DMG 僅有 ad hoc 簽章，未經 Apple 公證，首次開啟可能受 Gatekeeper 或學校管理政策限制。需 macOS 13 或更新版本，請先核對來源和 SHA-256。
+
+
 
 
 
@@ -42,7 +46,7 @@
 
 五年級自然課比較樹下與操場的氣溫。教師選用 OpenAI 或 Gemini，從設定金鑰、預覽三欄六篇，到改寫第一題並核對發布紀錄。沒有金鑰也能匯入範例練習。
 
-[下載 PowerPoint](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.77/MyPad-Teacher-Workshop.pptx) · [三欄六篇操作說明](https://github.com/coollinyoung/mac-mypad/blob/main/docs/AI-LESSON.md) · [霧藍簡報](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.77/MyPad-AI-Lesson.html) · [森林綠簡報](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.77/MyPad-AI-Lesson-forest.html) · [完整離線部署包](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.77/MyPad-macOS-Offline-v1.0.77.zip) · [部署包 SHA-256](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.77/MyPad-macOS-Offline-v1.0.77.zip.sha256)
+[下載 PowerPoint](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.78/MyPad-Teacher-Workshop.pptx) · [三欄六篇操作說明](https://github.com/coollinyoung/mac-mypad/blob/main/docs/AI-LESSON.md) · [霧藍簡報](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.78/MyPad-AI-Lesson.html) · [森林綠簡報](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.78/MyPad-AI-Lesson-forest.html) · [完整離線部署包](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.78/MyPad-macOS-Offline-v1.0.78.zip) · [部署包 SHA-256](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.78/MyPad-macOS-Offline-v1.0.78.zip.sha256)
 
 PowerPoint 第 14～27 頁是五版共用課例。前 13 頁示範 Windows 免啟用碼版的登入操作。Mac 請依本版操作說明安裝並沿用原教室。研習請使用成人教師練習板，範例畫面採模擬回覆。真實 API 可能收費。
 
