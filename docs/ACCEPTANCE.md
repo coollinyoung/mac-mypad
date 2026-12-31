@@ -1,14 +1,14 @@
-# MyPad macOS 免啟用碼版 v1.0.76
+# MyPad macOS 免啟用碼版 v1.0.77
 
-## 課堂操作 A01–A08
+## 課堂操作 B01–B06
 
-[安裝檔](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.76/MyPad-macOS-1.0.76-universal.dmg) · [完整離線部署包](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.76/MyPad-macOS-Offline-v1.0.76.zip) · [校驗檔](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.76/MyPad-macOS-Offline-v1.0.76.zip.sha256)
+[安裝檔](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.77/MyPad-macOS-1.0.77-universal.dmg) · [完整離線部署包](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.77/MyPad-macOS-Offline-v1.0.77.zip) · [校驗檔](https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.77/MyPad-macOS-Offline-v1.0.77.zip.sha256)
 
-- 白板暫停投稿時，可以複製便利貼文字或選「保留草稿並關閉」。回到同一白板核對後再儲存。AI 助教按 × 或 Esc 可繼續編輯、保留草稿或放棄內容。草稿只在同一分頁，換板、登出或重新整理前請先另存。
-- 「學習評量」與 Excel 分列繳交狀態。待審核、隱藏及尚未開放等作品不會提供給模型。其他人按讚不妨礙覆核，作品或評語變更時請先複製自己的評語再重新讀取。
-- 開啟即時引導後，貼文標題與內文都會檢查。修改引導模式及提醒詞後請按「儲存引導設定」。
-- 課程 ZIP 清單上限為 10 MiB，附件容量限制維持不變。過大時可先複製看板，再於副本分單元整理。
-- 複製整板時預設清除時間限制，也可沿用或平移日期。手動隱藏及鎖定維持不變。發出班級代碼前請先檢查學生可見內容。
+- 備課時開啟「齒輪 → 看板工具 → 上課前檢查」。用另一台裝置掃碼進入教室，再發給全班。複製診斷結果時會移除識別資訊。
+- 匯入備份前核對看板、貼文、留言和附件。單板匯入會新增副本，教師完整課程 ZIP 不含 AI 評量紀錄。整機還原會取代目前資料，確認前請先另存備份。
+- 協同教師可各自復原筆畫。若斷線，請保留原分頁，重連後等筆畫儲存完成再離開。
+- 在「AI 共用金鑰」選擇模型，按「測試 API 連線」。確認後才會傳送不含學生資料的短文，服務商可能計費。全班評量前請核對預估請求次數。
+- 在「看板工具」選擇基礎、教學或進階模式，以星號收藏，再拖曳或按上下移動排序。偏好依教師和看板分開保存。
 
 通用 DMG 僅有 ad hoc 簽章，未經 Apple 公證，首次開啟可能受 Gatekeeper 或學校管理政策限制。需 macOS 13 或更新版本，請先核對來源和 SHA-256。
 
@@ -16,9 +16,9 @@
 
 ## 自動驗收
 
-自動測試 190 項通過，另完成 25 次 iPhone WebKit 模擬。 [GitHub Actions 通用 DMG 建置與驗證](https://github.com/coollinyoung/mac-mypad/actions/runs/52915606962) 四項工作通過。
+自動測試 195 項通過，另完成 25 次 iPhone WebKit 模擬。 [GitHub Actions 通用 DMG 建置與驗證](https://github.com/coollinyoung/mac-mypad/actions/runs/52930055325) 四項工作通過。
 
-另以合成課程確認兩種 ZIP 各一千篇中文貼文可往返，並用隔離瀏覽器測試唯讀草稿、AI 預覽、即時引導及評量設定。
+以合成資料在 Chromium 與行動版 WebKit 確認課前檢查、工具收藏與看板切換、AI 測試取消及確認、共同畫記與重連後不重複寫入。未確認的筆畫只暫存在原分頁。
 
 ---
 
