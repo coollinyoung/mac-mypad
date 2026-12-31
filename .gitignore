@@ -50,3 +50,7 @@
 !/tools/phase-b.patch
 !/tools/phase-b-host.patch
 !/src/class-tools.js
+!/tools/phase-c.patch
+!/src/lesson.js
+!/src/lesson-client.js
+!/src/lesson-rules.js

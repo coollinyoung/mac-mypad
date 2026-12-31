@@ -34,12 +34,16 @@ export async function stageBoardClient(upstream, board) {
   // Use the reference build's exact dependency tree, including pilot/client.js.
   execFileSync("git", ["apply","--no-index","--ignore-space-change","--directory=.work/mac/base/board","tools/phase-b.patch"], {stdio:"inherit"});
   copyFileSync("src/class-tools.js",join(web,"class-tools.js"));
+  execFileSync("git", ["apply","--no-index","--ignore-space-change","--directory=.work/mac/base/board","tools/phase-c.patch"], {stdio:"inherit"});
+  for(const name of ['lesson.js','lesson-client.js','lesson-rules.js'])
+    copyFileSync(join('src',name),join(web,name));
   const { build } = createRequire(join(upstream, "package.json"))("esbuild");
   const { outputFiles, metafile } = await build({
     entryPoints: [join(referenceWeb, "client.js")],
     bundle: true, format: "iife", platform: "browser", target: "es2022",
     loader: { ".jpg": "dataurl" }, write: false, minify: true, metafile: true,
     plugins: [{ name: "mac-board", setup(b) {
+      b.onResolve({filter:/^\.\/lesson(?:-client|-rules)?\.js$/},({path})=>({path:join(referenceWeb,basename(path))}));
       b.onResolve({filter:/^\.\/class-tools\.js$/},()=>({path:join(web,"class-tools.js")}));
       b.onResolve({ filter: /^\.\/model-key\.js$/ }, () => ({ path: join(referenceWeb, "model-key.js") }));
       b.onResolve({ filter: /^\.\/learning(?:-client|-rules|-style)?\.js$/ }, ({path}) => ({path:join(referenceWeb,basename(path))}));
