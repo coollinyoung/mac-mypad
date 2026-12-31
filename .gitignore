@@ -47,3 +47,6 @@
 !/tools/connection-retry.patch
 !/tools/address-recovery.patch
 !/tools/classroom.patch
+!/tools/phase-b.patch
+!/tools/phase-b-host.patch
+!/src/class-tools.js

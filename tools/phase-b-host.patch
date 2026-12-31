@@ -1,0 +1,146 @@
+diff --git a/desktop/drive.mjs b/desktop/drive.mjs
+--- a/desktop/drive.mjs
++++ b/desktop/drive.mjs
+@@ -227,6 +227,7 @@
+       db.close();
+     }
+     input.report("ZIP 已驗證，請回教師主機確認還原。");
++    prepared.before=classTotals(app.store);
+     if (!(await confirm(prepared))) return false;
+     input.check();
+     await app.prepareUpdate();
+@@ -248,3 +249,11 @@
+     if (prepared) discardStage(prepared.stage, parent);
+   }
+ }
++
++function classTotals(store) {
++  const data=store.db.prepare('SELECT data FROM boards').all();
++  const posts=data.flatMap(row=>JSON.parse(row.data).posts||[]);
++  return '目前有 '+data.length+' 個看板、'+posts.length+' 篇貼文、'+
++    posts.reduce((n,p)=>n+(p.comments?.length||0),0)+' 則留言、'+
++    store.db.prepare('SELECT COUNT(*) AS n FROM files').get().n+' 份附件／背景。';
++}
+diff --git a/desktop/main.mjs b/desktop/main.mjs
+--- a/desktop/main.mjs
++++ b/desktop/main.mjs
+@@ -95,7 +95,7 @@
+         const choice = await dialog.showMessageBox(win, {
+           type:"warning", title:"MyPad · 還原完整教材",
+           message:"確定停止看板並還原這份 ZIP？",
+-          detail: "備份包含 " + summary.boards + " 個看板、" + summary.posts + " 篇貼文、" + summary.files + " 份附件與背景。請先結束授課。原教室將另外保留，還原後須重新登入及授權。",
++          detail: "整機還原預演 · "+summary.before+"\n備份包含 " + summary.boards + " 個看板、" + summary.posts + " 篇貼文、" + summary.comments + " 則留言、" + summary.files + " 份附件與背景。請先結束授課。原教室將另外保留，還原後須重新登入及授權。",
+           buttons:["取消","停止並還原"], cancelId:0, defaultId:0,
+         });
+         return choice.response === 1 && !quitting;
+@@ -180,6 +180,17 @@
+       e.senderFrame.url !== pathToFileURL(start).href
+     )
+       return { error: "無法確認操作來源。" };
++    if(cmd==='classHealth'){
++      try{
++        const data=await host.scan();
++        const room=data.hasData?host.dataDirectory():directory;
++        let url;
++        try{url=host.connectionURL();}catch{}
++        const ips=data.rows.map(r=>r.ip);
++        return await classHealth(room,backupFolder(room),url,
++          url&&data.preferred?.ip&&ips.includes(data.preferred.ip)?[data.preferred.ip]:ips);
++      }catch{return {error:true};}
++    }
+     if (cmd === "cancelDNS") { host.cancelDNS(); return {}; }
+     if (["macVersion","macCheck","macDownload","macCancel","macFolder","macInstall"].includes(cmd)) {
+       if (quitting || (busy && cmd === "macInstall")) return {error:"正在處理其他操作，請稍候。"};
+@@ -344,3 +355,37 @@
+   else dialog.showErrorBox("MyPad", safeMessage(e));
+   app.exit(1);
+ });
++
++// 僅核對主程序持有的教室網址。只傳固定狀態，絕不接受前端提供的測試目標。
++async function classHealth(root,folder,url,ips){
++  const fs=await import('node:fs'), dns=await import('node:dns/promises'), tls=await import('node:tls');
++  const report={adapter:ips.length>0,free:null,last:0,host:!!url,dns:'unknown',tls:'unknown'};
++  try{const s=fs.statfsSync(root);report.free=Math.floor(s.bavail*s.bsize/1048576);}catch{}
++  try{
++    for(const name of fs.readdirSync(folder)){
++      if(!/\.zip$/i.test(name))continue;
++      const stat=fs.lstatSync(path.join(folder,name));
++      if(stat.isFile()&&stat.size>0)report.last=Math.max(report.last,stat.mtimeMs);
++    }
++  }catch{}
++  if(!url||!ips.length)return report;
++  let timer;
++  try{
++    const target=new URL(url);
++    if(target.protocol!=='https:')return report;
++    const answers=await Promise.race([dns.lookup(target.hostname,{family:4,all:true}),
++      new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error()),4500);})]);
++    const selected=answers.filter(a=>ips.includes(a.address));
++    report.dns=selected.length===0?'old':selected.length===answers.length?'ready':'mixed';
++    if(report.dns!=='ready')return report;
++    report.tls=await new Promise(resolve=>{
++      const sock=tls.connect({host:selected[0].address,port:Number(target.port||443),servername:target.hostname,
++        rejectUnauthorized:true});
++      const end=code=>{sock.destroy();resolve(code);};
++      sock.setTimeout(4500,()=>end('slow'));
++      sock.once('secureConnect',()=>end('ready'));
++      sock.once('error',e=>end(e.code==='ECONNREFUSED'?'refused':e.code==='ETIMEDOUT'?'slow':'invalid'));
++    });
++  }catch{report.dns='slow';}finally{clearTimeout(timer);}
++  return report;
++}
+diff --git a/desktop/ui.js b/desktop/ui.js
+--- a/desktop/ui.js
++++ b/desktop/ui.js
+@@ -667,3 +667,51 @@
+     display(percent === 100 ? "核對檔案中…" : "正在下載更新　" + percent + "%");
+   };
+ })();
++
++
++// 這個入口不會註冊網址、改寫 DNS 或啟動教室。
++if (document.getElementById('startup')?.after) {
++  const bar=document.createElement('div'),run=document.createElement('button'),copy=document.createElement('button');
++  const output=document.createElement('p');
++  run.type=copy.type='button';run.className=copy.className='secondary small';
++  run.id='classHealth';run.textContent='上課前檢查';copy.textContent='複製檢查結果';
++  output.style.whiteSpace='pre-line';output.setAttribute('role','status');
++  copy.hidden=output.hidden=true;bar.append(run,copy,output);$('startup').after(bar);
++  run.onclick=async()=>{
++    run.disabled=true;output.hidden=false;copy.hidden=true;
++    output.textContent='正在檢查網卡、DNS、憑證與備份…';
++    try{
++      const info=await window.pilot.call('classHealth');
++      if(!info||info.error)throw Error();
++      const age=Date.now()-info.last;
++      const phase=diagnosis.stage;
++      const dns={ready:'指向教室',mixed:'部分仍未同步',old:'尚未指向目前網卡',slow:'解析失敗或逾時，請核對校園 DNS',unknown:'啟動後核對'};
++      const https={ready:'憑證及連線有效',refused:'主機拒絕連線',invalid:'無法核實憑證或連線中斷',slow:'連線逾時，可能有校網限制',unknown:'尚未執行'};
++      const result=['教師主機 · '+(info.host?'已啟動':'尚未確認啟動'),
++        '網卡與 IP · '+(info.adapter?'已偵測':'請重新偵測'),
++        '專屬網址與 DNS · '+(dns[info.dns]||'未確認'),
++        'HTTPS · '+(https[info.tls]||'未確認'),
++        '教師瀏覽器 · '+(info.host&&diagnosis.result==='connected'?'已連線':'尚未確認'),
++        '學生端 · 請在另一台裝置掃班級 QR 碼確認',
++        '磁碟 · '+(Number.isFinite(info.free)?(info.free<1024?'空間偏低，':'')+'剩餘 '+info.free+' MB':'未確認'),
++        '最近本機整機 ZIP · '+(info.last?(age>604800000?'超過 7 天 · ':'')+new Date(info.last).toLocaleString('zh-TW'):'未找到'),
++        '軟體版本 · '+(snapshot?.launcherVersion||'未確認')];
++      if(phase==='refused')result.push('上次診斷 · 主機拒絕連線');
++      if(['dnsDifferent','dnsMixed','dnsEmpty','waiting','addressReconnect'].includes(phase))
++        result.push('DNS 同步與重試倒數請看上方連線狀態。');
++      let versionCheck='無法確認，請在軟體更新再次檢查';
++      output.textContent=result.join('\n')+'\n正在查詢正式版，不會下載安裝檔。';
++      try{
++        const btn=$('macCheck');
++        if(!btn.disabled)await btn.onclick();
++        const latest=$('macLatest').textContent;
++        if(/^v\d+\.\d+\.\d+$/.test(latest))versionCheck='最近查到的正式版 '+latest;
++      }catch{}
++      result.push('更新檢查 · '+versionCheck);
++      output.textContent=result.join('\n');copy.hidden=false;copy.textContent='複製去識別結果';
++    }catch{output.textContent='檢查未完成，請稍後重試。';}finally{run.disabled=false;}
++  };
++  copy.onclick=async()=>{
++    try{await navigator.clipboard.writeText(output.textContent);copy.textContent='已複製';}catch{copy.textContent='請選取檢查結果手動複製';}
++  };
++}
