@@ -46,3 +46,4 @@
 !/tools/switch-network.patch
 !/tools/connection-retry.patch
 !/tools/address-recovery.patch
+!/tools/classroom.patch

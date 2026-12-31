@@ -46,6 +46,7 @@ execFileSync("git", ["apply", "--no-index", "--directory=.work/mac/base/board", 
 execFileSync("git", ["apply", "--no-index", "--directory=.work/mac/base/board", "--ignore-space-change", "tools/board-model-key.patch"], {stdio:"inherit"});
 for (const file of ["participation.js", "participation-client.js", "participation-data.js", "participation-style.js", "learning-rules.js", "learning.js", "learning-client.js", "learning-style.js", "model-key.js", "ai-provider.js", "ai-schema.js"])
   cpSync(path.join("src", file), path.join(boardRoot, "src/web", file));
+execFileSync("git", ["apply", "--no-index", "--ignore-space-change", "--directory=.work/mac/base/board", "tools/classroom.patch"], {stdio:"inherit"});
 await stageBoardClient(path.join(source, ".local/board"), boardRoot);
 for (const name of ["local-backup","broker","integration","roles","address","classroom"])
   copy("pilot/"+name+".mjs");

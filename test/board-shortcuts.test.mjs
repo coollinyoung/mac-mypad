@@ -93,6 +93,8 @@ for (const [device, platform, points, copy, undo, redo] of [
   await page.fill("#aiTopic", "認識校園植物");
   await fallback("#aiPrompt", "#aiPromptText", "#aiStatus");
   await page.click("#aiClose");
+  await page.getByRole("button", { name: "保留草稿", exact: true }).click();
+  assert.equal(await page.locator("#aiDialog").isVisible(), false);
   await page.evaluate(() => {
     document.getElementById("presentationResult").hidden = false;
     document.getElementById("presentationURL").value = "https://board.test/download";
