@@ -1,0 +1,121 @@
+{
+  "product": "MyPad macOS 免啟用碼版 v1.0.77",
+  "tag": "v1.0.77",
+  "release": "https://github.com/coollinyoung/mac-mypad/releases/tag/v1.0.77",
+  "commit": "7850886691869dad981aa787a97b128b1e159e3a",
+  "revision": 1,
+  "automated": {
+    "version": "1.0.77",
+    "edition": "macOS 免啟用碼版",
+    "tests": {
+      "final-mac": 135,
+      "final-reference": 35,
+      "final-board": 25
+    },
+    "passed": 195,
+    "failed": 0,
+    "skipped": 0,
+    "iphoneWebKit": 25,
+    "requirements": [
+      "B01",
+      "B02",
+      "B04",
+      "B05",
+      "B06"
+    ],
+    "notes": "自動測試 195 項通過，另完成 25 次 iPhone WebKit 模擬。",
+    "limitations": "真人登入、真實 Google Drive 備份還原、外部 AI 服務、校內網路、實體手機與多人負載仍待補測。自動測試採合成資料。 通用 DMG 僅有 ad hoc 簽章，未經 Apple 公證，首次開啟可能受 Gatekeeper 或學校管理政策限制。需 macOS 13 或更新版本，請先核對來源和 SHA-256。",
+    "realWorldAcceptance": false,
+    "actions": "https://github.com/coollinyoung/mac-mypad/actions/runs/52930055325",
+    "commit": "9dc537a2f371418d5c1c54552bd838e41dc756cd"
+  },
+  "update": {
+    "prior": "1.0.76",
+    "current": "1.0.77",
+    "actions": "https://github.com/coollinyoung/mac-mypad/actions/runs/52931817582",
+    "architectures": [
+      "arm64",
+      "x64"
+    ],
+    "downloadAndDigest": true,
+    "noReoffer": true,
+    "installationExecuted": false
+  },
+  "downloadCount": 9,
+  "downloadVerification": "anonymous HTTPS / bytes / SHA-256",
+  "assets": [
+    {
+      "file": "MyPad-macOS-Offline-v1.0.77.zip",
+      "tag": "v1.0.77",
+      "url": "https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.77/MyPad-macOS-Offline-v1.0.77.zip",
+      "sha256": "bad42518a1ce7bfbb939b055290743f79bfc924efadb3519135e534e806d59a2",
+      "bytes": 274905771,
+      "downloaded": "2026-12-31T08:31:44.974Z"
+    },
+    {
+      "file": "MyPad-Teacher-Workshop.pptx",
+      "tag": "v1.0.77",
+      "url": "https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.77/MyPad-Teacher-Workshop.pptx",
+      "sha256": "99f251207fbef83763654c96220456857c64e628cc1a786ab30ff6b8046b0304",
+      "bytes": 1088834,
+      "downloaded": "2026-12-31T08:31:45.701Z"
+    },
+    {
+      "file": "MyPad-AI-Lesson-forest.html",
+      "tag": "v1.0.77",
+      "url": "https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.77/MyPad-AI-Lesson-forest.html",
+      "sha256": "6ab382909b7848f9763d5068fd0fa32a500710eff2e0165724d1237070e2fa3a",
+      "bytes": 570042,
+      "downloaded": "2026-12-31T08:31:46.399Z"
+    },
+    {
+      "file": "MyPad-AI-Lesson.html",
+      "tag": "v1.0.77",
+      "url": "https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.77/MyPad-AI-Lesson.html",
+      "sha256": "06223ead016a5144d968bdc3ceda0cb73aa6680c65b40f2e537c775b53ad8c41",
+      "bytes": 570020,
+      "downloaded": "2026-12-31T08:31:47.084Z"
+    },
+    {
+      "file": "MyPad-macOS-1.0.77-universal.dmg",
+      "tag": "v1.0.77",
+      "url": "https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.77/MyPad-macOS-1.0.77-universal.dmg",
+      "sha256": "9c70e8bc5801a3f9d8b1a82c48f4b2d876635eee38808b8ef2931b5743777b5e",
+      "bytes": 270647495,
+      "downloaded": "2026-12-31T08:31:47.532Z"
+    },
+    {
+      "file": "MyPad-macOS-1.0.77-universal.dmg.sha256",
+      "tag": "v1.0.77",
+      "url": "https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.77/MyPad-macOS-1.0.77-universal.dmg.sha256",
+      "sha256": "ec8f01ee4068d7556186fb4a41fbb2d25f7ab814bbe501902be2642ed3a197a1",
+      "bytes": 99,
+      "downloaded": "2026-12-31T08:31:47.989Z"
+    },
+    {
+      "file": "SHA256SUMS.txt",
+      "tag": "v1.0.77",
+      "url": "https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.77/SHA256SUMS.txt",
+      "sha256": "a227783baca713dc709600027aeb8884b16c94435e24d03cde5325aebb6b9d2b",
+      "bytes": 784,
+      "downloaded": "2026-12-31T08:31:48.155Z"
+    },
+    {
+      "file": "MyPad-macOS-Offline-v1.0.77.zip.sha256",
+      "tag": "v1.0.77",
+      "url": "https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.77/MyPad-macOS-Offline-v1.0.77.zip.sha256",
+      "sha256": "67ab43e1c81feea80f6e46ce6bc1a385d79e9520a8c2f368e99facfd08d36d1a",
+      "bytes": 98,
+      "downloaded": "2026-12-31T08:31:48.490Z"
+    },
+    {
+      "file": "MyPad-Teacher-Workshop.pptx.sha256",
+      "tag": "v1.0.77",
+      "url": "https://github.com/coollinyoung/mac-mypad/releases/download/v1.0.77/MyPad-Teacher-Workshop.pptx.sha256",
+      "sha256": "6108f459ffef15a813f5fae7e7d559f2d4e591c8960e16b6f230202b635fe912",
+      "bytes": 94,
+      "downloaded": "2026-12-31T08:31:48.658Z"
+    }
+  ],
+  "productionClassroomChanged": false
+}
